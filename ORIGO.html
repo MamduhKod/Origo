@@ -1,77 +1,66 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Mamduh Halawa">
-<title>ORIGO • Mamduh Halawa</title>
-<style>* {
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Mamduh Halawa">
+<title>Origo · Rikets råd</title><style>* {
   box-sizing: border-box;
 }
 :root {
   color-scheme: dark;
-  --bg: #101c20;
-  --card: #1a2a2d;
-  --line: #36484a;
-  --ink: #f4efe0;
-  --gold: #edca85;
-  --quiet: #adbdbb;
-  --green: #99dbb3;
-  --red: #ffa491;
+  --bg: #101d20;
+  --fg: #faf2dd;
+  --dim: #b3c2bc;
+  --line: #354849;
+  --gold: #ecca87;
+  --green: #a4d8b2;
+  --red: #ffa98d;
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: radial-gradient(ellipse at 30% 0%, #1d3335, transparent 74%), var(--bg);
+  color: var(--fg);
   font:
-    14px/1.45 -apple-system,
+    15px/1.48 -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
   font-variant-numeric: tabular-nums;
-}
-body,
-dialog {
-  accent-color: var(--gold);
+  min-height: 100vh;
 }
 button,
 select,
 input {
   font: inherit;
   color: inherit;
-}
-button,
-select,
-input[type="number"] {
-  background: #24373a;
-  border: 1px solid #405456;
-  padding: 8px 12px;
-  border-radius: 7px;
+  background: #203438;
+  border: 1px solid #425658;
+  border-radius: 8px;
   cursor: pointer;
+  padding: 9px 13px;
 }
-button {
-  font-weight: 550;
-  transition: background 0.12s;
-}
-button:hover:not(:disabled),
-button.on {
+button:hover,
+select:hover,
+.active {
+  border-color: var(--gold);
   color: var(--gold);
-  border-color: #ba9b62;
-  background: #3a3b31;
+  background: #333e35;
 }
-button:disabled {
-  opacity: 0.55;
+button:disabled,
+select:disabled {
   cursor: default;
+  opacity: 0.5;
 }
 button.gold {
   background: var(--gold);
-  border-color: var(--gold);
-  color: #182425;
+  color: #18282a;
+  border-color: transparent;
   font-weight: 700;
-  min-width: 170px;
+  min-width: 139px;
 }
-button.gold:hover:not(:disabled) {
-  background: #ffe0a2;
-  color: #182425;
+button.gold:hover {
+  background: #ffdfa3;
 }
-a {
-  color: inherit;
+input {
+  width: 100%;
+  margin: 7px 0;
 }
 h1,
 h2,
@@ -81,1633 +70,2119 @@ p {
 }
 h1,
 h2,
-.brand,
-.date {
+h3,
+.logo,
+#date,
+.overview b {
   font:
-    normal 24px/1.2 Georgia,
+    normal 26px/1.2 Georgia,
     serif;
 }
 h3 {
-  font-size: 15px;
+  font-size: 21px;
 }
 p {
-  color: var(--quiet);
-  margin: 5px 0;
+  color: var(--dim);
+  margin-top: 5px;
+  font-size: 14px;
 }
 small,
-.hint,
 footer {
   font-size: 12px;
-  color: var(--quiet);
+  color: var(--dim);
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.75px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 5px;
 }
 header,
 main {
-  max-width: 1600px;
+  max-width: 1590px;
   margin: auto;
-  padding: 0 2.4vw;
+  padding: 0 3vw;
 }
 header,
-.row,
-.brand,
+.logo,
 nav,
-.tabs,
-footer {
+.time,
+.row,
+footer,
+.overview {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 header {
-  padding-block: 14px;
-  gap: 20px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+  gap: 24px;
 }
-.brand {
+.logo {
   letter-spacing: 4px;
   color: var(--gold);
-  font-size: 25px;
+  font-size: 24px;
 }
-.sun {
-  border: 1px solid;
-  border-radius: 50%;
-  width: 35px;
-  height: 35px;
-  text-align: center;
-  line-height: 32px;
+.logo i {
+  font: 26px/35px Georgia;
   letter-spacing: 0;
-  font:
-    25px/32px Georgia,
-    serif;
+  border: 1px solid;
+  width: 37px;
+  text-align: center;
+  border-radius: 50%;
 }
 nav {
   margin-right: auto;
-  gap: 0;
+  gap: 2px;
 }
 nav button,
-.tabs button,
-.lite {
-  border-color: transparent;
+footer button,
+.link {
+  border: 0;
   background: none;
+  color: var(--dim);
   font-size: 13px;
-  color: var(--quiet);
+  padding: 7px 10px;
 }
-.date {
+.link {
+  color: var(--gold);
+}
+#date {
   font-size: 20px;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.time select {
+  font-size: 14px;
 }
 .row,
 footer {
   justify-content: space-between;
 }
+.overview {
+  padding: 21px 0;
+  gap: 0;
+  justify-content: space-between;
+}
+.overview button {
+  flex: 1;
+  background: none;
+  text-align: left;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 1.8vw;
+}
+.overview button:first-child {
+  border: 0;
+  padding-left: 0;
+  flex: 1.3;
+}
+.overview b {
+  display: block;
+  font-size: 22px;
+  white-space: nowrap;
+}
+.overview small {
+  display: block;
+  margin-bottom: 3px;
+}
+.overview b span {
+  font: 13px system-ui;
+}
+.overview h1 {
+  font-size: 29px;
+  color: var(--gold);
+}
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(343px, 29vw, 420px);
+  grid-template-columns: minmax(0, 1fr) clamp(343px, 30vw, 415px);
   gap: 18px;
   align-items: start;
 }
-article,
+.west {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+section.mapbox,
 aside,
-#totals,
-dialog,
-#chronicle:not(:empty) {
-  border-radius: 13px;
-  background: var(--card);
+.paper,
+dialog {
+  background: #192b2e;
   border: 1px solid var(--line);
+  border-radius: 15px;
   overflow: hidden;
 }
-#totals {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  padding: 12px 0;
-  margin-bottom: 16px;
-}
-.metric {
-  padding: 0 1.4vw;
-  border-right: 1px solid var(--line);
-}
-.metric:last-child {
-  border: 0;
-}
-.metric b {
-  font-size: 21px;
-  font-weight: 550;
-}
-.metric span {
-  margin-left: 7px;
-  font-size: 12px;
-}
-.pos {
-  color: var(--green);
-}
-.neg {
-  color: var(--red);
-}
-.accent,
-.over {
-  color: var(--gold);
-}
-.over {
-  font-size: 11px;
-  letter-spacing: 1.55px;
-  font-weight: 650;
-  text-transform: uppercase;
-}
-.maphead {
-  padding: 12px 17px;
-}
-.maphead h1 {
-  font-size: 21px;
-}
-.tabs {
-  gap: 2px;
-}
-.tabs button {
-  padding: 6px 9px;
-}
-.map {
+section.mapbox {
   position: relative;
-  background: #173940;
-  border-block: 1px solid var(--line);
+  box-shadow: 0 12px 30px #040d1022;
 }
 canvas {
   display: block;
   width: 100%;
+  cursor: grab;
+  touch-action: none;
+  aspect-ratio: 5/3;
 }
-#atlas {
-  cursor: crosshair;
-  touch-action: manipulation;
+canvas:active {
+  cursor: grabbing;
 }
+.tools,
+.zoom,
+#legend,
 #tip {
   position: absolute;
-  background: #0a1c20ee;
-  padding: 10px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  pointer-events: none;
-  border: 1px solid #819087;
-  min-width: 182px;
+  display: flex;
+  gap: 6px;
+  left: 15px;
+  top: 15px;
 }
-.key {
+.tools > *,
+.zoom > *,
+#legend,
+#tip {
+  background: #102225ed;
+  border: 1px solid #c6d8bc40;
+  box-shadow: 0 2px 6px #0002;
+  font-size: 13px;
+}
+.zoom {
+  left: auto;
+  top: auto;
+  right: 15px;
+  bottom: 15px;
+  flex-direction: column;
+}
+.zoom button {
+  font: 22px/1 sans-serif;
+  width: 36px;
+  padding: 6px;
+}
+.tools > * {
+  padding: 7px 10px;
+}
+#legend {
+  top: auto;
+  bottom: 15px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+  max-width: 78%;
   font-size: 12px;
-  padding: 9px 16px;
-  color: var(--quiet);
-  flex-wrap: wrap;
-  gap: 5px;
+}
+#tip {
+  display: block;
+  pointer-events: none;
+  border-radius: 8px;
+  padding: 8px 11px;
+}
+#tip[hidden] {
+  display: none;
+}
+aside,
+.paper,
+dialog {
+  padding: 21px;
+}
+.paper {
+  background: #f0e5c9;
+  color: #1f3132;
+  border: 0;
+}
+.paper p {
+  color: #394848;
+  font-size: 15px;
+}
+.paper .eyebrow {
+  color: #82572d;
+}
+.paper button {
+  color: #80501f;
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 0;
+}
+.paper h2 {
+  font-size: 24px;
+}
+.block {
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #41524c;
+  background: #223536;
+  margin-top: 13px;
+}
+.section {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 15px;
+}
+.wide {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+}
+.wide strong,
+.wide b {
+  display: block;
+  font-size: 16px;
+}
+.wide small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.wide.active small {
+  color: #e5dec3;
+}
+.seg {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0;
+}
+.seg button {
+  flex: 1;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+.line,
+.menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.line + .line,
+.menu + .menu {
+  border-top: 1px solid var(--line);
+}
+.menu {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  padding-block: 13px;
+}
+.menu small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+.menu em {
+  font: 20px Georgia;
+  color: var(--gold);
+}
+.menu b {
+  font-weight: 550;
+  font-size: 16px;
+}
+.menu:hover {
+  background: transparent;
+}
+.green {
+  color: var(--green);
+}
+.red {
+  color: var(--red);
+}
+.accent {
+  color: var(--gold);
+}
+.tiny {
+  font-size: 12px;
+}
+.muted {
+  color: var(--dim);
+}
+.bar {
+  height: 6px;
+  margin: 9px 0;
+  background: #0c1d21;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: #cbb57d;
 }
 .dot {
   display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 5px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-}
-#context {
-  padding: 13px 16px;
-  border-top: 1px solid var(--line);
-  background: #1e3033;
-}
-#nations {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  padding: 10px;
-}
-#nations button {
-  padding: 7px 3px;
-  font-size: 12px;
-  background: #142326;
-}
-#nations button b {
-  display: block;
-  font-size: 15px;
-}
-.over + h2 {
-  margin-top: 5px;
-}
-aside {
-  padding: 18px;
-  position: sticky;
-  top: 10px;
-}
-aside .row {
-  gap: 6px;
-}
-aside section,
-.section {
-  border-top: 1px solid var(--line);
-  margin-top: 14px;
-  padding-top: 13px;
-}
-.block {
-  padding: 12px;
-  background: #122225;
-  border-radius: 8px;
-  margin-top: 12px;
-}
-.block p:last-child {
-  margin-bottom: 0;
-}
-.sl {
-  display: grid;
-  grid-template-columns: 86px 1fr 40px;
-  gap: 10px;
-  align-items: center;
-  margin-top: 9px;
-  font-size: 13px;
-}
-.sl output {
-  text-align: right;
-  color: var(--gold);
-}
-input[type="range"] {
-  width: 100%;
-  margin: 0;
-  cursor: pointer;
-  height: 18px;
-}
-select {
-  width: 100%;
-  margin: 8px 0 3px;
-}
-.sm {
-  font-size: 12px;
-  padding: 5px 9px;
-}
-.full {
-  width: 100%;
-  margin-top: 11px;
-}
-.forecast {
-  font-size: 13px;
-}
-.forecast b {
-  font-size: 16px;
-}
-.report h2 {
-  color: var(--gold);
-}
-.report p {
-  font-size: 13px;
-}
-.line {
-  padding: 5px 0;
-  font-size: 13px;
-}
-.line + .line {
-  border-top: 1px solid #304244;
-}
-.loss {
-  border-left: 3px solid var(--red);
-}
-.ok {
-  border-left: 3px solid var(--green);
-}
-.check {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 12px;
-  color: var(--quiet);
-  margin-top: 10px;
-}
-.order {
-  color: var(--gold);
-  font-size: 13px;
-  margin: 6px 0;
-}
-.maphead,
-.row {
-  flex-wrap: wrap;
-}
-.muted {
-  color: var(--quiet);
-}
-#chronicle:not(:empty) {
-  margin-top: 16px;
-  padding: 14px 18px;
-}
-.entry {
-  padding-block: 9px;
-  border-bottom: 1px solid var(--line);
+  margin-right: 7px;
 }
 footer {
-  padding: 17px 0;
+  padding: 13px 0;
+}
+footer span {
+  margin-left: auto;
 }
 dialog {
   color: inherit;
-  max-width: min(94vw, 600px);
-  max-height: 86vh;
-  overflow: auto;
-  width: 570px;
-  padding: 22px;
+  width: min(94vw, 560px);
+  max-height: 87vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px #05141666;
 }
 dialog::backdrop {
   background: #071013ad;
+  backdrop-filter: blur(3px);
 }
-dialog > .row {
-  margin-bottom: 15px;
+dialog .row {
+  margin-bottom: 10px;
 }
-dialog input[type="number"] {
-  max-width: 170px;
+dialog select {
+  margin-top: 6px;
+  width: 100%;
 }
-#trend {
-  margin-block: 12px;
-  background: #112225;
-  border-radius: 8px;
+dialog label {
+  display: block;
+  margin-top: 15px;
+  color: var(--dim);
+  font-size: 14px;
+}
+dialog option {
+  color: var(--fg);
 }
 summary {
-  cursor: pointer;
   color: var(--gold);
-  font-size: 13px;
-  margin: 11px 0;
+  cursor: pointer;
+  margin: 10px 0;
 }
-details p {
-  font-size: 13px;
-}
-.pill {
-  padding: 3px 7px;
-  border-radius: 4px;
-  font-size: 12px;
-  background: #304144;
-}
-.orderbox {
-  line-height: 1.4;
-}
-.note {
-  font-size: 13px;
-  margin-top: 7px;
-  color: var(--quiet);
-}
-.actions {
+.choices {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
-  margin-top: 9px;
+  margin-top: 12px;
 }
-.wh {
-  white-space: nowrap;
+.choices button {
+  font-size: 14px;
 }
-button:focus-visible {
-  outline: 2px solid white;
+.notice {
+  font-size: 13px;
+  margin-top: 10px;
+  color: var(--gold);
 }
-#modalBody button {
-  margin: 4px 2px;
+.compact {
+  font-size: 13px;
+  padding: 6px 9px;
 }
-@media (min-width: 1051px) and (max-height: 920px) {
-  .map {
-    max-height: calc(100vh - 297px);
-    overflow: hidden;
-  }
-  #atlas {
-    width: 100%;
-    height: auto;
-    max-height: calc(100vh - 297px);
-  }
-  aside {
-    padding: 15px;
-  }
-  .sl {
-    margin-top: 7px;
-  }
+.m0 {
+  margin: 0;
 }
-@media (max-width: 1050px) {
+.record {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 1110px) {
   header {
-    gap: 8px;
+    gap: 9px;
     flex-wrap: wrap;
-  }
-  .brand {
-    font-size: 21px;
-  }
-  .grid {
-    grid-template-columns: minmax(0, 1fr) 325px;
-    gap: 10px;
-  }
-  aside {
-    padding: 13px;
-  }
-  #nations {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .metric b {
-    font-size: 17px;
-  }
-  .metric span {
-    display: block;
-    margin-left: 0;
-  }
-  .tabs button {
-    padding: 5px 6px;
-  }
-  .maphead {
-    padding: 10px;
-  }
-  .date {
-    font-size: 17px;
-  }
-}
-@media (max-width: 820px) {
-  .grid {
-    display: flex;
-    flex-direction: column;
-  }
-  article,
-  aside {
-    width: 100%;
-  }
-  aside {
-    position: static;
-  }
-  header {
-    padding-block: 9px;
-  }
-  .date {
-    margin-left: auto;
-  }
-  nav {
-    order: 4;
-    width: 100%;
-    justify-content: center;
-  }
-  nav button {
-    padding: 3px 8px;
-  }
-  #totals {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px 0;
-    margin-bottom: 10px;
-  }
-  .metric span {
-    display: inline;
-    font-size: 11px;
-    margin-left: 3px;
-  }
-  .metric {
-    padding: 0 8px;
-  }
-  .maphead h1 {
-    font-size: 18px;
-  }
-  #nations {
-    display: none;
-  }
-  .brand {
-    letter-spacing: 2px;
-    font-size: 18px;
-  }
-  .sun {
-    display: none;
-  }
-  .date {
-    font-size: 15px;
-  }
-  header button.gold {
-    min-width: 0;
-    font-size: 12px;
-    padding: 8px;
-  }
-  .key {
-    padding: 6px 10px;
-  }
-  .sl {
-    margin-top: 15px;
-  }
-  footer {
-    flex-wrap: wrap;
-  }
-  .tabs {
-    flex-wrap: wrap;
-  }
-  .metric small {
-    font-size: 11px;
-  }
-  .metric b {
-    font-size: 15px;
-  }
-}
-@media (min-width: 821px) and (max-width: 1180px) {
-  header {
-    flex-wrap: wrap;
-    gap: 8px;
+    padding-block: 12px;
   }
   nav button {
     padding-inline: 6px;
   }
-  .metric b {
-    font-size: 17px;
+  .time {
+    gap: 6px;
+  }
+  .grid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) 330px;
+  }
+  .overview b {
+    font-size: 19px;
+  }
+  .overview h1 {
+    font-size: 24px;
+  }
+  aside,
+  .paper {
+    padding: 16px;
+  }
+  .time {
+    margin-left: auto;
   }
 }
-@media (max-width: 820px) {
-  #nations {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
+@media (max-width: 890px) {
+  header {
+    position: sticky;
+    top: 0;
+    background: #102124;
+    z-index: 4;
+  }
+  .grid {
+    display: flex;
+    flex-direction: column;
+  }
+  aside,
+  .west {
+    width: 100%;
+  }
+  nav {
+    order: 3;
+    justify-content: center;
+    width: 100%;
+  }
+  .logo {
+    font-size: 19px;
+  }
+  .logo i {
+    display: none;
+  }
+  .overview button {
+    padding: 0 8px;
+  }
+  .overview b {
+    font-size: 17px;
+  }
+  .overview b span {
+    display: none;
+  }
+  .overview button:first-child h1 {
+    font-size: 21px;
+  }
+  .overview {
+    padding-block: 13px;
+  }
+  .overview small {
+    font-size: 11px;
+  }
+  .paper h2 {
+    font-size: 20px;
+  }
+  .paper p {
+    font-size: 14px;
+  }
+  .time #date {
+    font-size: 16px;
+  }
+  footer {
+    flex-wrap: wrap;
+  }
+  .west {
+    gap: 9px;
+  }
+  .tools {
+    top: 7px;
+    left: 7px;
+  }
+  .zoom {
+    bottom: 7px;
+    right: 7px;
+  }
+  #legend {
+    bottom: 7px;
+    left: 7px;
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  .tools > * {
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 580px) {
+  header {
+    gap: 4px;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  .time {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  nav {
+    width: auto;
+    order: 2;
+    margin: 0 0 0 auto;
   }
   nav button {
-    font-size: 12px;
-    padding: 4px 6px;
+    font-size: 11px;
+    padding: 5px;
+  }
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 6px;
+  }
+  .overview button:first-child {
+    grid-column: span 4;
+  }
+  .overview button:first-child small {
+    display: none;
+  }
+  .overview button:nth-child(2) {
+    border: 0;
+    padding-left: 0;
+  }
+  .overview b {
+    font-size: 15px;
+  }
+  .overview small {
+    font-size: 10px;
+  }
+  .time select,
+  .time button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .time button.gold {
+    min-width: 110px;
+  }
+  .paper,
+  aside {
+    padding: 13px;
+  }
+  .mapbox #tip {
+    display: none;
+  }
+  #legend {
+    max-width: 80%;
   }
 }
 </style></head>
 <body>
-<header><div class="brand"><div class="sun">☀</div>ORIGO</div>
-<nav><button id="journal">Krönika</button><button id="observe">Observera</button><button id="saves">Spara / läs in</button><button id="world">Ny värld</button></nav>
-<div class="date" id="date"></div><button id="step" class="gold" disabled>Avsluta säsong →</button></header>
+<header><strong class="logo"><i>☀</i> ORIGO</strong><nav><button data-a="journal">Krönika</button><button data-a="files">Spara / läs in</button><button data-a="world">Ny värld</button></nav>
+<div class="time"><span id="date"></span><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="1">En säsong</option><option value="4" selected>Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></header>
 <main>
-<section id="totals"></section>
+<section class="overview" id="overview"></section>
 <div class="grid">
-<article>
-<div class="maphead row"><h1 id="realm"></h1><div class="tabs" id="layers"></div></div>
-<div class="map"><canvas id="atlas" width="2240" height="1440" aria-label="Klicka på ditt rikes gräns för att välja ny mark"></canvas><div id="tip" hidden></div></div>
-<div class="row key" id="key"></div>
-<div id="context"></div>
-<div id="nations"></div>
-</article>
+<div class="west">
+<section class="mapbox"><canvas id="map" width="1600" height="960" aria-label="Rikskarta. Dra för att flytta, klicka för att undersöka."></canvas>
+<div class="tools"><button data-a="home" title="Centrera på ditt rike">⌖ Hem</button><select id="layer" aria-label="Kartlager"><option>Riken</option><option>Föda</option><option>Skog</option><option>Malm</option><option>Vilt</option></select></div>
+<div class="zoom"><button data-a="in" aria-label="Zooma in">+</button><button data-a="out" aria-label="Zooma ut">−</button></div>
+<div id="tip" hidden></div><div id="legend"></div></section>
+<section class="paper" id="story" aria-live="polite"></section>
+</div>
 <aside id="panel"></aside>
 </div>
-<div id="chronicle"></div>
-<footer>ORIGO &nbsp;·&nbsp; Skapat av <a href="https://github.com/MamduhKod" target="_blank" rel="noopener">Mamduh Halawa</a> &nbsp;·&nbsp; MIT &nbsp;·&nbsp; v0.2.0 <span id="seedInfo"></span></footer>
+<footer>ORIGO 0.3 · Mamduh Halawa <button data-a="help">Spelguide</button><span id="seedInfo"></span></footer>
 </main>
-<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Stäng">✕</button></div><div id="modalBody"></div></dialog>
-<script>const binary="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";
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
+<script>const binary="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";
 "use strict";
-const $ = (id) => document.getElementById(id);
-const names = ["Aster", "Velora", "Namar", "Kesh", "Idara", "Soren", "Tavik"],
-  colors = ["#ffc658", "#67e3f2", "#fb8570", "#b1ee77", "#dab0ff", "#fa9aca", "#96b5ff"];
-const biomes = ["Hav", "Slätt", "Skog", "Berg", "Öken"],
-  layers = ["Riken", "Föda", "Skog", "Malm", "Vilt"],
-  jobs = ["Föda", "Material", "Forskning", "Välfärd", "Försvar"],
-  seasons = ["Våren", "Sommaren", "Hösten", "Vintern"];
-const ids = names.map((n, i) => i),
-  initial = [34, 22, 16, 20, 8],
-  W = 56,
-  H = 36,
+const $ = (id) => document.getElementById(id),
+  W = 112,
+  H = 72,
   N = W * H,
-  L = [N * 8, 140, 49, 140, 7];
-const f = (x, n = 1) => x.toLocaleString("sv-SE", { maximumFractionDigits: n }),
-  signed = (x, n = 1) => (x > 0 ? "＋" : "") + f(x, n),
-  delta = (x, n = 1) =>
-    Math.abs(x) < 0.5 * 10 ** -n
-      ? "–"
-      : '<span class="' + (x > 0 ? "pos" : "neg") + '">' + signed(x, n) + "</span>";
-const date = (q) => seasons[q % 4] + " år " + (1 + Math.floor(q / 4)),
-  coord = (p) =>
-    (p % W >= 26 ? String.fromCharCode(64 + Math.floor((p % W) / 26)) : "") +
-    String.fromCharCode(65 + ((p % W) % 26)) +
-    "-" +
-    (1 + Math.floor(p / W));
-const row = (a, b) => '<div class="row line"><span>' + a + "</span><b>" + b + "</b></div>",
-  btn = (act, txt, cls = "sm", off = false) =>
-    '<button data-do="' +
-    act +
+  M = 16,
+  ids = Array.from({ length: M }, (_, i) => i);
+const names = [
+  "Aster",
+  "Velora",
+  "Namar",
+  "Kesh",
+  "Idara",
+  "Soren",
+  "Tavik",
+  "Oryn",
+  "Lyr",
+  "Merin",
+  "Shael",
+  "Ivara",
+  "Suma",
+  "Rova",
+  "Dalen",
+  "Iris",
+];
+const coins = [
+  "sol",
+  "vela",
+  "nar",
+  "kes",
+  "ida",
+  "sor",
+  "tav",
+  "ori",
+  "lyra",
+  "mer",
+  "sha",
+  "ivar",
+  "sum",
+  "rov",
+  "dal",
+  "iris",
+];
+const colors = [
+  "#ffd064",
+  "#64cef1",
+  "#ee7654",
+  "#aeed79",
+  "#dfb3ff",
+  "#ff9eae",
+  "#8aaaff",
+  "#e9ba8a",
+  "#8ef7dc",
+  "#eee893",
+  "#d27879",
+  "#b4c5ec",
+  "#ffa647",
+  "#ef9ae2",
+  "#a5d099",
+  "#96ccea",
+];
+const policies = [
+  [
+    "Trygg försörjning",
+    "Fyll matlagren. Färre arbetar med forskning och försvar.",
+    [48, 18, 9, 18, 7],
+    0,
+  ],
+  [
+    "Välfärd",
+    "Fördela mer av skörden till folket. Det kräver en stabil matförsörjning.",
+    [30, 14, 10, 39, 7],
+    3,
+  ],
+  ["Kunskap", "Utbilda fler och investera trä och malm i bättre teknik.", [28, 20, 30, 15, 7], 2],
+  [
+    "Produktion",
+    "Prioritera trä och malm för handel och expansion. Resurserna kan ta slut.",
+    [29, 37, 11, 15, 8],
+    1,
+  ],
+  ["Försvar", "Rekrytera fler soldater. Det kostar trä, mat och arbetskraft.", [30, 19, 8, 13, 30], 4],
+  ["Balans", "Fördela arbetet mellan försörjning, utveckling och trygghet.", [32, 20, 15, 21, 12], 0],
+];
+const groups = ["Odlarrådet", "Hantverkargillet", "Akademin", "Folktinget", "Försvarsrådet"],
+  jobs = ["odling", "utvinning", "forskning", "välfärd", "försvar"],
+  goods = ["", "föda", "trä", "malm"],
+  modes = ["Egen valuta", "Motpartens valuta", "Byteshandel", "Använd valutareserver först"];
+const forms = ["Centralstyrt", "Delat", "Delegerat"],
+  issues = ["Inga nya pengar", "Försiktig utgivning", "Snabb utgivning"],
+  reserves = ["Högt uttag", "Måttligt uttag", "Skydda tillgångar"];
+const orders = [
+  "Rådet väljer",
+  "Handla",
+  "Angrip",
+  "Skicka sändebud",
+  "Grunda bosättning",
+  "Håll gränsen",
+];
+const sizes = [N * 8, 1024, 256, 1024, 12],
+  num = (v, d = 0) => v.toLocaleString("sv-SE", { maximumFractionDigits: d }),
+  pct = (v) => num(v * 100) + " %",
+  sign = (v, d = 1) => (v > 0.5 * 10 ** -d ? "+" : "") + num(v, d);
+const dates = ["Vår", "Sommar", "Höst", "Vinter"],
+  date = (n) => dates[n % 4] + " år " + (1 + Math.floor(n / 4));
+const btn = (a, t, cl = "", disabled = false) =>
+    '<button data-a="' +
+    a +
     '" class="' +
-    cls +
+    cl +
     '" ' +
-    (off ? "disabled" : "") +
+    (disabled ? "disabled" : "") +
     ">" +
-    txt +
-    "</button>";
-const swatch = (i) => '<i class="dot" style="background:' + colors[i] + '"></i>' + names[i];
+    t +
+    "</button>",
+  row = (a, b) => '<div class="line"><span>' + a + "</span><b>" + b + "</b></div>",
+  tag = (i) => '<span class="dot" style="background:' + colors[i] + '"></span>' + names[i];
+const item = (a, n, txt) =>
+  btn(a, "<span><b>" + n + "</b><small>" + txt + "</small></span><em>›</em>", "menu");
+const clamp = (v, l, h) => Math.max(l, Math.min(h, v)),
+  diff = (p, q) => ((p % W) - (q % W)) ** 2 + (Math.floor(p / W) - Math.floor(q / W)) ** 2;
 let engine,
-  live,
-  work,
+  world,
+  shadow,
   t,
   c,
   r,
-  ev,
+  events,
   seed,
   turn,
   me,
+  policy,
+  previous,
   order,
-  target,
-  weights,
-  trade,
-  aggr,
-  phase,
+  aim,
+  running = false,
   watch,
-  trendData,
-  records,
-  priority,
-  layer,
-  timer = null,
-  selection = null,
-  report = null,
-  changes = [],
-  prior = null;
-const at = (i, j) => c[i * 20 + j],
+  book,
+  summary,
+  known,
+  sight,
+  sources,
+  changes,
+  terrain,
+  zoom,
+  cx,
+  cy,
+  layer = 0,
+  picked;
+const at = (i, j) => c[i * 64 + j],
   mine = (j) => at(me, j),
-  owner = (p) => t[p * 8 + 5] - 1,
+  relation = (i) => r[me * M + i],
   alive = (i) => at(i, 0) >= 2,
-  rel = (i) => r[me * 7 + i],
-  my = () => me * 20;
-function buffers() {
-  const ptr = L.map((n) => engine.blood_alloc(n * 8, 16));
+  owner = (p) => t[p * 8 + 5] - 1;
+function memory() {
+  let ptr = sizes.map((n) => engine.blood_alloc(n * 8, 16));
   return {
-    args: ptr.flatMap((p, i) => [p, L[i]]),
-    read: () => ptr.map((p, i) => new Float64Array(engine.memory.buffer, p, L[i])),
+    args: ptr.flatMap((p, i) => [p, sizes[i]]),
+    read: () => ptr.map((p, i) => new Float64Array(engine.memory.buffer, p, sizes[i])),
   };
 }
 function sync() {
-  [t, c, r, ev] = live.read();
+  [t, c, r, events] = world.read();
 }
-function execute(buf, cmd, to, w, autonomous = false, weather = 1) {
-  const a = buf.args;
-  buf.read()[4].set([...w, aggr, cmd === 9 ? weather : trade ? 1 : 0]);
-  engine.advance_world(seed, turn + 1, autonomous ? 7 : me, to, cmd, ...a.slice(8), ...a.slice(0, 8));
-  return buf.read();
+function act(buffer, cmd, dest, cfg, season, weather = 1, observe = false) {
+  let a = buffer.args;
+  buffer
+    .read()[4]
+    .set([
+      ...policies[cfg.focus][2],
+      0.32,
+      cmd === 9 ? weather : +cfg.open,
+      [0, 0.48, 1][cfg.rule],
+      [0, 0.006, 0.035][cfg.issue],
+      [0, 0.27, 0.68][cfg.protect],
+      cfg.coin,
+      0,
+    ]);
+  engine.advance_world(seed, season, observe ? M : me, dest, cmd, ...a.slice(8), ...a.slice(0, 8));
+  return buffer.read();
 }
-function predict(cmd = 7, w = weights, weather = 1, world = [t, c, r]) {
-  const v = work.read();
-  world.forEach((a, i) => v[i].set(a));
-  const a = execute(work, cmd, 7, w, false, weather);
-  return { c: a[1].slice(my(), my() + 20), e: a[3].slice(my(), my() + 20) };
+function counter(src, cmd, cfg, season, climate) {
+  let view = shadow.read();
+  src.forEach((v, j) => view[j].set(v));
+  let a = act(shadow, cmd, M, cfg, season, climate);
+  return [a[1].slice(me * 64, me * 64 + 64), a[3].slice(me * 64, me * 64 + 64)];
 }
-function reset(s) {
-  stop();
+function newWorld(s, i = 0) {
+  pause();
   seed = s >>> 0;
-  turn = me = layer = 0;
+  turn = 0;
+  me = i;
   watch = false;
-  phase = "plan";
-  weights = initial.slice();
-  priority = weights.slice();
-  aggr = 0.35;
-  trade = false;
-  order = 5;
-  target = 1;
-  selection = report = prior = null;
+  book = [];
+  summary = null;
   changes = [];
-  records = [];
-  trendData = [];
-  engine.init_world(seed, ...live.args.slice(0, 6));
+  picked = null;
+  order = 0;
+  aim = M;
+  layer = 0;
+  $("layer").selectedIndex = 0;
+  policy = { focus: 5, rule: 1, issue: 0, protect: 1, coin: 0, open: false };
+  previous = { ...policy };
+  engine.init_world(seed, ...world.args.slice(0, 6));
   sync();
-  track();
+  survey();
+  home();
   render();
 }
-function track() {
-  trendData.push(ids.map((i) => at(i, 0)));
-  if (trendData.length > 400) trendData.shift();
+function capital(i) {
+  let p = at(i, 10);
+  if (owner(p) === i) return p;
+  for (let j = 0; j < N; j++) if (owner(j) === i) return j;
+  return p;
 }
-function border(p, i = me) {
+function adjacent(p, i = me) {
   return (
-    (p % W > 0 && owner(p - 1) === i) ||
+    (p % W && owner(p - 1) === i) ||
     (p % W < W - 1 && owner(p + 1) === i) ||
     (p >= W && owner(p - W) === i) ||
     (p < N - W && owner(p + W) === i)
   );
 }
-function plots(other = -1) {
-  let out = [];
-  for (let p = 0; p < N; p++) if (t[p * 8] && owner(p) === other && border(p)) out.push(p);
-  return out;
-}
-function viable(p) {
-  return p != null && t[p * 8] > 0 && owner(p) < 0 && border(p);
-}
-function best() {
-  return plots().sort((a, b) => value(b) - value(a))[0];
-}
-function value(p) {
-  let k = p * 8;
-  return t[k + 1] + 0.55 * t[k + 2] + 0.65 * t[k + 3] + 0.25 * t[k + 4];
-}
-function totalLine(j, n, mult = 1, dec = 1) {
-  let a = mine(j) * mult,
-    d = prior ? (mine(j) - prior[my() + j]) * mult : 0;
-  return (
-    '<div class="metric"><small>' +
-    n +
-    "</small><div><b>" +
-    f(a, dec) +
-    (mult === 100 ? "%" : "") +
-    "</b>" +
-    (prior ? delta(d, dec) : "") +
-    "</div></div>"
-  );
-}
-const cmdName = [
-  "Delegera till rådet",
-  "Föreslå handel",
-  "Angrip en granne",
-  "Skicka sändebud",
-  "Grunda bosättning",
-  "Håll gränserna",
-];
-function label(cmd, to) {
-  return (
-    cmdName[cmd] +
-    (cmd === 4 && to != null
-      ? " · " + coord(to)
-      : cmd > 0 && cmd < 4
-        ? " · " + (names[to] || "Ingen motpart")
-        : "")
-  );
-}
-function reports(i, before, oldRel, oldT, plan, w, base, normal, auto) {
-  const k = i * 20,
-    ds = (j) => c[k + j] - before[k + j],
-    E = ev.slice(k, k + 20),
-    cost = E[5] + E[6] * 0.5,
-    land = [],
-    foreign = [],
-    all = [],
-    dip = [];
+function survey() {
+  let origin = capital(me);
+  known = [];
+  sources = [];
+  sight = new Uint8Array(N);
+  for (let i of ids) {
+    if (!alive(i)) continue;
+    const near = diff(origin, capital(i)) < (28 + Math.min(14, mine(6) * 2)) ** 2;
+    const status = relation(i);
+    if (watch || i === me || near || Math.abs(status) > 0.08) {
+      known.push(i);
+      sources[i] = watch || i === me ? 3 : status >= 0.55 ? 2 : status <= -0.42 ? 1 : 0;
+    }
+  }
+  for (let p = 0; p < N; p++)
+    if (owner(p) === me || diff(p, origin) < (14 + Math.min(10, mine(6))) ** 2 || watch) sight[p] = 2;
+  for (let p = 0; p < N; p++)
+    if (owner(p) === me) {
+      for (let y = -3; y <= 3; y++)
+        for (let x = -3; x <= 3; x++)
+          if ((p % W) + x >= 0 && (p % W) + x < W && p + y * W + x >= 0 && p + y * W + x < N)
+            sight[p + y * W + x] = 2;
+    }
   for (let p = 0; p < N; p++) {
-    let a = oldT[p * 8 + 5] - 1,
-      b = owner(p);
-    if (a !== b && (a === i || b === i)) land.push({ p, gained: b === i });
+    let i = owner(p);
+    if (i < 0) continue;
+    if (sight[p] === 2 && !known.includes(i)) {
+      known.push(i);
+      sources[i] = 0;
+    }
+    if (sources[i] >= 1) sight[p] = Math.max(sight[p], sources[i] === 2 ? 2 : 1);
   }
-  for (let j of ids) {
-    const m = j * 20,
-      code = ev[m],
-      v = ev[m + 1],
-      x = ev[m + 2],
-      z = ev[m + 16],
-      a = j === i ? "Vi" : names[j],
-      b = v === i ? "oss" : names[v],
-      side = j === i ? 1 : -1;
-    let str = [
-      "",
-      a + " grundade en bosättning vid " + coord(x) + ".",
-      a + " handlade med " + b + ".",
-      a + " tog " + coord(ev[m + 17]) + " från " + b + " och plundrade " + f(x) + " föda.",
-      "",
-      a + " misslyckades med bosättningen.",
-      (v === i ? "Vi" : names[v]) + " avböjde handel med " + (j === i ? "oss" : a) + ".",
-      a + " angrep " + b + " vid " + coord(ev[m + 17]) + " men slogs tillbaka.",
-      a + " skickade sändebud till " + b + ".",
-      "Ordern kunde inte genomföras.",
-      "",
-      a + " höll gränserna.",
-    ][code];
-    if (code === 2 && (j === i || v === i))
-      str +=
-        " För oss " +
-        signed(side * x) +
-        " föda, " +
-        signed(side * z) +
-        " malm, −2 trä och +0,016 teknik.";
-    if (str && code !== 11) all.push(str);
-    if ([2, 3, 6, 7, 8].includes(code) && v === i) foreign.push(str);
-    if (ev[m + 8] > 0) all.push(names[j] + " saknade " + f(ev[m + 8] * 100) + " % av matransonen.");
-    if (ev[m + 18]) all.push(names[j] + " förlorade mark på grund av splittring.");
-    if (before[m] >= 2 && c[m] < 2) all.push(names[j] + " upplöstes.");
-    if (j !== i && Math.abs(r[i * 7 + j] - oldRel[i * 7 + j]) >= 0.015)
-      dip.push(names[j] + " " + signed((r[i * 7 + j] - oldRel[i * 7 + j]) * 100, 1));
-    if (j === i) plan.result = str || "Rådet avstod från en insats.";
-  }
-  const weatherGap = E[9] - normal.e[9],
-    foreignFood = c[k + 1] - E[9],
-    spoil = Math.max(0, before[k + 1] + E[3] - E[4] - cost - E[9]);
-  const actions = {
-    1: "Kostnad 8 trä och 5 föda.",
-    5: "Försöket kostade 8 trä och 5 föda.",
-    6: "Förhandlingarna kostade 2 trä.",
-    3: "Fälttåget kostade 8 föda.",
-    7: "Fälttåget kostade 8 föda.",
-    8: "Kostnad 4 trä.",
-    9: "Resurserna eller målet var inte längre tillgängliga när det blev vår tur.",
-  };
-  let story = (!alive(i) ? "Riket har upplösts. " : "") + plan.result + " " + (actions[E[0]] || "");
-  if (E[18]) story += " Splittring kostade oss ett område.";
-  let impact = "";
-  if (!auto && w.some((a, j) => a !== priority[j])) {
-    let dif = [
-      [3, "skörd", 1],
-      [7, "forskningsinsats", 1],
-      [5, "välfärd", 1],
-      [6, "rekryter", 2],
-    ]
-      .map(([j, n, d]) => {
-        let v = E[j] - base.e[j];
-        return Math.abs(v) > 0.001 ? n + " " + signed(v, d) : "";
-      })
-      .filter(Boolean);
-    impact =
-      "Din omfördelning jämfört med tidigare prioriteringar i samma väder · " +
-      (dif.length ? dif.join(" · ") : "ungefär samma utfall") +
-      ".";
-  }
-  const pop = E[13],
-    growth = c[k + 13],
-    short = E[8];
-  let why = short
-    ? "Matbrist på " + f(short * 100) + " % bromsade tillväxten."
-    : before[k] > pop
-      ? "Marken försörjer cirka " + f(pop, 0) + " personer. Befolkningstrycket hämmade tillväxten."
-      : "Bärkraften var cirka " + f(pop, 0) + " personer.";
-  const details =
-    row("Skörd (" + signed(100 * (E[12] - 1), 0) + " % mot normalår)", delta(E[3])) +
-    row("Konsumtion", delta(-Math.min(E[4], E[4] * (1 - short)))) +
-    row("Välfärd och rekrytering", delta(-cost)) +
-    (spoil > 0.001 ? row("Över lagergränsen", delta(-spoil)) : "") +
-    row("Order, byten och plundring", delta(foreignFood)) +
-    row("Förändring av matlagret", delta(ds(1))) +
-    row("Forskning, trä / malm", f(E[7] * 0.6) + " / " + f(E[7] * 0.5)) +
-    row("Teknik från forskning", delta(E[15] - before[k + 6], 3)) +
-    row("Teknik från handel", delta(c[k + 6] - E[15], 3)) +
-    row("Rekryter / avgångar", f(E[6], 2) + " / " + f(before[k + 7] + E[6] - E[14], 2)) +
-    row("Militära förluster", delta(c[k + 7] - E[14], 2)) +
-    row("Demografisk förändring", delta(growth, 2)) +
-    row("Krig och splittring, invånare", delta(ds(0) - growth, 2)) +
-    row("Rättvisa, procentenheter", delta(ds(5) * 100, 2)) +
-    row("Utbildning, procentenheter", delta(ds(8) * 100, 2));
+}
+function council(data) {
+  let power = Array.from(data.slice(26, 31)),
+    members = power
+      .map((x, j) => ({ x, j }))
+      .filter((a) => a.x >= 0.16)
+      .sort((a, b) => b.x - a.x);
   return {
-    title: date(turn),
-    nation: names[i],
-    story,
-    impact,
-    why,
-    land,
-    all,
-    foreign,
-    dip,
-    details,
-    order: plan.name,
-    warning: short > 0 || ds(11) < 0 || [5, 6, 7, 9].includes(E[0]),
-    net:
-      row("Invånare", delta(ds(0), 2)) +
-      row(
-        auto ? "Föda" : "Föda · prognos / utfall",
-        (auto ? "" : signed(normal.e[9] - before[k + 1]) + " / ") + delta(ds(1)),
-      ) +
-      (auto
-        ? ""
-        : '<p class="hint">Vädrets effekt på lagret ' +
-          signed(weatherGap) +
-          " · order och omvärld " +
-          signed(foreignFood) +
-          "</p>") +
-      row("Områden", delta(ds(11), 0)) +
-      row("Samhörighet, procentenheter", delta(ds(4) * 100, 2)),
-    urgent:
-      short > 0 ||
-      ds(11) < 0 ||
-      !alive(i) ||
-      ids.some((j) => ev[j * 20 + 1] === i && [3, 7].includes(ev[j * 20])),
+    members,
+    leader: members.length ? members[0].j : -1,
+    name: members.length ? groups[members[0].j] : "Lokala församlingar",
   };
 }
-function advance() {
-  if (phase === "report") {
-    phase = "plan";
+const administration = (v) =>
+  v < 0.35 ? "Svag" : v < 0.56 ? "Växande" : v < 0.75 ? "Välfungerande" : "Stark";
+const seasons = (v) => v[1] / Math.max(0.01, 0.19 * v[0]);
+const foodLabel = (x) =>
+  x < 1 ? "Akut brist" : x < 2 ? "Små lager" : x < 4 ? "Tillräckligt" : "Goda lager";
+const cohesion = (v) => (v < 0.35 ? "Splittrat" : v < 0.58 ? "Skört" : v < 0.8 ? "Stabilt" : "Starkt");
+function decisionName() {
+  return order === 0
+    ? "Fredlig expansion"
+    : orders[order] + (order === 4 ? " · " + position(aim) : order < 4 ? " · " + names[aim] : "");
+}
+function position(p) {
+  return "ruta " + ((p % W) + 1) + " / " + (1 + Math.floor(p / W));
+}
+function tradeText(j, own) {
+  const b = j * 64,
+    q = events[b + 1],
+    u = events[b + 22] * (own ? 1 : -1),
+    currency = events[b + 25],
+    barter = events[b + 23] === 2;
+  const buyer = u > 0 ? me : own ? q : j;
+  const parts = [];
+  if (events[b + 24] > 0)
+    parts.push(num(events[b + 24], 2) + " " + (barter ? goods[currency] : coins[currency]));
+  if (events[b + 26] > 0) parts.push(num(events[b + 26], 2) + " " + coins[buyer]);
+  const sum = parts.join(" och ");
+  return (
+    "Vi " +
+    (u > 0 ? "köpte " : "sålde ") +
+    num(Math.abs(u), 2) +
+    " " +
+    goods[events[b + 21]] +
+    " för " +
+    sum +
+    " i handeln med " +
+    names[own ? q : j] +
+    "."
+  );
+}
+function happened(before) {
+  let list = [],
+    stop = "",
+    own = me * 64,
+    result = "";
+  for (let j of ids) {
+    let b = j * 64,
+      id = events[b],
+      other = events[b + 1],
+      ours = j === me,
+      subject = ours ? "Vi" : names[j],
+      target = other === me ? "oss" : names[other];
+    if (!ours && !(other === me && [2, 3, 6, 7, 8, 12].includes(id))) continue;
+    let count = list.length;
+    if (id === 1) list.push("Vi grundade en bosättning vid " + position(events[b + 2]) + ".");
+    if (id === 2) list.push(tradeText(j, ours));
+    if (id === 3 || id === 7) {
+      let msg =
+        subject + (id === 3 ? " tog mark från " : " misslyckades med angreppet mot ") + target + ".";
+      list.push(msg);
+      if (!ours) stop = msg;
+    }
+    if (id === 5) list.push("Bosättningen misslyckades. Expeditionen förbrukade 8 trä och 5 föda.");
+    if (id === 6)
+      list.push((ours ? target : "Vi") + " avböjde handelsförslaget. Förhandlingarna kostade 2 trä.");
+    if (id === 8) list.push("Sändebuden förbättrade kontakten med " + target + ".");
+    if (id === 9)
+      list.push(
+        "Ordern kunde inte genomföras. När det blev vår tur saknades resurser eller ett giltigt mål.",
+      );
+    if (id === 12) list.push("Ingen vara bytte ägare. Köpkraft eller användbart överskott saknades.");
+    if (ours && list.length > count) result = list.at(-1);
+  }
+  if (events[own + 18]) stop = "Bristande sammanhållning kostade oss mark.";
+  if (events[own + 8] > 0.001) stop = "Skörden och lagren räckte inte. Folket fick för lite mat.";
+  if (mine(34) > 0.018 && before[34] <= 0.018)
+    stop = "Priserna stiger snabbt. Se över utgivningen av pengar.";
+  if (!alive(me)) stop = "Riket har upplösts.";
+  if (stop && !list.includes(stop)) list.push(stop);
+  return { list, stop, result };
+}
+function simulate() {
+  const start = turn,
+    old = c.slice(me * 64, me * 64 + 64),
+    land = t.slice(),
+    period = +$("duration").value,
+    firstOrder = decisionName(),
+    list = [];
+  let firstResult = "",
+    stop = "",
+    harvest = 0,
+    used = 0,
+    impact = [0, 0, 0, 0, 0],
+    weather = 0,
+    net = 0,
+    exported = 0,
+    newCash = 0,
+    invested = 0;
+  const changed = ["focus", "rule", "issue", "protect"].some((k) => policy[k] !== previous[k]);
+  const oldLeader = council(old),
+    historySet = new Set(known);
+  for (let n = 0; n < period; n++) {
+    let before = [t.slice(), c.slice(), r.slice()],
+      b = before[1].slice(me * 64, me * 64 + 64);
+    let cmd = n === 0 ? order : order === 5 ? 5 : 0;
+    act(world, cmd, aim, policy, turn + 1, 1, watch);
+    sync();
+    let ev = events.slice(me * 64, me * 64 + 64);
+    if (!watch) {
+      let [alt, altE] = counter(
+        before,
+        9,
+        changed ? previous : { ...policy, focus: 5 },
+        turn + 1,
+        ev[12],
+      );
+      [
+        ev[3] - altE[3],
+        ev[10] - altE[10],
+        ev[15] - altE[15],
+        (ev[19] - altE[19]) * 100,
+        ev[14] - altE[14],
+      ].forEach((z, j) => (impact[j] += z));
+    }
+    harvest += ev[3];
+    used += ev[4] + ev[5] + ev[6] * 0.5;
+    weather += ev[3] - ev[3] / (ev[12] || 1);
+    net += mine(1) - ev[9];
+    exported += mine(35) - b[35];
+    newCash += ev[20];
+    invested += ev[7];
+    let outcome = happened(b);
+    if (n === 0) firstResult = outcome.result;
+    list.push(...outcome.list.map((x) => date(turn) + " · " + x));
+    turn++;
+    stop = outcome.stop;
+    if (!alive(me) || stop || (!watch && b[4] >= 0.35 && mine(4) < 0.35)) {
+      if (!stop) stop = "Sammanhållningen är i fara.";
+      break;
+    }
+  }
+  const cur = c.slice(me * 64, me * 64 + 64),
+    leader = council(cur);
+  survey();
+  changes = [];
+  for (let p = 0; p < N; p++)
+    if ((land[p * 8 + 5] === me + 1) !== (owner(p) === me)) changes.push({ p, gain: owner(p) === me });
+  let newMembers = leader.members.filter((g) => !oldLeader.members.some((h) => h.j === g.j));
+  for (let g of newMembers) list.push(groups[g.j] + " har fått en plats i rådet.");
+  for (let g of oldLeader.members)
+    if (!leader.members.some((h) => h.j === g.j)) list.push(groups[g.j] + " har förlorat sin plats.");
+  for (const i of known) if (!historySet.has(i)) list.push("Vi har fått kontakt med " + names[i] + ".");
+  let d = (j) => cur[j] - old[j],
+    focus = policies[policy.focus],
+    job = focus[3],
+    subject = policy.focus === 5 ? "Arbetsfördelningen" : "Andelen som arbetar med " + jobs[job];
+  let metric = ["föda", "trä", "teknik", "procentenheter i samhörighet", "soldater"];
+  let choice =
+    policy.focus === 5
+      ? impact.reduce((best, v, i) => (Math.abs(v) > Math.abs(impact[best]) ? i : best), 0)
+      : job;
+  let comp = changed ? "din tidigare politik" : "en balanserad politik";
+  const digits = choice === 2 ? 3 : 1;
+  let direct =
+    changed || policy.focus !== 5
+      ? Math.abs(impact[choice]) < 0.5 * 10 ** -digits
+        ? "Skillnaden i " + metric[choice] + " var liten jämfört med " + comp + "."
+        : "Med samma väder gav politiken " +
+          sign(impact[choice], digits) +
+          " " +
+          metric[choice] +
+          " jämfört med " +
+          comp +
+          "."
+      : "";
+  let shift =
+    policy.focus === 5
+      ? ""
+      : pct(old[21 + job]) === pct(cur[21 + job])
+        ? subject + " låg kvar på " + pct(cur[21 + job]) + ". "
+        : subject + " gick från " + pct(old[21 + job]) + " till " + pct(cur[21 + job]) + ". ";
+  let title =
+    stop ||
+    (newMembers.length
+      ? newMembers.map((g) => groups[g.j]).join(" och ") +
+        (newMembers.length === 1 ? " tar plats i rådet" : " tar plats i rådet")
+      : d(11) > 0
+        ? "Riket växte med " + num(d(11)) + (d(11) === 1 ? " område" : " områden")
+        : d(11) < 0
+          ? "Riket förlorade mark"
+          : d(1) < -5
+            ? "Matlagret minskade"
+            : d(4) > 0.015
+              ? "Folkets förtroende stärktes"
+              : d(0) > 0
+                ? "Fler invånare i " + names[me]
+                : "Riket håller ställningarna");
+  let text = watch ? list[0] || "Rådet styr på egen hand." : shift + direct;
+
+  if (!text)
+    text =
+      (harvest > used
+        ? "Skörden täckte folkets och arméns behov. "
+        : "Vi tog av matlagret för att täcka behoven. ") +
+      (weather < 0 ? "Vädret minskade skörden med " : "Vädret ökade skörden med ") +
+      num(Math.abs(weather), 1) +
+      " föda.";
+  if (!watch && (policy.issue !== previous.issue || policy.issue === 2))
+    text +=
+      " " +
+      (newCash > 0
+        ? "Vi gav ut " + num(newCash) + " " + coins[me] + ". "
+        : "Vi stoppade utgivningen. ") +
+      "Priserna ändrades med " +
+      sign((cur[32] / old[32] - 1) * 100) +
+      " %.";
+  if (!watch && policy.protect !== previous.protect)
+    text +=
+      " " +
+      [
+        "Vi ökar uttaget av råvaror.",
+        "Vi tar nu ut måttliga mängder råvaror.",
+        "Vi lämnar mer skog och malm orörd.",
+      ][policy.protect];
+  if (!watch && order === 0 && policy.focus === 5 && !changed && list.length && !newMembers.length)
+    text += " " + list[0].split(" · ").slice(1).join(" ");
+
+  if (!watch && newMembers.length && policy.rule > 0 && !stop) {
+    const g = newMembers[0].j;
+    text +=
+      " " + groups[g] + " får nu mer att säga till om när rådet fördelar arbete till " + jobs[g] + ".";
+  }
+  if (order !== 0 && order !== 5 && !watch) text = (firstResult || "") + " " + text;
+  let ledger = [
+    ["Invånare", sign(d(0))],
+    ["Matlager", sign(d(1))],
+    ["Skörd", num(harvest)],
+    ["Förbrukning och rekrytering", num(used)],
+    ["Forskningsinsats", num(invested, 1)],
+    ["Varav vädereffekt på skörd", sign(weather)],
+    ["Order och handel, föda", sign(net)],
+    ["Teknik", sign(d(6), 3)],
+    ["Samhörighet", sign(100 * d(4)) + " procentenheter"],
+    ["Armé", sign(d(7), 1)],
+    ["Exportvärde", num(exported, 2)],
+    ["Nya " + coins[me], num(newCash, 1)],
+    ["Prisförändring", sign((cur[32] / old[32] - 1) * 100) + " %"],
+    ["Förvaltning", administration(cur[20])],
+  ];
+  summary = {
+    title,
+    text,
+    period: date(start) + " – " + date(turn - 1),
+    list,
+    ledger,
+    stop,
+    mandate: watch ? "Självstyre" : focus[0] + " · " + forms[policy.rule] + " · " + firstOrder,
+    delta: [d(0), d(1), d(4), d(11)],
+  };
+  book.unshift(summary);
+  book.length = Math.min(60, book.length);
+  previous = { ...policy };
+  if (order !== 5) order = 0;
+  aim = M;
+  picked = null;
+  if (stop || !alive(me)) pause();
+  render();
+}
+function pause() {
+  clearInterval(running);
+  running = false;
+}
+function go() {
+  if (running) {
+    pause();
     render();
     return;
   }
-  if (!watch && !alive(me)) return;
-  const prev = c.slice(),
-    oldRel = r.slice(),
-    oldT = t.slice(),
-    to = order === 4 ? selection : target;
-  const normal = predict(),
-    auto = watch;
-  const plan = { name: auto ? "Observatör" : label(order, to) };
-  execute(live, order, to ?? N, weights, watch);
-  sync();
-  const base = auto ? normal : predict(9, priority, ev[my() + 12], [oldT, prev, oldRel]);
-  prior = prev;
-  report = reports(me, prev, oldRel, oldT, plan, weights, base, normal, auto);
-  records.unshift(report);
-  records.length = Math.min(80, records.length);
-  changes = report.land;
-  turn++;
-  track();
-  if (!watch) priority = weights.slice();
-  order = 5;
-  selection = null;
-  if (!watch || report.urgent) {
-    phase = "report";
-    stop();
-  }
-  if (!alive(target) || target === me) target = ids.find((i) => alive(i) && i !== me) ?? 7;
-  render();
-}
-function stop() {
-  clearInterval(timer);
-  timer = null;
-}
-function choose(i) {
-  stop();
-  me = i;
-  target = ids.find((j) => j !== me && alive(j)) ?? 7;
-  watch = false;
-  selection = null;
-  order = 5;
-  phase = "plan";
-  report = prior = null;
-  changes = [];
-  priority = weights.slice();
-  render();
-}
-function distribute(i, x) {
-  let other = weights.map((a, j) => (i === j ? 0 : a)),
-    sum = 100 - weights[i],
-    left = 100 - x;
-  let raw = other.map((a, j) => (i === j ? x : sum ? (left * a) / sum : left / 4));
-  weights = raw.map(Math.floor);
-  const ix = jobs
-    .map((_, j) => j)
-    .filter((j) => j !== i)
-    .sort((a, b) => raw[b] - weights[b] - (raw[a] - weights[a]));
-  for (let n = 100 - weights.reduce((a, b) => a + b), j = 0; j < n; j++) weights[ix[j]]++;
-  sliders();
-  preview();
+  if (alive(me)) simulate();
 }
 
-const S = 18,
-  terrain = ["#1b414c", "#9eac72", "#507c56", "#898474", "#cdad6a"];
-function hexRgb(h) {
-  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-}
-function shade(h, amt) {
-  return (
-    "rgb(" +
-    hexRgb(h)
-      .map((v) => Math.max(0, Math.min(255, Math.round(v * amt))))
-      .join(",") +
-    ")"
-  );
-}
-function blend(a, b, f) {
-  let x = hexRgb(a),
-    y = hexRgb(b);
-  return "rgb(" + x.map((v, i) => Math.round(v * (1 - f) + y[i] * f)).join(",") + ")";
-}
-function tileOwner(p) {
-  return t[p * 8 + 5] - 1;
-}
-function drawMap() {
-  let ctx = $("atlas").getContext("2d");
-  ctx.setTransform(20 / 9, 0, 0, 20 / 9, 0, 0);
-  ctx.clearRect(0, 0, W * S, H * S);
-  for (let p = 0; p < W * H; p++) {
-    let k = p * 8,
-      x = (p % W) * S,
-      y = Math.floor(p / W) * S,
-      kind = t[k],
-      owner = tileOwner(p),
-      h = t[k + 6],
-      v = ((p * 719 + seed) % 101) / 101;
-    ctx.fillStyle =
-      kind === 0
-        ? shade(terrain[0], 0.82 + h * 0.6)
-        : layer
-          ? blend(
-              "#253631",
-              ["", "#b8e479", "#a7d4a0", "#f4be73", "#f1dcad"][layer],
-              Math.min(1, t[k + layer]),
-            )
-          : shade(terrain[kind], 0.75 + h * 0.37 + v * 0.11);
-    ctx.fillRect(x, y, S, S);
-    if (layer === 0 && kind === 2) {
-      ctx.fillStyle = "rgba(20,46,32,.33)";
-      for (let j = 0; j < 3; j++) {
-        let px = x + 3 + ((p * 13 + j * 7) % 12),
-          py = y + 4 + ((p * 7 + j * 5) % 11);
-        ctx.beginPath();
-        ctx.moveTo(px, py - 3);
-        ctx.lineTo(px - 3, py + 3);
-        ctx.lineTo(px + 3, py + 3);
-        ctx.fill();
-      }
-    }
-    if (layer === 0 && kind === 3) {
-      ctx.fillStyle = "rgba(224,220,193,.24)";
-      ctx.beginPath();
-      ctx.moveTo(x + 2, y + 15);
-      ctx.lineTo(x + 9, y + 3);
-      ctx.lineTo(x + 16, y + 15);
-      ctx.fill();
-    }
-    if (owner >= 0) {
-      ctx.globalAlpha = layer === 0 ? 0.34 : 0.16;
-      ctx.fillStyle = colors[owner];
-      ctx.fillRect(x, y, S, S);
-      ctx.globalAlpha = 1;
-    }
-  }
-  for (let p = 0; p < W * H; p++) {
-    let o = tileOwner(p);
-    if (o < 0) continue;
-    let x = (p % W) * S,
-      y = Math.floor(p / W) * S;
-    ctx.strokeStyle = colors[o];
-    ctx.lineWidth = o === me ? 2.3 : 1.35;
-    ctx.beginPath();
-    if (p % W === 0 || tileOwner(p - 1) !== o) {
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y + S);
-    }
-    if (p % W === W - 1 || tileOwner(p + 1) !== o) {
-      ctx.moveTo(x + S, y);
-      ctx.lineTo(x + S, y + S);
-    }
-    if (p < W || tileOwner(p - W) !== o) {
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + S, y);
-    }
-    if (p >= W * (H - 1) || tileOwner(p + W) !== o) {
-      ctx.moveTo(x, y + S);
-      ctx.lineTo(x + S, y + S);
-    }
-    ctx.stroke();
-  }
-  for (let i = 0; i < 7; i++) {
-    if (at(i, 0) < 2) continue;
-    let p = at(i, 10);
-    if (tileOwner(p) !== i) {
-      p = Array.from({ length: W * H }, (_, n) => n).find((n) => tileOwner(n) === i) ?? p;
-    }
-    let x = (p % W) * S + S / 2,
-      y = Math.floor(p / W) * S + S / 2,
-      sz = Math.min(16, 6 + Math.sqrt(at(i, 0)) * 0.18);
-    ctx.fillStyle = "#111c1b";
-    ctx.strokeStyle = colors[i];
-    ctx.lineWidth = i === me ? 3 : 1.5;
-    ctx.beginPath();
-    ctx.arc(x, y, sz, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = colors[i];
-    ctx.beginPath();
-    ctx.arc(x, y, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.font = "600 13px system-ui";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#142020";
-    let lx = Math.max(32, Math.min(976, x)),
-      ly = y < 33 ? y + sz + 16 : y - sz - 5;
-    let title = (i === me ? "★ " : "") + names[i];
-    ctx.strokeText(title, lx, ly);
-    ctx.fillStyle = "#f9ebce";
-    ctx.fillText(title, lx, ly);
-  }
-}
-function drawChart() {
-  let canvas = $("trend"),
-    ctx = canvas.getContext("2d"),
-    w = canvas.width,
-    h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  let max = Math.max(200, ...trendData.flat()) * 1.1;
-  ctx.font = "10px system-ui";
-  ctx.textAlign = "left";
-  for (let j = 0; j < 4; j++) {
-    let y = 10 + (j * (h - 30)) / 3;
-    ctx.strokeStyle = "#2e3c3a";
-    ctx.beginPath();
-    ctx.moveTo(38, y);
-    ctx.lineTo(w - 10, y);
-    ctx.stroke();
-    ctx.fillStyle = "#a5ada3";
-    ctx.fillText(f(max * (1 - j / 3)), 3, y + 3);
-  }
-  for (let i = 0; i < 7; i++) {
-    ctx.strokeStyle = colors[i];
-    ctx.lineWidth = i === me ? 2.6 : 1.5;
-    ctx.beginPath();
-    trendData.forEach((v, j) => {
-      let x = 38 + (j / Math.max(1, trendData.length - 1)) * (w - 50),
-        y = 10 + (1 - v[i] / max) * (h - 30);
-      if (j === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  }
-}
-function atlas() {
-  drawMap();
-  let ctx = $("atlas").getContext("2d");
-  function mark(p, color, txt) {
-    let x = (p % W) * S,
-      y = Math.floor(p / W) * S;
-    ctx.fillStyle = color + "55";
-    ctx.fillRect(x, y, S, S);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, 16, 16);
-    ctx.fillStyle = "#101d22";
-    ctx.font = "bold 14px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(txt, x + 9, y + 14);
-  }
-  if (!watch && alive(me) && phase === "plan") for (const p of plots()) mark(p, "#ffecae", "·");
-  for (let a of changes) mark(a.p, a.gained ? "#8effc0" : "#ff8466", a.gained ? "+" : "−");
-  if (order === 2 && alive(target)) for (const p of plots(target)) mark(p, "#ff8366", "×");
-  if (selection != null) mark(selection, "#ffffff", "◎");
-  $("key").innerHTML = layer
-    ? "<span>" + layers[layer] + " · mörkare innebär mindre tillgång</span>"
-    : biomes
-        .map(
-          (n, j) => '<span><i class="dot" style="background:' + terrain[j] + '"></i>' + n + "</span>",
-        )
-        .join("");
-  $("key").innerHTML +=
-    '<span class="accent">' +
-    (changes.length ? "＋ vunnet / − förlorat" : watch ? "★ Följt rike" : "★ Ditt rike") +
-    "</span>";
-}
-function sliders() {
-  weights.forEach((v, j) => {
-    $("w" + j).value = v;
-    $("o" + j).textContent = v + "%";
-  });
-}
-function preview() {
-  const { e, c: a } = predict(),
-    lo = predict(6),
-    hi = predict(8),
-    food = e[9] - mine(1),
-    wood = e[10] - mine(2);
-  let warning = "",
-    price = "",
-    invalid = false;
-  if (order === 4) {
-    invalid = !viable(selection);
-    price = "8 trä · 5 föda · " + f(100 * (0.2 + 0.65 * a[4]), 0) + " % chans vid normal skörd";
-    if (invalid) warning = "Ingen ledig mark vid gränsen. Välj en annan order.";
-  }
-  if (order === 1 && alive(target))
-    price =
-      "2 trä även vid avslag · cirka " +
-      f(100 * Math.max(0.12, Math.min(0.99, 0.72 + 0.37 * rel(target) - at(target, 9) * 0.12)), 0) +
-      " % chans till avtal. Föda och malm fördelas efter tillgång per invånare.";
-  if (order === 2) {
-    invalid = !plots(target).length;
-    price = "8 föda · minst 4 soldater · risk för förluster och försämrade relationer.";
-    if (invalid) warning = "Ni saknar gemensam landgräns.";
-  }
-  if (order === 3) price = "4 trä · relationen förbättras med 13 poäng före övriga händelser.";
-  if (order === 5) price = "Ingen egen expedition eller attack. Försvaret är aktivt.";
-  if (order === 0) price = "Rådet kan välja expansion, handel eller krig.";
-  if ([1, 2, 3].includes(order) && !alive(target)) {
-    invalid = true;
-    warning = "Det finns ingen motpart.";
-  }
-  if (
-    !invalid &&
-    (e[10] < [0, 2, 0, 4, 8, 0][order] ||
-      e[9] < (order === 2 ? 8 : order === 4 ? 5 : 0) ||
-      (order === 2 && a[7] < 4))
-  )
-    warning = "Risk för otillräckliga resurser när ordern ska utföras.";
-  $("cost").innerHTML = price + (warning ? '<p class="neg">' + warning + "</p>" : "");
-  $("step").disabled = invalid || !alive(me);
-  $("forecast").innerHTML =
-    '<div class="over">Prognos före utrikesbeslut</div>' +
-    row("Föda vid normal skörd", delta(food)) +
-    row("Trä / malm", signed(wood) + " / " + signed(a[3] - mine(3))) +
-    row("Teknik / armé", signed(a[6] - mine(6), 3) + " / " + signed(a[7] - mine(7), 2)) +
-    row("Samhörighet, procentenheter", delta(100 * (a[4] - mine(4)), 2)) +
-    '<p class="hint">Skörden kan ge ' +
-    f(lo.e[3]) +
-    "–" +
-    f(hi.e[3]) +
-    " föda. Folket behöver " +
-    f(e[4]) +
-    ".</p>" +
-    (lo.e[8] > 0 ? '<b class="neg">Risk för matbrist</b>' : "");
-  $("context").innerHTML =
-    order === 4 && viable(selection)
-      ? "<h3>Ny bosättning · " +
-        coord(selection) +
-        " · " +
-        biomes[t[selection * 8]] +
-        "</h3>" +
-        resources(selection) +
-        '<p class="hint">En ny granne kan uppleva expansionen som ett hot.</p>'
-      : '<div class="row"><h3>' +
-        label(order, target) +
-        '</h3><span class="hint">Klicka på en ljus gränsruta för att bosätta dig.</span></div><p class="note">' +
-        (mine(0) > e[13]
-          ? "Det råder befolkningstryck. Mer mark kan höja bärkraften."
-          : "Bärkraft " +
-            f(e[13], 0) +
-            " invånare · rättvisa " +
-            f(mine(5) * 100) +
-            " % · utbildning " +
-            f(mine(8) * 100) +
-            " %") +
-        "</p>";
-}
-function resources(p) {
-  return (
-    '<div class="hint">' +
-    layers
-      .slice(1)
-      .map((n, j) => n + " " + f(t[p * 8 + j + 1] * 100, 0) + " %")
-      .join(" · ") +
-    "</div>"
-  );
-}
-function planPanel() {
-  $("panel").innerHTML =
-    '<div class="row"><div><div class="over">Ditt råd · ' +
-    names[me] +
-    "</div><h2>Säsongens beslut</h2></div>" +
-    btn("undo", "Återställ") +
-    '</div><section><div class="row"><h3>Arbetskraft</h3><small>100 % fördelat</small></div>' +
-    jobs
-      .map(
-        (n, i) =>
-          '<label class="sl">' +
-          n +
-          '<input type="range" min="0" max="100" id="w' +
-          i +
-          '"><output id="o' +
-          i +
-          '"></output></label>',
-      )
-      .join("") +
-    '</section><div id="forecast" class="block forecast"></div><section><h3>Din order</h3><select id="cmd" aria-label="Order">' +
-    [5, 4, 1, 3, 2, 0]
-      .map(
-        (i) =>
-          '<option value="' +
-          i +
-          '" ' +
-          (order === i ? "selected" : "") +
-          ">" +
-          cmdName[i] +
-          "</option>",
-      )
-      .join("") +
-    "</select>" +
-    ([1, 2, 3].includes(order)
-      ? '<select id="to" aria-label="Motpart">' +
-        ids
-          .filter((i) => i !== me && alive(i))
-          .map(
-            (i) =>
-              '<option value="' +
-              i +
-              '" ' +
-              (target === i ? "selected" : "") +
-              ">" +
-              names[i] +
-              " · relation " +
-              signed(rel(i) * 100, 0) +
-              "</option>",
-          )
-          .join("") +
-        "</select>"
-      : "") +
-    (order === 0
-      ? '<label class="sl">Aggression<input id="aggr" type="range" value="' +
-        Math.round(aggr * 100) +
-        '"><output id="av">' +
-        Math.round(aggr * 100) +
-        "</output></label>"
-      : "") +
-    '<div class="order" id="cost"></div><label class="check"><input type="checkbox" id="trade" ' +
-    (trade ? "checked" : "") +
-    '>Tillåt inkommande handel (2 trä per försök)</label></section><p class="hint">Tiden står still tills du avslutar säsongen.</p>';
-  sliders();
-  jobs.forEach((n, j) => ($("w" + j).oninput = (x) => distribute(j, +x.target.value)));
-  $("cmd").onchange = (x) => {
-    order = +x.target.value;
-    selection = order === 4 ? best() : null;
+function modal(title, content) {
+  if (running) {
+    pause();
     render();
-  };
-  if ($("to"))
-    $("to").onchange = (x) => {
-      target = +x.target.value;
-      preview();
-      atlas();
-    };
-  if ($("aggr"))
-    $("aggr").oninput = (x) => {
-      aggr = x.target.value / 100;
-      $("av").textContent = x.target.value;
-    };
-  $("trade").onchange = (x) => (trade = x.target.checked);
-  preview();
+  }
+  $("tip").hidden = true;
+  $("modalTitle").textContent = title;
+  $("body").innerHTML = content;
+  if (!$("modal").open) $("modal").showModal();
+  $("modal").scrollTop = 0;
 }
-function summary(q) {
-  return (
-    '<div class="block ' +
-    (q.warning ? "loss" : "ok") +
-    '"><h3>' +
-    q.order +
-    "</h3><p>" +
-    q.story +
-    "</p></div>" +
-    q.net +
-    "<p>" +
-    q.why +
-    "</p>" +
-    (q.impact ? '<p class="accent">' + q.impact + "</p>" : "") +
-    q.foreign.map((n) => "<p>" + n + "</p>").join("") +
-    (q.dip.length ? "<p>Relationer · " + q.dip.join(" · ") + "</p>" : "") +
-    "<details><summary>Så räknades utfallet fram</summary>" +
-    q.details +
-    "</details>"
+function closeDialog() {
+  $("modal").close();
+  picked = null;
+  render();
+}
+const options = (a, n) =>
+  a
+    .map((v, j) => '<option value="' + j + '" ' + (n === j ? "selected" : "") + ">" + v + "</option>")
+    .join("");
+
+function economy() {
+  let x = c.slice(me * 64, me * 64 + 64),
+    money = coins[me];
+  let forest = 0,
+    mineral = 0;
+  for (let p = 0; p < N; p++)
+    if (owner(p) === me) {
+      forest += t[p * 8 + 2];
+      mineral += t[p * 8 + 3];
+    }
+  let foreign = ids
+    .filter((i) => i !== me && x[48 + i] > 0.0001)
+    .map((i) => row(names[i] + " · " + coins[i], num(x[48 + i], 2)))
+    .join("");
+  modal(
+    "Valuta och handel",
+    '<p>Rikets valuta är <b class="accent">' +
+      money +
+      "</b>. Export stärker efterfrågan. Nya pengar ger kortsiktigt fler arbetstimmar men kan höja priserna och försvaga förtroendet.</p>" +
+      row("Valutakurs mot varukorgen", num(x[33], 3)) +
+      row("Priser senaste säsongen", sign(x[34] * 100, 2) + " %") +
+      '<label>Pengautgivning<select id="issue">' +
+      options(issues, policy.issue) +
+      '</select></label><p class="tiny">Ingen, 0,6 % eller 3,5 % av penningmängden per säsong.</p>' +
+      '<label>Betalning vid handel<select id="coin">' +
+      options(modes, policy.coin) +
+      '</select></label><p class="tiny">Om köparen saknar vald valuta betalas återstoden med köparens pengar. Vid byteshandel används föda eller malm.</p>' +
+      '<label>Uttag av skog och malm<select id="protect">' +
+      options(reserves, policy.protect) +
+      '</select></label><p class="tiny">Skydd minskar uttaget direkt och bevarar mer till kommande år.</p>' +
+      '<label><input id="open" type="checkbox" style="width:auto" ' +
+      (policy.open ? "checked" : "") +
+      "> Ta emot handelsförslag från andra riken</label>" +
+      btn("finance", "Använd politiken", "gold wide", watch) +
+      '<div class="section"><h3>Reserver</h3>' +
+      row("Egna " + money, num(x[48 + me], 1)) +
+      foreign +
+      (foreign ? "" : "<p>Inga utländska valutor ännu.</p>") +
+      row("Trä i lager", num(x[2])) +
+      row("Malm i lager", num(x[3])) +
+      row("Skog på egen mark", num(forest, 2)) +
+      row("Malm i marken", num(mineral, 2)) +
+      '<p class="tiny">Skogen kan återhämta sig. Malmen är ändlig. Tillgångarna anges i resursindex för hela riket.</p>' +
+      "</div>",
   );
 }
-function render() {
-  $("date").textContent = phase === "report" ? report.title : date(turn);
-  $("step").textContent =
-    phase === "report" ? "Planera nästa tur →" : watch ? "Simulera en tur →" : "Avsluta säsong →";
-  $("step").disabled = false;
-  $("observe").textContent = watch ? "Återta styret" : "Observera";
-  $("totals").innerHTML = [
-    [0, "Invånare", 1, 0],
-    [1, "Föda"],
-    [2, "Trä"],
-    [3, "Malm"],
-    [7, "Armé", 1, 1],
-    [4, "Samhörighet", 100],
-    [6, "Teknik", 1, 3],
-  ]
-    .map((x) => totalLine(...x))
-    .join("");
-  $("realm").textContent = watch ? "Följer " + names[me] : "Riket " + names[me];
-  $("seedInfo").textContent = "Världsfrö " + seed;
-  $("layers").innerHTML = layers.map((n, i) => btn("layer" + i, n, layer === i ? "on" : "")).join("");
-  $("nations").innerHTML = ids
-    .map((i) =>
-      btn(
-        "nation" + i,
-        swatch(i) +
-          "<b>" +
-          f(at(i, 0), 0) +
-          "</b>" +
-          (i === me ? "Ditt rike" : alive(i) ? "Rel. " + signed(rel(i) * 100, 0) : "Upplöst"),
-        i === me ? "on" : "",
-      ),
-    )
-    .join("");
-  atlas();
-  if (phase === "report") {
-    $("panel").innerHTML =
-      '<div class="report"><div class="over">' +
-      report.title +
-      " · " +
-      names[me] +
-      "</div><h2>Säsongsrapport</h2>" +
-      summary(report) +
-      btn("next", alive(me) ? "Planera nästa tur →" : "Se rikets slut", "full gold") +
-      "</div>";
-    $("context").innerHTML =
-      "<h3>" +
-      report.story +
-      '</h3><p class="note">' +
-      (changes.length
-        ? changes.map((a) => (a.gained ? "Vunnet " : "Förlorat ") + coord(a.p)).join(" · ")
-        : "Gränsen är oförändrad.") +
-      " Tiden står still.</p>";
-  } else if (watch || !alive(me)) {
-    $("context").textContent = "Klicka på ett annat rike för att byta perspektiv.";
-    $("panel").innerHTML =
-      "<h2>" +
-      (alive(me) ? "Observatör" : "Riket har upplösts") +
-      "</h2><p>Alla riken styr sig själva. Välj ett levande rike för att ta kontroll.</p>" +
-      (watch ? btn("run", timer ? "Pausa" : "Kör · 5 sek per säsong", "full") : "") +
-      (report ? summary(report) : "");
-    $("step").disabled = !watch;
-  } else planPanel();
-  $("chronicle").innerHTML = report
-    ? '<div class="row"><h3>Världen · ' +
-      report.title +
-      "</h3>" +
-      btn("log", "Öppna krönikan") +
-      "</div><p>" +
-      report.all.slice(0, 3).join(" ") +
-      "</p>"
-    : "";
+function councilView() {
+  let x = c.slice(me * 64, me * 64 + 64),
+    lead = council(x),
+    [future] = counter([t, c, r], 7, policy, turn + 1);
+  modal(
+    "Rikets råd",
+    "<p>Arbete, lokala behov och tidigare inflytande bygger upp organisationerna. När deras styrka når strecket vid 16 % får de en plats i rådet och 60 % större vikt när rådet fördelar arbete. Inflytandet kan också avta.</p>" +
+      groups
+        .map(
+          (v, j) =>
+            '<div class="section">' +
+            row(
+              v,
+              x[26 + j] >= 0.16 ? (lead.leader === j ? "Leder rådet" : "Har plats") : "Under bildning",
+            ) +
+            '<div class="bar" style="position:relative"><i style="width:' +
+            x[26 + j] * 100 +
+            "%" +
+            '"></i><b style="position:absolute;left:16%;top:0;bottom:0;background:#fff;width:2px"></b></div></div>',
+        )
+        .join("") +
+      "<p>Förvaltningen är " +
+      administration(x[20]).toLowerCase() +
+      ". Utbildning, rättvisa och samhörighet hjälper den att fungera. Matbrist och inflation försvagar den.</p>" +
+      "<details><summary>Från beslut till genomförande</summary><p>Mål och väntad arbetsfördelning nästa säsong. Lokala behov väger tyngre när du delegerar.</p>" +
+      jobs
+        .map((j, m) => row(j, policies[policy.focus][2][m] + " % → " + pct(future[21 + m])))
+        .join("") +
+      "</details>",
+  );
 }
-function modal(title, body) {
-  stop();
-  $("modalTitle").textContent = title;
-  $("modalBody").innerHTML = body;
-  $("modal").showModal();
+function inspect(p) {
+  if (sight[p] !== 2)
+    return modal(
+      "Utanför vår insyn",
+      "<p>Du ser landskapets huvuddrag. För tillförlitliga uppgifter behöver vi komma närmare eller skaffa en allierad.</p>",
+    );
+  let free = owner(p) < 0 && adjacent(p) && t[p * 8] !== 0;
+  modal(
+    biomes[t[p * 8]] + " · " + position(p),
+    t[p * 8] === 0
+      ? "<p>Ingen bosättning kan grundas på havet.</p>"
+      : "<p>" +
+          (owner(p) === me
+            ? "Tillhör ditt rike."
+            : free
+              ? "Tillgängligt för bosättning."
+              : "Utanför din gräns.") +
+          "</p>" +
+          ["Föda", "Skog", "Malm", "Vilt"]
+            .map((name, j) =>
+              row(name, ["Knappt", "Måttligt", "Rikt"][clamp(Math.floor(t[p * 8 + j + 1] * 3), 0, 2)]),
+            )
+            .join("") +
+          (free
+            ? btn("settle:" + p, "Grunda här · 8 trä och 5 föda", "wide gold", watch) +
+              '<p class="tiny">Betalas även om försöket misslyckas. Närliggande riken kan reagera negativt.</p>'
+            : ""),
+  );
+}
+function neighbors() {
+  let list = known.filter((i) => i !== me);
+  modal(
+    "Omvärlden",
+    "<p>Du har kontakt med " +
+      list.length +
+      " riken. Sändebud och handel kan öppna för närmare samarbete. Underrättelser om fiender gäller främst deras styrkor.</p>" +
+      list.map((i) => item("nation:" + i, tag(i), intel(i))).join("") +
+      (!list.length
+        ? "<p>Utvidga ditt territorium eller utveckla tekniken för att nå längre.</p>"
+        : "") +
+      '<div class="section">' +
+      btn("peace", "Håll gränsen", "", watch) +
+      " " +
+      btn("auto", "Fredlig expansion", "", watch) +
+      '<p class="tiny">Rådet kan grunda bosättningar och söka handel under fredlig expansion. Bara du kan beordra ett anfall.</p></div>',
+  );
+}
+function intel(i) {
+  return [
+    "Begränsad insyn",
+    "Fientligt · militära uppskattningar",
+    "Allierat · delade uppgifter",
+    "Full insyn",
+  ][sources[i]];
 }
 function nation(i) {
+  if (!known.includes(i)) return;
+  let level = sources[i],
+    touch = false;
+  for (let p = 0; p < N; p++)
+    if (owner(p) === i && adjacent(p)) {
+      touch = true;
+      break;
+    }
+  let army = at(i, 7),
+    pop = at(i, 0);
+  let seenBorder = 0;
+  for (let p = 0; p < N; p++) if (owner(p) === i && sight[p] === 2) seenBorder++;
   modal(
     names[i],
-    row("Invånare", f(at(i, 0))) +
-      row("Områden", at(i, 11)) +
-      row("Armé", f(at(i, 7))) +
-      row("Teknik", f(at(i, 6), 3)) +
-      row("Samhörighet", f(100 * at(i, 4)) + " %") +
-      (i === me ? "" : row("Relation", signed(100 * rel(i), 0))) +
-      (i !== me && alive(i) && alive(me) && phase === "plan" && !watch
-        ? '<div class="actions">' +
-          [1, 3, 2].map((n) => btn("d" + n + "-" + i, cmdName[n])).join("") +
-          "</div>"
-        : "") +
-      (alive(i) && (watch || i !== me) ? btn("take" + i, "Ta kontroll över " + names[i], "full") : ""),
+    "<p>" +
+      intel(i) +
+      "</p>" +
+      row(
+        "Relation",
+        relation(i) > 0.54
+          ? "Allierad"
+          : relation(i) > 0.1
+            ? "Vänlig"
+            : relation(i) < -0.41
+              ? "Fientlig"
+              : relation(i) < -0.1
+                ? "Spänd"
+                : "Neutral",
+      ) +
+      row("Gemensam gräns", touch ? "Ja" : "Nej") +
+      (level >= 2
+        ? row("Invånare", num(pop)) +
+          row("Soldater", num(army)) +
+          row("Matlager", foodLabel(seasons(c.slice(i * 64, i * 64 + 64)))) +
+          row("Starkast i rådet", council(c.slice(i * 64, i * 64 + 64)).name)
+        : level === 1
+          ? row("Uppskattad armé", Math.floor(army * 0.75) + "–" + Math.ceil(army * 1.25)) +
+            "<p>Vi saknar säkra uppgifter om ekonomin.</p>"
+          : row("Områden inom synhåll", seenBorder) +
+            "<p>Vi saknar uppgifter om deras befolkning och armé.</p>") +
+      '<div class="section"><h3>Ge en order</h3>' +
+      btn("order:3:" + i, "Skicka sändebud · 4 trä", "wide", watch) +
+      btn("order:1:" + i, "Föreslå handel · 2 trä", "wide", watch) +
+      btn(
+        "order:2:" + i,
+        touch ? "Angrip · 8 föda och minst 4 soldater" : "Angrepp kräver landgräns",
+        "wide",
+        watch || !touch,
+      ) +
+      '<p class="tiny">Ordern gäller första säsongen. Handel kan avvisas och anfall kan kosta liv och försämra relationer.</p></div>' +
+      btn("center:" + i, "Visa på kartan", "wide") +
+      (watch ? btn("adopt:" + i, "Led detta rike", "wide") : ""),
+  );
+}
+function facts() {
+  const x = c.slice(me * 64, me * 64 + 64);
+  modal(
+    "Läget i " + names[me],
+    row("Invånare", num(x[0])) +
+      row("Markområden", x[11]) +
+      row("Matlager", num(x[1]) + " · " + num(seasons(x), 1) + " säsonger") +
+      row("Trä", num(x[2])) +
+      row("Malm", num(x[3])) +
+      row("Soldater", num(x[7])) +
+      row("Samhörighet", pct(x[4])) +
+      row("Rättvisa", pct(x[5])) +
+      row("Utbildning", pct(x[8])) +
+      row("Teknik", num(x[6], 3)) +
+      row("Förvaltning", administration(x[20])) +
+      "<p>En säsongs mat motsvarar vad befolkningen behöver utan ny skörd. Förråden rymmer ungefär tio säsonger.</p>" +
+      btn("financeView", "Valuta och reserver", "wide"),
+  );
+}
+function policyView() {
+  modal(
+    "Välj politisk inriktning",
+    "<p>Politiken ligger kvar tills du ändrar den. Omställningen tar tid. Du kan ändra hur stort handlingsutrymme rådet får.</p>" +
+      policies
+        .map(([n, d], i) =>
+          btn(
+            "focus:" + i,
+            "<strong>" + n + "</strong><small>" + d + "</small>",
+            "wide " + (policy.focus === i ? "active" : ""),
+            watch,
+          ),
+        )
+        .join(""),
+  );
+}
+function ledger(q) {
+  return (
+    "<p>" +
+    q.mandate +
+    "</p>" +
+    q.ledger.map(([k, v]) => row(k, v)).join("") +
+    q.list.map((v) => '<p class="record">' + v + "</p>").join("") +
+    '<p class="tiny">Jämförelsen räknar om varje säsongs inhemska ekonomi med samma väder och startläge. Utrikesbeslut och långsiktiga följdeffekter ingår inte i jämförelsen.</p>'
   );
 }
 function logBook() {
   modal(
-    "Rikenas krönika",
-    '<canvas width="540" height="140" id="trend"></canvas>' +
-      ids.map(swatch).join(" &nbsp; ") +
-      "<p>Befolkning · senaste " +
-      trendData.length +
-      " mätningar</p>" +
-      records
-        .map(
-          (q) =>
-            '<details class="entry"><summary>' +
-            q.title +
-            " · " +
-            q.nation +
-            " · " +
-            q.order +
-            "</summary>" +
-            summary(q) +
-            "<h3>Omvärlden</h3>" +
-            q.all.map((x) => "<p>" + x + "</p>").join("") +
-            "</details>",
-        )
-        .join(""),
+    "Krönika",
+    book.length
+      ? book
+          .map(
+            (q, i) =>
+              "<details " +
+              (!i ? "open" : "") +
+              "><summary>" +
+              q.period +
+              " · " +
+              q.title +
+              "</summary><p>" +
+              q.text +
+              "</p>" +
+              ledger(q) +
+              "</details>",
+          )
+          .join("")
+      : "<p>Din första rapport kommer när du låter tiden gå.</p>",
   );
-  drawChart();
 }
-function step() {
-  stop();
-  advance();
-  if (innerWidth < 821) $("panel").scrollIntoView({ block: "start" });
-  else window.scrollTo(0, 0);
+function render() {
+  let x = c.slice(me * 64, me * 64 + 64),
+    lead = council(x),
+    focus = policies[policy.focus];
+  $("date").textContent = date(turn);
+  $("go").textContent = running ? "Pausa" : watch ? "Observera →" : "Led vidare →";
+  $("go").disabled = !alive(me);
+  $("seedInfo").textContent = "Frö " + seed;
+  let delta = summary?.delta;
+  let stat = (n, v, action = "facts") => btn(action, "<small>" + n + "</small><b>" + v + "</b>");
+  $("overview").innerHTML =
+    btn(
+      "facts",
+      "<small>" + (watch ? "Observatör" : "Ditt rike") + "</small><h1>" + names[me] + "</h1>",
+    ) +
+    stat(
+      "Invånare",
+      num(x[0]) +
+        (delta
+          ? '<span class="' + (delta[0] < 0 ? "red" : "green") + '"> ' + sign(delta[0], 0) + "</span>"
+          : ""),
+    ) +
+    stat("Matlager", foodLabel(seasons(x))) +
+    stat("Samhörighet", cohesion(x[4])) +
+    stat("Förvaltning", administration(x[20]), "council");
+  let [future, ev] = counter([t, c, r], 7, policy, turn + 1);
+  let j = focus[3],
+    goal = focus[2][j],
+    look = "Arbetskraften sprids mellan fem behov.";
+  let impact =
+    ev[9] < mine(1) - 1
+      ? "Vid normal skörd krymper matlagret."
+      : ev[9] > mine(1) + 1
+        ? "En normal skörd fyller på matlagret."
+        : "Matlagret väntas hålla sig stabilt.";
+  let rule = [
+    "Du styr fördelningen direkt. Stora riken blir svårare att samordna.",
+    "Du sätter riktningen. Rådet anpassar en del av arbetet efter lokala behov.",
+    "Lokala behov och rådets inflytande väger tungt. Omställningen går snabbare.",
+  ][policy.rule];
+  let orderTxt = decisionName();
+  if (policy.focus !== 5)
+    look = "Mål för " + jobs[j] + ": " + goal + " %. Nästa säsong väntas " + pct(future[21 + j]) + ".";
+  if (
+    policy.focus !== 5 &&
+    policy.rule > 0 &&
+    lead.leader !== -1 &&
+    lead.leader !== j &&
+    future[21 + j] < goal / 100 - 0.03
+  )
+    look += " " + lead.name + " prioriterar " + jobs[lead.leader] + ".";
+  if (policy.issue === 2) impact += " Risk för inflation.";
+  $("panel").innerHTML = !alive(me)
+    ? "<h2>Riket har upplösts</h2><p>Välj ett nytt rike i en ny värld.</p>" +
+      btn("world", "Ny värld", "wide gold")
+    : watch
+      ? '<div class="eyebrow">Alla riken styr sig själva</div><h2>Observatör</h2><p>Hela kartan är synlig. Tryck på ett rike för att ta över styret.</p>' +
+        btn("watch", "Återta styret", "wide") +
+        btn("loop", running ? "Pausa" : "Kör tills något händer", "wide")
+      : '<div class="row"><div class="eyebrow m0">Din politik</div>' +
+        btn("policy", "Byt fokus", "compact") +
+        "</div><h2>" +
+        focus[0] +
+        "</h2><p>" +
+        focus[1] +
+        '</p><div class="section"><b>Vem bestämmer?</b><div class="seg">' +
+        forms.map((v, i) => btn("rule:" + i, v, policy.rule === i ? "active" : "")).join("") +
+        "</div><p>" +
+        rule +
+        "</p></div>" +
+        '<div class="block"><div class="eyebrow">Väntad effekt</div><p class="m0">' +
+        look +
+        " " +
+        impact +
+        "</p>" +
+        (order > 0 && order < 5
+          ? '<p class="notice">' +
+            orderTxt +
+            " · " +
+            ["", "2 trä", "8 föda", "4 trä", "8 trä och 5 föda"][order] +
+            " " +
+            btn("auto", "Ångra", "link") +
+            "</p>"
+          : "") +
+        "</div>" +
+        '<div class="section">' +
+        item(
+          "council",
+          "Rikets råd",
+          lead.leader < 0 ? "Inga fasta institutioner ännu" : lead.name + " har störst inflytande",
+        ) +
+        item(
+          "financeView",
+          "Ekonomi",
+          coins[me] + " · " + (x[34] > 0.012 ? "Priserna stiger snabbt" : issues[policy.issue]),
+        ) +
+        item(
+          "neighbors",
+          "Omvärld",
+          orderTxt + " · " + known.filter((i) => i !== me).length + " kontakter",
+        ) +
+        "</div>" +
+        '<div class="row">' +
+        btn("loop", running ? "Pausa" : "Kör till nästa varning", "compact") +
+        btn("watch", "Observera", "link") +
+        "</div>";
+  $("story").innerHTML = summary
+    ? '<div class="row"><div class="eyebrow m0">' +
+      summary.period +
+      "</div>" +
+      btn("journal", "Se utfallet ↗") +
+      "</div><h2>" +
+      summary.title +
+      "</h2><p>" +
+      summary.text +
+      "</p>"
+    : '<div class="eyebrow">Ditt första beslut</div><h2>Vad behöver ' +
+      names[me] +
+      " mest?</h2><p>Välj ett fokus och låt ett år gå. Här ser du hur rådet omsatte din politik i praktiken. Klicka på kartan för att välja mark eller möta ett grannrike.</p>";
+  draw();
 }
-$("saves").onclick = () => {
-  let saved;
+
+const storageKey = "origo-3";
+function save() {
   try {
-    saved = JSON.parse(localStorage.getItem("origo-v2"));
-  } catch {}
-  modal(
-    "Sparad omgång",
-    "<p>En sparplats på den här enheten. Världen, arbetsfördelningen och befolkningsgrafen sparas. Rapporthistorik och pågående order följer inte med.</p>" +
-      (saved
-        ? '<div class="block">' +
-          (names[+saved.me] || "") +
-          " · " +
-          date(+saved.turn) +
-          btn("loadNow", "Läs in och ersätt aktuell värld", "full") +
-          "</div>"
-        : "") +
-      btn("saveNow", saved ? "Skriv över sparad omgång" : "Spara omgång", "gold full"),
-  );
-};
-$("step").onclick = step;
-$("observe").onclick = () => {
-  stop();
-  watch = !watch;
-  phase = "plan";
-  order = 5;
-  selection = null;
-  render();
-};
-$("world").onclick = () =>
-  modal(
-    "Ny värld",
-    '<p>En ny värld ersätter den pågående omgången.</p><label>Världsfrö <input type="number" min="0" max="4294967295" id="seed" value="' +
-      seed +
-      '"></label><div class="actions">' +
-      btn("reset", "Starta med detta frö") +
-      btn("random", "Slumpa planet") +
-      "</div>",
-  );
-$("close").onclick = () => $("modal").close();
-$("journal").onclick = logBook;
-$("modal").onclose = () => {
-  if (watch) render();
-};
-document.onclick = (x) => {
-  let v = x.target.closest("button")?.dataset.do;
-  if (!v) return;
-  if (v === "undo") {
-    weights = priority.slice();
-    order = 5;
-    selection = null;
-    render();
-  }
-  if (v === "log") logBook();
-  if (v === "next") step();
-  if (v === "run") {
-    if (timer) stop();
-    else timer = setInterval(advance, 5000);
-    render();
-  }
-  if (v.startsWith("layer")) {
-    layer = +v.slice(-1);
-    render();
-  }
-  if (v.startsWith("nation")) nation(+v.slice(-1));
-  if (v.startsWith("take")) {
-    $("modal").close();
-    choose(+v.slice(-1));
-  }
-  if (v[0] === "d") {
-    target = +v.slice(-1);
-    order = +v[1];
-    selection = null;
-    $("modal").close();
-    render();
-  }
-  if (v === "saveNow") {
-    try {
-      const data = {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
         seed,
         turn,
         me,
-        weights,
-        priority,
-        trade,
-        aggr,
-        trendData,
-        world: [Array.from(t), Array.from(c), Array.from(r)],
-      };
-      localStorage.setItem("origo-v2", JSON.stringify(data));
-      $("modalBody").textContent = "Sparat lokalt. Du kan fortsätta från " + date(turn) + ".";
-    } catch {
-      $("modalBody").textContent = "Lokal lagring är inte tillgänglig i den här miljön.";
-    }
+        policy,
+        previous,
+        world: [t, c, r].map((v) => Array.from(v)),
+        order,
+        aim,
+      }),
+    );
+    modal("Sparat", "<p>" + names[me] + " · " + date(turn) + " har sparats på den här enheten.</p>");
+  } catch {
+    modal("Kunde inte spara", "<p>Lokal lagring är inte tillgänglig. Spelet pågår fortfarande.</p>");
   }
-  if (v === "loadNow") {
-    try {
-      const data = JSON.parse(localStorage.getItem("origo-v2"));
-      const valid = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
-      if (
-        !ids.includes(data.me) ||
-        !Number.isInteger(data.turn) ||
-        !Number.isInteger(data.seed) ||
-        !valid(data.weights, 5) ||
-        !valid(data.priority, 5) ||
-        !Number.isFinite(data.aggr) ||
-        !data.trendData.every((a) => valid(a, 7)) ||
-        ![0, 1, 2].every((j) => valid(data.world[j], L[j]))
-      )
-        throw Error();
-      reset(data.seed);
-      turn = data.turn;
-      me = data.me;
-      weights = data.weights;
-      priority = data.priority;
-      trade = !!data.trade;
-      aggr = data.aggr;
-      trendData = data.trendData;
-      [t, c, r].forEach((a, j) => a.set(data.world[j]));
-      target = ids.find((j) => j !== me && alive(j)) ?? 7;
-      $("modal").close();
+}
+function restore() {
+  try {
+    let s = JSON.parse(localStorage.getItem(storageKey));
+    let int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+    let valid = (p) =>
+      int(p.focus, 6) &&
+      int(p.rule, 3) &&
+      int(p.protect, 3) &&
+      int(p.issue, 3) &&
+      int(p.coin, 4) &&
+      typeof p.open === "boolean";
+    if (
+      !int(s.seed, 2 ** 32) ||
+      !int(s.turn, 2 ** 32) ||
+      !int(s.me, M) ||
+      !valid(s.policy) ||
+      !valid(s.previous) ||
+      !int(s.order, 6) ||
+      !int(s.aim, s.order === 4 ? N : M + 1) ||
+      s.world.length !== 3 ||
+      !s.world.every((v, j) => Array.isArray(v) && v.length === sizes[j] && v.every(Number.isFinite))
+    )
+      throw Error();
+    for (let p = 0; p < N; p++)
+      if (!int(s.world[0][p * 8], 5) || !int(s.world[0][p * 8 + 5], M + 1)) throw Error();
+    for (let i of ids) if (!int(s.world[1][i * 64 + 10], N)) throw Error();
+    newWorld(s.seed, s.me);
+    [t, c, r].forEach((a, i) => a.set(s.world[i]));
+    ({ turn, policy, previous, order, aim } = s);
+    survey();
+    home();
+    closeDialog();
+  } catch {
+    modal("Kunde inte läsa in", "<p>Ingen giltig sparfil för den här versionen hittades.</p>");
+  }
+}
+function control(i, observe) {
+  pause();
+  me = i;
+  watch = observe;
+  summary = null;
+  changes = [];
+  book = [];
+  order = 0;
+  aim = M;
+  survey();
+  home();
+  closeDialog();
+}
+document.addEventListener("click", (x) => {
+  const key = x.target.closest("button")?.dataset.a;
+  if (!key) return;
+  let [op, v, u] = key.split(":"),
+    i = +v;
+  if (running && !["loop", "go", "home", "in", "out"].includes(op)) {
+    pause();
+    render();
+  }
+  switch (op) {
+    case "go":
+      go();
+      break;
+    case "loop":
+      if (running) pause();
+      else if (alive(me)) {
+        running = setInterval(simulate, 3200);
+        simulate();
+      }
       render();
-    } catch {
-      $("modalBody").textContent = "Kunde inte läsa den sparade omgången.";
-    }
+      break;
+    case "close":
+      closeDialog();
+      break;
+    case "watch":
+      if (watch) control(me, false);
+      else
+        modal(
+          "Observera världen",
+          "<p>Alla riken tar egna beslut, även ditt. Du ser hela världen och kan sedan välja vilket rike du vill leda. Din krönika nollställs när du byter läge.</p>" +
+            btn("observe", "Börja observera", "wide gold"),
+        );
+      break;
+    case "observe":
+      control(me, true);
+      break;
+    case "adopt":
+      control(i, false);
+      break;
+    case "center":
+      [cx, cy] = xy(capital(i));
+      closeDialog();
+      break;
+    case "in":
+      zoomMap(1.35);
+      break;
+    case "out":
+      zoomMap(1 / 1.35);
+      break;
+    case "home":
+      home();
+      break;
+    case "policy":
+      policyView();
+      break;
+    case "focus":
+      policy.focus = i;
+      closeDialog();
+      break;
+    case "rule":
+      policy.rule = i;
+      render();
+      break;
+    case "financeView":
+      economy();
+      break;
+    case "finance":
+      policy.issue = +$("issue").value;
+      policy.coin = +$("coin").value;
+      policy.protect = +$("protect").value;
+      policy.open = $("open").checked;
+      closeDialog();
+      break;
+    case "facts":
+      facts();
+      break;
+    case "council":
+      councilView();
+      break;
+    case "neighbors":
+      neighbors();
+      break;
+    case "nation":
+      nation(i);
+      break;
+    case "order":
+      order = i;
+      aim = +u;
+      closeDialog();
+      break;
+    case "settle":
+      order = 4;
+      aim = i;
+      closeDialog();
+      break;
+    case "peace":
+    case "auto":
+      order = op === "peace" ? 5 : 0;
+      aim = M;
+      closeDialog();
+      break;
+    case "journal":
+      logBook();
+      break;
+    case "files":
+      modal(
+        "Spara eller läs in",
+        "<p>En sparplats i den här appen eller webbläsaren. När du sparar ersätts föregående spel. Krönikan följer inte med.</p>" +
+          btn("save", "Spara " + names[me] + " · " + date(turn), "wide gold", watch) +
+          btn("restore", "Ersätt pågående spel med sparat spel", "wide"),
+      );
+      break;
+    case "save":
+      save();
+      break;
+    case "restore":
+      restore();
+      break;
+    case "world":
+      modal(
+        "Skapa en värld",
+        '<p>Detta ersätter pågående spel. Samma frö ger samma geografi och utgångsläge.</p><label>Ditt rike<select id="choose">' +
+          options(
+            names.map(
+              (n, j) => n + ([" · 180 invånare", " · 38 invånare", " · 960 invånare"][j] || ""),
+            ),
+            me,
+          ) +
+          '</select></label><label>Världsfrö<input type="number" id="seed" min="0" max="4294967295" step="1" value="' +
+          seed +
+          '"></label>' +
+          btn("random", "Slumpa ny värld", "wide gold") +
+          btn("reset", "Starta med angivet frö", "wide"),
+      );
+      break;
+    case "random":
+    case "reset":
+      newWorld(
+        op === "random" ? crypto.getRandomValues(new Uint32Array(1))[0] : +$("seed").value,
+        +$("choose").value,
+      );
+      closeDialog();
+      break;
+    case "help":
+      modal(
+        "Att leda ett rike",
+        "<h3>1 · Ange en riktning</h3><p>Välj fokus och vem som ska bestämma. Centralstyrning ger större kontroll. Delegering låter lokala grupper reagera snabbare på behov. I Rikets råd ser du hur långt besluten når.</p><h3>2 · Låt tiden gå</h3><p>Tryck på Led vidare eller mellanslag. Välj mellan en säsong, ett år och tre år. Automatisk körning pausar vid exempelvis matbrist eller angrepp.</p><h3>3 · Läs av effekten</h3><p>Rapporten jämför din nya politik med den förra, sedan med Balans. Se utfallet visar handelserbjudanden, väder och resursförändringar.</p><h3>4 · Forma omvärlden</h3><p>Dra kartan och klicka på land vid gränsen för att bosätta dig. Välj ett känt rike för diplomati eller anfall. Sändebud kan ge insyn hos allierade. Valuta och naturtillgångar styrs i Ekonomi.</p>",
+      );
+      break;
   }
-  if (v === "reset" || v === "random") {
-    let s = v === "reset" ? +$("seed").value : Math.random() * 4294967296;
-    $("modal").close();
-    reset(s);
+});
+$("modal").oncancel = () => {
+  picked = null;
+  render();
+};
+document.onkeydown = (x) => {
+  if (
+    x.code === "Space" &&
+    !$("modal").open &&
+    (!["SELECT", "INPUT", "BUTTON"].includes(x.target.tagName) || x.target.id === "go" || running)
+  ) {
+    x.preventDefault();
+    if (!x.repeat) go();
   }
 };
+document.onvisibilitychange = () => {
+  if (document.hidden && running) {
+    pause();
+    render();
+  }
+};
+async function launch() {
+  try {
+    const m = await WebAssembly.instantiate(
+      Uint8Array.from(atob(binary), (a) => a.charCodeAt(0)),
+      {},
+    );
+    engine = m.instance.exports;
+    engine.__wasm_call_ctors?.();
+    world = memory();
+    shadow = memory();
+    newWorld(144);
+  } catch (e) {
+    console.error(e);
+    $("story").textContent =
+      "Spelet kunde inte starta. Öppna den nedladdade HTML-filen i en modern webbläsare med WebAssembly.";
+  }
+}
+launch();
+
+const biomes = ["Hav", "Slätt", "Skog", "Berg", "Öken"];
+const map = $("map"),
+  ctx = map.getContext("2d");
+const xy = (p) => [(p % W) + 0.5, Math.floor(p / W) + 0.5];
+function home() {
+  [cx, cy] = xy(capital(me));
+  zoom = 1600 / 47;
+  terrain = paint();
+  draw();
+}
+function paint() {
+  const page = document.createElement("canvas"),
+    s = 24;
+  page.width = W * s;
+  page.height = H * s;
+  const g = page.getContext("2d");
+  let n = seed;
+  function rand() {
+    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
+    return n / 4294967296;
+  }
+  function poly(color, ...points) {
+    g.fillStyle = color;
+    g.beginPath();
+    for (let j = 0; j < points.length; j += 2) g.lineTo(points[j], points[j + 1]);
+    g.closePath();
+    g.fill();
+  }
+  const grid = 8,
+    small = document.createElement("canvas");
+  small.width = W * grid;
+  small.height = H * grid;
+  const ink = small.getContext("2d"),
+    image = ink.createImageData(small.width, small.height);
+  function sample(x, y, j) {
+    return t[(clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)) * 8 + j];
+  }
+  function mix(a, b, h) {
+    return a.map((v, j) => v + (b[j] - v) * h);
+  }
+  for (let y = 0; y < small.height; y++)
+    for (let x = 0; x < small.width; x++) {
+      let xx = (x + 0.5) / grid - 0.5,
+        yy = (y + 0.5) / grid - 0.5,
+        i = Math.floor(xx),
+        j = Math.floor(yy),
+        u = xx - i,
+        v = yy - j;
+      function field(m) {
+        return (
+          (sample(i, j, m) * (1 - u) + sample(i + 1, j, m) * u) * (1 - v) +
+          (sample(i, j + 1, m) * (1 - u) + sample(i + 1, j + 1, m) * u) * v
+        );
+      }
+      let h = field(6) + (rand() - 0.5) * 0.021,
+        w = field(7),
+        col;
+      if (h < 0.29) col = mix([39, 86, 103], [111, 167, 168], clamp((h - 0.12) / 0.17, 0, 1));
+      else if (h < 0.31) col = [224, 208, 156];
+      else {
+        col = mix([210, 180, 118], [164, 179, 114], clamp((w - 0.23) * 5, 0, 1));
+        col = mix(col, [64, 113, 88], clamp((w - 0.42) * 3.1, 0, 1));
+        col = mix(col, [148, 139, 112], clamp((h - 0.56) * 6, 0, 1));
+      }
+      const shade = (rand() - 0.5) * 14 + (sample(i, j, 6) - sample(i + 1, j + 1, 6)) * 56;
+      let k = (y * small.width + x) * 4;
+      for (let z = 0; z < 3; z++) image.data[k + z] = col[z] + shade;
+      image.data[k + 3] = 255;
+    }
+  ink.putImageData(image, 0, 0);
+  g.drawImage(small, 0, 0, page.width, page.height);
+  for (let p = 0; p < N; p++) {
+    let b = p * 8,
+      x = (p % W) * s,
+      y = Math.floor(p / W) * s,
+      type = t[b];
+    if (type === 0 && rand() < 0.4) {
+      g.strokeStyle = "#d5f1df55";
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(x + 2, y + 9);
+      g.quadraticCurveTo(x + 6, y + 12, x + 11, y + 9);
+      g.quadraticCurveTo(x + 15, y + 12, x + 20, y + 9);
+      g.stroke();
+    } else if (type === 3 && rand() < 0.64) {
+      let a = x + 5 + rand() * 15,
+        l = y + 12 + rand() * 12,
+        h = 10 + rand() * 19;
+      poly("#4b564655", a - 14, l, a, l - h, a + 20, l + 2);
+      poly("#bfb798", a - 14, l, a, l - h, a + 12, l);
+      poly("#6a7062", a, l - h, a - 3, l - 6, a + 2, l - 1, a + 12, l);
+      if (h > 15)
+        poly(
+          "#f1ebd2",
+          a - 6,
+          l - h * 0.59,
+          a,
+          l - h,
+          a + 6,
+          l - h * 0.5,
+          a,
+          l - h * 0.72,
+          a - 2,
+          l - h * 0.61,
+          a - 3,
+          l - h * 0.68,
+        );
+    } else if (type === 2 || (type === 1 && rand() < 0.12)) {
+      for (let j = 0; j < (type === 1 ? 1 : 4); j++) {
+        let a = x + rand() * 23,
+          l = y + 5 + j * 5,
+          h = 6 + rand() * 9;
+        poly("#243e3877", a - 4, l, a, l - h, a + 7, l + 1);
+        poly("#285743", a - 4, l, a, l - h, a + 4, l);
+        poly("#74935c", a - 4, l, a, l - h, a, l - 2);
+      }
+    } else if (type === 4 && rand() < 0.65) {
+      poly("#a6804244", x + 2, y + 15, x + 13, y + 10, x + 23, y + 15, x + 12, y + 13);
+    }
+  }
+  return page;
+}
+function draw() {
+  const vw = 1600 / zoom,
+    vh = 960 / zoom;
+  cx = clamp(cx, vw / 2, W - vw / 2);
+  cy = clamp(cy, vh / 2, H - vh / 2);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#15343a";
+  ctx.fillRect(0, 0, 1600, 960);
+  ctx.drawImage(
+    terrain,
+    0,
+    0,
+    terrain.width,
+    terrain.height,
+    800 - cx * zoom,
+    480 - cy * zoom,
+    W * zoom,
+    H * zoom,
+  );
+  function pos(p) {
+    let [x, y] = xy(p);
+    return [800 + (x - cx) * zoom, 480 + (y - cy) * zoom];
+  }
+  let q = zoom / 2;
+  function mark(p, color, symbol) {
+    let [x, y] = pos(p);
+    ctx.fillStyle = color;
+    ctx.fillRect(x - q, y - q, zoom, zoom);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#152a27";
+    ctx.font = "bold " + Math.min(28, zoom * 0.8) + "px sans-serif";
+    ctx.fillText(symbol, x, y + zoom * 0.24);
+  }
+  for (let p = 0; p < N; p++) {
+    let [x, y] = pos(p);
+    if (x < -q || y < -q || x > 1600 + q || y > 960 + q) continue;
+    let i = owner(p),
+      vis = sight[p];
+    if (!vis) {
+      ctx.fillStyle = "#172f39a1";
+      ctx.fillRect(Math.floor(x - q), Math.floor(y - q), Math.ceil(zoom), Math.ceil(zoom));
+    }
+    if (layer && vis === 2 && t[p * 8]) {
+      let value = t[p * 8 + layer];
+      ctx.fillStyle =
+        "rgba(" + Math.floor(70 + 175 * value) + "," + Math.floor(78 + 141 * value) + ",95,.88)";
+      ctx.fillRect(x - q, y - q, zoom + 0.4, zoom + 0.4);
+    }
+    if (i >= 0 && vis) {
+      ctx.fillStyle = colors[i] + (i === me ? "87" : "65");
+      ctx.fillRect(x - q, y - q, zoom + 0.4, zoom + 0.4);
+      for (const [a, b, d, f, k, edge] of [
+        [-1, -1, 1, -1, -W, false],
+        [1, -1, 1, 1, 1, p % W === W - 1],
+        [1, 1, -1, 1, W, false],
+        [-1, 1, -1, -1, -1, p % W === 0],
+      ]) {
+        if (!edge && owner(p + k) === i && sight[p + k]) continue;
+        ctx.beginPath();
+        ctx.moveTo(x + a * q, y + b * q);
+        ctx.lineTo(x + d * q, y + f * q);
+        ctx.strokeStyle = "#223429c7";
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = colors[i];
+        ctx.stroke();
+      }
+    }
+  }
+  for (const change of changes)
+    mark(change.p, change.gain ? "#adf0bc" : "#ff9880", change.gain ? "+" : "−");
+  if (order === 4 && aim < N) mark(aim, "#fff0b2", "◎");
+  if (picked != null) {
+    let [a, b] = pos(picked);
+    ctx.strokeStyle = "#fff9cb";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(a - q, b - q, zoom, zoom);
+  }
+  for (let i of [...known.filter((j) => j !== me), me]) {
+    if (!alive(i)) continue;
+    const p = capital(i);
+    let [x, y] = pos(p);
+    if (x < 0 || x > 1600 || y < 0 || y > 960) continue;
+    const size = i === me ? 24 : 17;
+    ctx.fillStyle = "#142629";
+    ctx.strokeStyle = colors[i];
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colors[i];
+    ctx.textAlign = "center";
+    ctx.font = i === me ? "30px Georgia" : "20px Georgia";
+    ctx.fillText(i === me ? "♛" : "◆", x, y + (i === me ? 10 : 7));
+    ctx.font = (i === me ? "bold 36" : "bold 28") + "px Georgia";
+    let ly = y < 80 ? y + size + 32 : y - size - 16,
+      lx = clamp(x, 74, 1526);
+    ctx.strokeStyle = "#172626";
+    ctx.lineWidth = 8;
+    ctx.lineJoin = "round";
+    ctx.strokeText(names[i], lx, ly);
+    ctx.fillStyle = i === me ? "#ffe5a0" : "#fff4d8";
+    ctx.fillText(names[i], lx, ly);
+  }
+  $("legend").textContent = layer
+    ? "Ljust = rik tillgång · skuggat = okänt"
+    : changes.length
+      ? "＋ vunnen mark   − förlorad mark"
+      : "♛ Ditt rike · skuggat land saknar rapporter";
+}
+function zoomMap(mult) {
+  zoom = clamp(zoom * mult, 1600 / W, 90);
+  draw();
+}
 function locate(x) {
-  let b = $("atlas").getBoundingClientRect();
+  let z = map.getBoundingClientRect();
   return (
-    Math.min(W - 1, Math.floor(((x.clientX - b.left) * W) / b.width)) +
-    W * Math.min(H - 1, Math.floor(((x.clientY - b.top) * H) / b.height))
+    clamp(Math.floor(cx + (((x.clientX - z.left) / z.width - 0.5) * 1600) / zoom), 0, W - 1) +
+    W * clamp(Math.floor(cy + (((x.clientY - z.top) / z.height - 0.5) * 960) / zoom), 0, H - 1)
   );
 }
-$("atlas").onclick = (x) => {
-  let p = locate(x);
-  if (owner(p) >= 0) nation(owner(p));
-  else if (viable(p) && !watch && phase === "plan") {
-    selection = p;
-    order = 4;
-    render();
-  } else
-    modal(
-      biomes[t[p * 8]] + " · " + coord(p),
-      resources(p) + "<p>För bosättning krävs ledig mark direkt intill ditt rike.</p>",
-    );
+function seen(p) {
+  let i = owner(p);
+  return i >= 0 && (sight[p] || (known.includes(i) && capital(i) === p)) ? i : -1;
+}
+let drag = null;
+map.onpointerdown = (x) => {
+  drag = { x: x.clientX, y: x.clientY, cx, cy, move: false };
+  map.setPointerCapture(x.pointerId);
+  $("tip").hidden = true;
 };
-$("atlas").onmousemove = (x) => {
-  let p = locate(x),
-    b = $("atlas").getBoundingClientRect(),
-    tip = $("tip");
+map.onpointermove = (x) => {
+  let rect = map.getBoundingClientRect(),
+    p = locate(x);
+  if (drag) {
+    let dx = x.clientX - drag.x,
+      dy = x.clientY - drag.y;
+    drag.move = drag.move || Math.hypot(dx, dy) > 4;
+    if (drag.move) {
+      cx = drag.cx - (dx * 1600) / rect.width / zoom;
+      cy = drag.cy - (dy * 960) / rect.height / zoom;
+      draw();
+    }
+    return;
+  }
+  if (x.pointerType !== "mouse") return;
+  let tip = $("tip");
   tip.hidden = false;
-  tip.style.left = Math.max(0, Math.min(x.clientX - b.left + 12, b.width - 235)) + "px";
-  tip.style.top = Math.max(0, Math.min(x.clientY - b.top + 10, b.height - 90)) + "px";
-  tip.innerHTML =
-    biomes[t[p * 8]] + " · " + coord(p) + " · " + (names[owner(p)] || "Fritt") + resources(p);
+  tip.style.left = clamp(x.clientX - rect.left + 10, 5, rect.width - 220) + "px";
+  tip.style.top = clamp(x.clientY - rect.top + 16, 3, rect.height - 60) + "px";
+  tip.textContent =
+    (seen(p) >= 0 ? names[seen(p)] + " · " : "") +
+    (sight[p] ? biomes[t[p * 8]] : "Okänd mark") +
+    (sight[p] === 2 && owner(p) < 0 && t[p * 8] && adjacent(p) ? " · Bosätt här" : "");
 };
-$("atlas").onmouseleave = () => ($("tip").hidden = true);
-document.onvisibilitychange = () => {
-  if (document.hidden && timer) {
-    stop();
-    render();
+map.onpointerup = (x) => {
+  if (!drag) return;
+  let move = drag.move;
+  drag = null;
+  if (move) return;
+  let p = locate(x),
+    i = seen(p);
+  picked = p;
+  draw();
+  if (i >= 0 && i !== me) nation(i);
+  else inspect(p);
+};
+map.onpointercancel = () => (drag = null);
+map.onpointerleave = () => ($("tip").hidden = true);
+map.onwheel = (x) => {
+  if (x.ctrlKey || x.metaKey) {
+    x.preventDefault();
+    zoomMap(Math.exp(-x.deltaY * 0.01));
   }
 };
-(async () => {
-  let m = await WebAssembly.instantiate(
-    Uint8Array.from(atob(binary), (a) => a.charCodeAt(0)),
-    {},
-  );
-  engine = m.instance.exports;
-  engine.__wasm_call_ctors?.();
-  live = buffers();
-  work = buffers();
-  reset(530);
-})().catch((err) => {
-  $("panel").textContent = String(err);
-  console.error(err);
-});
+$("layer").onchange = (x) => {
+  layer = x.target.selectedIndex;
+  draw();
+};
 
 </script>
 </body></html>

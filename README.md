@@ -2,19 +2,20 @@
 
 Ett turbaserat civilisationsspel av **[Mamduh Halawa](https://github.com/MamduhKod)** · [MIT](LICENSE)
 
-Sju riken konkurrerar om mark, mat och inflytande på en slumpgenererad planet. Varje säsong väljer du hur folket ska arbeta och vilken order ditt rike ska genomföra. Dina grannar fattar egna beslut. Alla spelregler och ekonomiska prognoser körs lokalt i Blood, kompilerat till WebAssembly.
+Du leder ett av sexton riken på en slumpgenererad planet. Du väljer politik, ser hur rådet omsätter den i arbete och följer hur land, förtroende och välstånd förändras. Grannarna gör egna avvägningar mellan handel, expansion och anfall. Simuleringen körs lokalt i Blood, kompilerat till WebAssembly.
 
 ## Spela utan installation
 
-Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Filen innehåller hela spelet. Ingen server behövs.
+Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen.
 
-1. Prova att ändra fördelningen mellan föda, material, forskning, välfärd och försvar. Prognosen uppdateras medan tiden står still.
-2. Klicka på en ljus ruta intill ditt rike för att välja var en bosättning ska grundas. Du kan också klicka på en granne för handel, diplomati eller anfall. Håll gränserna är standard. Om du delegerar kan rådet välja att strida.
-3. Avsluta säsongen. Rapporten visar vad din order kostade, hur vädret påverkade matlagret och hur en ändrad arbetsfördelning föll ut jämfört med den tidigare vid samma väder. Prognosen gäller innan order och utländska handlingar.
-4. Välj Planera nästa tur när du är klar. Krönikan bevarar de senaste 80 rapporterna i den pågående sessionen.
-5. Under Spara / läs in finns en lokal sparplats om miljön tillåter lagring. Du sparar själv. Använd samma app eller webbläsare och filplats för att fortsätta. Kartan, politiken och befolkningshistoriken sparas. Rapporthistorik och pågående order utelämnas.
+1. Välj **Byt fokus**. Prova Trygg försörjning och Delegerat i Aster. Politiken gäller tills du ändrar den.
+2. Välj **Led vidare** för att låta ett år gå. Du kan också välja en säsong, tre år eller automatisk körning med paus vid varningar. Mellanslag fungerar när kartvyn har fokus.
+3. Läs rapporten under kartan. **Se utfallet** öppnar en krönika med de senaste 60 rapporterna. Jämförelsen använder samma väder och startläge för varje enskild säsong. Den mäter den direkta inhemska effekten.
+4. Öppna **Rikets råd** för att se vilka grupper som vinner inflytande och hur väl besluten genomförs. **Ekonomi** styr penningutgivning, betalning vid handel och uttag av naturresurser.
+5. Dra kartan för att flytta den. Klicka på ledigt land vid gränsen för att grunda en bosättning, eller på ett känt rike för diplomati, handel och anfall. Rådet söker handel och mark som standard. Anfall kräver din order när du leder riket.
+6. Välj **Ny värld** för ett nytt frö eller en annan utgångspunkt. Velora börjar med 38 invånare och Namar med 960. **Observera** ger alla riken självstyre och gör världen synlig. Du kan sedan ta över ett annat rike.
 
-**Observera** ger alla riken självstyre. Stega manuellt eller kör en säsong var femte sekund. Matbrist, angrepp eller förlorad mark i riket du följer pausar automatiken.
+**Spara / läs in** använder en lokal sparplats i samma app eller webbläsare om lagring tillåts. Använd samma filplats när du fortsätter. Politik, order och värld sparas. Krönikan är tillfällig. Sparfiler från 0.2 fungerar inte i 0.3.
 
 ## Mac-app
 
@@ -30,7 +31,8 @@ Bygget använder en lokal ad hoc-signatur. Det är inte notariserat av Apple. We
 ## Utveckling
 
 - [main.blood](main.blood) innehåller spelmotorn. Se [MODEL.md](MODEL.md) för spelregler och gränssnitt.
-- [game.js](game.js) hanterar kartan, kontroller, krönika och jämförelser av simulerade utfall.
+- [game.js](game.js) hanterar kontroller, krönika och jämförelser av simulerade utfall.
+- [map.js](map.js) ritar terräng, gränser och resurslager.
 - [index.template.html](index.template.html) och [style.css](style.css) beskriver gränssnittet.
 - [mac](mac) innehåller källkod och byggskript för skrivbordsappen.
 
@@ -46,4 +48,4 @@ node smoke.cjs
 node test-ui.cjs
 ```
 
-Version 0.2.0 är en sandlåda. Invånare och arméer modelleras som kontinuerliga storheter. Enskilda människor, nya utbrytarriken och formella alliansavtal ingår ännu inte.
+Version 0.3.0 är en sandlåda. Invånare och arméer modelleras som kontinuerliga storheter. Enskilda människor, nya utbrytarriken och formella alliansavtal ingår ännu inte.

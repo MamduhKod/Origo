@@ -1,1083 +1,1205 @@
 "use strict";
-const $ = (id) => document.getElementById(id);
-const names = ["Aster", "Velora", "Namar", "Kesh", "Idara", "Soren", "Tavik"],
-  colors = ["#ffc658", "#67e3f2", "#fb8570", "#b1ee77", "#dab0ff", "#fa9aca", "#96b5ff"];
-const biomes = ["Hav", "Slätt", "Skog", "Berg", "Öken"],
-  layers = ["Riken", "Föda", "Skog", "Malm", "Vilt"],
-  jobs = ["Föda", "Material", "Forskning", "Välfärd", "Försvar"],
-  seasons = ["Våren", "Sommaren", "Hösten", "Vintern"];
-const ids = names.map((n, i) => i),
-  initial = [34, 22, 16, 20, 8],
-  W = 56,
-  H = 36,
+const $ = (id) => document.getElementById(id),
+  W = 112,
+  H = 72,
   N = W * H,
-  L = [N * 8, 140, 49, 140, 7];
-const f = (x, n = 1) => x.toLocaleString("sv-SE", { maximumFractionDigits: n }),
-  signed = (x, n = 1) => (x > 0 ? "＋" : "") + f(x, n),
-  delta = (x, n = 1) =>
-    Math.abs(x) < 0.5 * 10 ** -n
-      ? "–"
-      : '<span class="' + (x > 0 ? "pos" : "neg") + '">' + signed(x, n) + "</span>";
-const date = (q) => seasons[q % 4] + " år " + (1 + Math.floor(q / 4)),
-  coord = (p) =>
-    (p % W >= 26 ? String.fromCharCode(64 + Math.floor((p % W) / 26)) : "") +
-    String.fromCharCode(65 + ((p % W) % 26)) +
-    "-" +
-    (1 + Math.floor(p / W));
-const row = (a, b) => '<div class="row line"><span>' + a + "</span><b>" + b + "</b></div>",
-  btn = (act, txt, cls = "sm", off = false) =>
-    '<button data-do="' +
-    act +
+  M = 16,
+  ids = Array.from({ length: M }, (_, i) => i);
+const names = [
+  "Aster",
+  "Velora",
+  "Namar",
+  "Kesh",
+  "Idara",
+  "Soren",
+  "Tavik",
+  "Oryn",
+  "Lyr",
+  "Merin",
+  "Shael",
+  "Ivara",
+  "Suma",
+  "Rova",
+  "Dalen",
+  "Iris",
+];
+const coins = [
+  "sol",
+  "vela",
+  "nar",
+  "kes",
+  "ida",
+  "sor",
+  "tav",
+  "ori",
+  "lyra",
+  "mer",
+  "sha",
+  "ivar",
+  "sum",
+  "rov",
+  "dal",
+  "iris",
+];
+const colors = [
+  "#ffd064",
+  "#64cef1",
+  "#ee7654",
+  "#aeed79",
+  "#dfb3ff",
+  "#ff9eae",
+  "#8aaaff",
+  "#e9ba8a",
+  "#8ef7dc",
+  "#eee893",
+  "#d27879",
+  "#b4c5ec",
+  "#ffa647",
+  "#ef9ae2",
+  "#a5d099",
+  "#96ccea",
+];
+const policies = [
+  [
+    "Trygg försörjning",
+    "Fyll matlagren. Färre arbetar med forskning och försvar.",
+    [48, 18, 9, 18, 7],
+    0,
+  ],
+  [
+    "Välfärd",
+    "Fördela mer av skörden till folket. Det kräver en stabil matförsörjning.",
+    [30, 14, 10, 39, 7],
+    3,
+  ],
+  ["Kunskap", "Utbilda fler och investera trä och malm i bättre teknik.", [28, 20, 30, 15, 7], 2],
+  [
+    "Produktion",
+    "Prioritera trä och malm för handel och expansion. Resurserna kan ta slut.",
+    [29, 37, 11, 15, 8],
+    1,
+  ],
+  ["Försvar", "Rekrytera fler soldater. Det kostar trä, mat och arbetskraft.", [30, 19, 8, 13, 30], 4],
+  ["Balans", "Fördela arbetet mellan försörjning, utveckling och trygghet.", [32, 20, 15, 21, 12], 0],
+];
+const groups = ["Odlarrådet", "Hantverkargillet", "Akademin", "Folktinget", "Försvarsrådet"],
+  jobs = ["odling", "utvinning", "forskning", "välfärd", "försvar"],
+  goods = ["", "föda", "trä", "malm"],
+  modes = ["Egen valuta", "Motpartens valuta", "Byteshandel", "Använd valutareserver först"];
+const forms = ["Centralstyrt", "Delat", "Delegerat"],
+  issues = ["Inga nya pengar", "Försiktig utgivning", "Snabb utgivning"],
+  reserves = ["Högt uttag", "Måttligt uttag", "Skydda tillgångar"];
+const orders = [
+  "Rådet väljer",
+  "Handla",
+  "Angrip",
+  "Skicka sändebud",
+  "Grunda bosättning",
+  "Håll gränsen",
+];
+const sizes = [N * 8, 1024, 256, 1024, 12],
+  num = (v, d = 0) => v.toLocaleString("sv-SE", { maximumFractionDigits: d }),
+  pct = (v) => num(v * 100) + " %",
+  sign = (v, d = 1) => (v > 0.5 * 10 ** -d ? "+" : "") + num(v, d);
+const dates = ["Vår", "Sommar", "Höst", "Vinter"],
+  date = (n) => dates[n % 4] + " år " + (1 + Math.floor(n / 4));
+const btn = (a, t, cl = "", disabled = false) =>
+    '<button data-a="' +
+    a +
     '" class="' +
-    cls +
+    cl +
     '" ' +
-    (off ? "disabled" : "") +
+    (disabled ? "disabled" : "") +
     ">" +
-    txt +
-    "</button>";
-const swatch = (i) => '<i class="dot" style="background:' + colors[i] + '"></i>' + names[i];
+    t +
+    "</button>",
+  row = (a, b) => '<div class="line"><span>' + a + "</span><b>" + b + "</b></div>",
+  tag = (i) => '<span class="dot" style="background:' + colors[i] + '"></span>' + names[i];
+const item = (a, n, txt) =>
+  btn(a, "<span><b>" + n + "</b><small>" + txt + "</small></span><em>›</em>", "menu");
+const clamp = (v, l, h) => Math.max(l, Math.min(h, v)),
+  diff = (p, q) => ((p % W) - (q % W)) ** 2 + (Math.floor(p / W) - Math.floor(q / W)) ** 2;
 let engine,
-  live,
-  work,
+  world,
+  shadow,
   t,
   c,
   r,
-  ev,
+  events,
   seed,
   turn,
   me,
+  policy,
+  previous,
   order,
-  target,
-  weights,
-  trade,
-  aggr,
-  phase,
+  aim,
+  running = false,
   watch,
-  trendData,
-  records,
-  priority,
-  layer,
-  timer = null,
-  selection = null,
-  report = null,
-  changes = [],
-  prior = null;
-const at = (i, j) => c[i * 20 + j],
+  book,
+  summary,
+  known,
+  sight,
+  sources,
+  changes,
+  terrain,
+  zoom,
+  cx,
+  cy,
+  layer = 0,
+  picked;
+const at = (i, j) => c[i * 64 + j],
   mine = (j) => at(me, j),
-  owner = (p) => t[p * 8 + 5] - 1,
+  relation = (i) => r[me * M + i],
   alive = (i) => at(i, 0) >= 2,
-  rel = (i) => r[me * 7 + i],
-  my = () => me * 20;
-function buffers() {
-  const ptr = L.map((n) => engine.blood_alloc(n * 8, 16));
+  owner = (p) => t[p * 8 + 5] - 1;
+function memory() {
+  let ptr = sizes.map((n) => engine.blood_alloc(n * 8, 16));
   return {
-    args: ptr.flatMap((p, i) => [p, L[i]]),
-    read: () => ptr.map((p, i) => new Float64Array(engine.memory.buffer, p, L[i])),
+    args: ptr.flatMap((p, i) => [p, sizes[i]]),
+    read: () => ptr.map((p, i) => new Float64Array(engine.memory.buffer, p, sizes[i])),
   };
 }
 function sync() {
-  [t, c, r, ev] = live.read();
+  [t, c, r, events] = world.read();
 }
-function execute(buf, cmd, to, w, autonomous = false, weather = 1) {
-  const a = buf.args;
-  buf.read()[4].set([...w, aggr, cmd === 9 ? weather : trade ? 1 : 0]);
-  engine.advance_world(seed, turn + 1, autonomous ? 7 : me, to, cmd, ...a.slice(8), ...a.slice(0, 8));
-  return buf.read();
+function act(buffer, cmd, dest, cfg, season, weather = 1, observe = false) {
+  let a = buffer.args;
+  buffer
+    .read()[4]
+    .set([
+      ...policies[cfg.focus][2],
+      0.32,
+      cmd === 9 ? weather : +cfg.open,
+      [0, 0.48, 1][cfg.rule],
+      [0, 0.006, 0.035][cfg.issue],
+      [0, 0.27, 0.68][cfg.protect],
+      cfg.coin,
+      0,
+    ]);
+  engine.advance_world(seed, season, observe ? M : me, dest, cmd, ...a.slice(8), ...a.slice(0, 8));
+  return buffer.read();
 }
-function predict(cmd = 7, w = weights, weather = 1, world = [t, c, r]) {
-  const v = work.read();
-  world.forEach((a, i) => v[i].set(a));
-  const a = execute(work, cmd, 7, w, false, weather);
-  return { c: a[1].slice(my(), my() + 20), e: a[3].slice(my(), my() + 20) };
+function counter(src, cmd, cfg, season, climate) {
+  let view = shadow.read();
+  src.forEach((v, j) => view[j].set(v));
+  let a = act(shadow, cmd, M, cfg, season, climate);
+  return [a[1].slice(me * 64, me * 64 + 64), a[3].slice(me * 64, me * 64 + 64)];
 }
-function reset(s) {
-  stop();
+function newWorld(s, i = 0) {
+  pause();
   seed = s >>> 0;
-  turn = me = layer = 0;
+  turn = 0;
+  me = i;
   watch = false;
-  phase = "plan";
-  weights = initial.slice();
-  priority = weights.slice();
-  aggr = 0.35;
-  trade = false;
-  order = 5;
-  target = 1;
-  selection = report = prior = null;
+  book = [];
+  summary = null;
   changes = [];
-  records = [];
-  trendData = [];
-  engine.init_world(seed, ...live.args.slice(0, 6));
+  picked = null;
+  order = 0;
+  aim = M;
+  layer = 0;
+  $("layer").selectedIndex = 0;
+  policy = { focus: 5, rule: 1, issue: 0, protect: 1, coin: 0, open: false };
+  previous = { ...policy };
+  engine.init_world(seed, ...world.args.slice(0, 6));
   sync();
-  track();
+  survey();
+  home();
   render();
 }
-function track() {
-  trendData.push(ids.map((i) => at(i, 0)));
-  if (trendData.length > 400) trendData.shift();
+function capital(i) {
+  let p = at(i, 10);
+  if (owner(p) === i) return p;
+  for (let j = 0; j < N; j++) if (owner(j) === i) return j;
+  return p;
 }
-function border(p, i = me) {
+function adjacent(p, i = me) {
   return (
-    (p % W > 0 && owner(p - 1) === i) ||
+    (p % W && owner(p - 1) === i) ||
     (p % W < W - 1 && owner(p + 1) === i) ||
     (p >= W && owner(p - W) === i) ||
     (p < N - W && owner(p + W) === i)
   );
 }
-function plots(other = -1) {
-  let out = [];
-  for (let p = 0; p < N; p++) if (t[p * 8] && owner(p) === other && border(p)) out.push(p);
-  return out;
-}
-function viable(p) {
-  return p != null && t[p * 8] > 0 && owner(p) < 0 && border(p);
-}
-function best() {
-  return plots().sort((a, b) => value(b) - value(a))[0];
-}
-function value(p) {
-  let k = p * 8;
-  return t[k + 1] + 0.55 * t[k + 2] + 0.65 * t[k + 3] + 0.25 * t[k + 4];
-}
-function totalLine(j, n, mult = 1, dec = 1) {
-  let a = mine(j) * mult,
-    d = prior ? (mine(j) - prior[my() + j]) * mult : 0;
-  return (
-    '<div class="metric"><small>' +
-    n +
-    "</small><div><b>" +
-    f(a, dec) +
-    (mult === 100 ? "%" : "") +
-    "</b>" +
-    (prior ? delta(d, dec) : "") +
-    "</div></div>"
-  );
-}
-const cmdName = [
-  "Delegera till rådet",
-  "Föreslå handel",
-  "Angrip en granne",
-  "Skicka sändebud",
-  "Grunda bosättning",
-  "Håll gränserna",
-];
-function label(cmd, to) {
-  return (
-    cmdName[cmd] +
-    (cmd === 4 && to != null
-      ? " · " + coord(to)
-      : cmd > 0 && cmd < 4
-        ? " · " + (names[to] || "Ingen motpart")
-        : "")
-  );
-}
-function reports(i, before, oldRel, oldT, plan, w, base, normal, auto) {
-  const k = i * 20,
-    ds = (j) => c[k + j] - before[k + j],
-    E = ev.slice(k, k + 20),
-    cost = E[5] + E[6] * 0.5,
-    land = [],
-    foreign = [],
-    all = [],
-    dip = [];
+function survey() {
+  let origin = capital(me);
+  known = [];
+  sources = [];
+  sight = new Uint8Array(N);
+  for (let i of ids) {
+    if (!alive(i)) continue;
+    const near = diff(origin, capital(i)) < (28 + Math.min(14, mine(6) * 2)) ** 2;
+    const status = relation(i);
+    if (watch || i === me || near || Math.abs(status) > 0.08) {
+      known.push(i);
+      sources[i] = watch || i === me ? 3 : status >= 0.55 ? 2 : status <= -0.42 ? 1 : 0;
+    }
+  }
+  for (let p = 0; p < N; p++)
+    if (owner(p) === me || diff(p, origin) < (14 + Math.min(10, mine(6))) ** 2 || watch) sight[p] = 2;
+  for (let p = 0; p < N; p++)
+    if (owner(p) === me) {
+      for (let y = -3; y <= 3; y++)
+        for (let x = -3; x <= 3; x++)
+          if ((p % W) + x >= 0 && (p % W) + x < W && p + y * W + x >= 0 && p + y * W + x < N)
+            sight[p + y * W + x] = 2;
+    }
   for (let p = 0; p < N; p++) {
-    let a = oldT[p * 8 + 5] - 1,
-      b = owner(p);
-    if (a !== b && (a === i || b === i)) land.push({ p, gained: b === i });
+    let i = owner(p);
+    if (i < 0) continue;
+    if (sight[p] === 2 && !known.includes(i)) {
+      known.push(i);
+      sources[i] = 0;
+    }
+    if (sources[i] >= 1) sight[p] = Math.max(sight[p], sources[i] === 2 ? 2 : 1);
   }
-  for (let j of ids) {
-    const m = j * 20,
-      code = ev[m],
-      v = ev[m + 1],
-      x = ev[m + 2],
-      z = ev[m + 16],
-      a = j === i ? "Vi" : names[j],
-      b = v === i ? "oss" : names[v],
-      side = j === i ? 1 : -1;
-    let str = [
-      "",
-      a + " grundade en bosättning vid " + coord(x) + ".",
-      a + " handlade med " + b + ".",
-      a + " tog " + coord(ev[m + 17]) + " från " + b + " och plundrade " + f(x) + " föda.",
-      "",
-      a + " misslyckades med bosättningen.",
-      (v === i ? "Vi" : names[v]) + " avböjde handel med " + (j === i ? "oss" : a) + ".",
-      a + " angrep " + b + " vid " + coord(ev[m + 17]) + " men slogs tillbaka.",
-      a + " skickade sändebud till " + b + ".",
-      "Ordern kunde inte genomföras.",
-      "",
-      a + " höll gränserna.",
-    ][code];
-    if (code === 2 && (j === i || v === i))
-      str +=
-        " För oss " +
-        signed(side * x) +
-        " föda, " +
-        signed(side * z) +
-        " malm, −2 trä och +0,016 teknik.";
-    if (str && code !== 11) all.push(str);
-    if ([2, 3, 6, 7, 8].includes(code) && v === i) foreign.push(str);
-    if (ev[m + 8] > 0) all.push(names[j] + " saknade " + f(ev[m + 8] * 100) + " % av matransonen.");
-    if (ev[m + 18]) all.push(names[j] + " förlorade mark på grund av splittring.");
-    if (before[m] >= 2 && c[m] < 2) all.push(names[j] + " upplöstes.");
-    if (j !== i && Math.abs(r[i * 7 + j] - oldRel[i * 7 + j]) >= 0.015)
-      dip.push(names[j] + " " + signed((r[i * 7 + j] - oldRel[i * 7 + j]) * 100, 1));
-    if (j === i) plan.result = str || "Rådet avstod från en insats.";
-  }
-  const weatherGap = E[9] - normal.e[9],
-    foreignFood = c[k + 1] - E[9],
-    spoil = Math.max(0, before[k + 1] + E[3] - E[4] - cost - E[9]);
-  const actions = {
-    1: "Kostnad 8 trä och 5 föda.",
-    5: "Försöket kostade 8 trä och 5 föda.",
-    6: "Förhandlingarna kostade 2 trä.",
-    3: "Fälttåget kostade 8 föda.",
-    7: "Fälttåget kostade 8 föda.",
-    8: "Kostnad 4 trä.",
-    9: "Resurserna eller målet var inte längre tillgängliga när det blev vår tur.",
-  };
-  let story = (!alive(i) ? "Riket har upplösts. " : "") + plan.result + " " + (actions[E[0]] || "");
-  if (E[18]) story += " Splittring kostade oss ett område.";
-  let impact = "";
-  if (!auto && w.some((a, j) => a !== priority[j])) {
-    let dif = [
-      [3, "skörd", 1],
-      [7, "forskningsinsats", 1],
-      [5, "välfärd", 1],
-      [6, "rekryter", 2],
-    ]
-      .map(([j, n, d]) => {
-        let v = E[j] - base.e[j];
-        return Math.abs(v) > 0.001 ? n + " " + signed(v, d) : "";
-      })
-      .filter(Boolean);
-    impact =
-      "Din omfördelning jämfört med tidigare prioriteringar i samma väder · " +
-      (dif.length ? dif.join(" · ") : "ungefär samma utfall") +
-      ".";
-  }
-  const pop = E[13],
-    growth = c[k + 13],
-    short = E[8];
-  let why = short
-    ? "Matbrist på " + f(short * 100) + " % bromsade tillväxten."
-    : before[k] > pop
-      ? "Marken försörjer cirka " + f(pop, 0) + " personer. Befolkningstrycket hämmade tillväxten."
-      : "Bärkraften var cirka " + f(pop, 0) + " personer.";
-  const details =
-    row("Skörd (" + signed(100 * (E[12] - 1), 0) + " % mot normalår)", delta(E[3])) +
-    row("Konsumtion", delta(-Math.min(E[4], E[4] * (1 - short)))) +
-    row("Välfärd och rekrytering", delta(-cost)) +
-    (spoil > 0.001 ? row("Över lagergränsen", delta(-spoil)) : "") +
-    row("Order, byten och plundring", delta(foreignFood)) +
-    row("Förändring av matlagret", delta(ds(1))) +
-    row("Forskning, trä / malm", f(E[7] * 0.6) + " / " + f(E[7] * 0.5)) +
-    row("Teknik från forskning", delta(E[15] - before[k + 6], 3)) +
-    row("Teknik från handel", delta(c[k + 6] - E[15], 3)) +
-    row("Rekryter / avgångar", f(E[6], 2) + " / " + f(before[k + 7] + E[6] - E[14], 2)) +
-    row("Militära förluster", delta(c[k + 7] - E[14], 2)) +
-    row("Demografisk förändring", delta(growth, 2)) +
-    row("Krig och splittring, invånare", delta(ds(0) - growth, 2)) +
-    row("Rättvisa, procentenheter", delta(ds(5) * 100, 2)) +
-    row("Utbildning, procentenheter", delta(ds(8) * 100, 2));
+}
+function council(data) {
+  let power = Array.from(data.slice(26, 31)),
+    members = power
+      .map((x, j) => ({ x, j }))
+      .filter((a) => a.x >= 0.16)
+      .sort((a, b) => b.x - a.x);
   return {
-    title: date(turn),
-    nation: names[i],
-    story,
-    impact,
-    why,
-    land,
-    all,
-    foreign,
-    dip,
-    details,
-    order: plan.name,
-    warning: short > 0 || ds(11) < 0 || [5, 6, 7, 9].includes(E[0]),
-    net:
-      row("Invånare", delta(ds(0), 2)) +
-      row(
-        auto ? "Föda" : "Föda · prognos / utfall",
-        (auto ? "" : signed(normal.e[9] - before[k + 1]) + " / ") + delta(ds(1)),
-      ) +
-      (auto
-        ? ""
-        : '<p class="hint">Vädrets effekt på lagret ' +
-          signed(weatherGap) +
-          " · order och omvärld " +
-          signed(foreignFood) +
-          "</p>") +
-      row("Områden", delta(ds(11), 0)) +
-      row("Samhörighet, procentenheter", delta(ds(4) * 100, 2)),
-    urgent:
-      short > 0 ||
-      ds(11) < 0 ||
-      !alive(i) ||
-      ids.some((j) => ev[j * 20 + 1] === i && [3, 7].includes(ev[j * 20])),
+    members,
+    leader: members.length ? members[0].j : -1,
+    name: members.length ? groups[members[0].j] : "Lokala församlingar",
   };
 }
-function advance() {
-  if (phase === "report") {
-    phase = "plan";
+const administration = (v) =>
+  v < 0.35 ? "Svag" : v < 0.56 ? "Växande" : v < 0.75 ? "Välfungerande" : "Stark";
+const seasons = (v) => v[1] / Math.max(0.01, 0.19 * v[0]);
+const foodLabel = (x) =>
+  x < 1 ? "Akut brist" : x < 2 ? "Små lager" : x < 4 ? "Tillräckligt" : "Goda lager";
+const cohesion = (v) => (v < 0.35 ? "Splittrat" : v < 0.58 ? "Skört" : v < 0.8 ? "Stabilt" : "Starkt");
+function decisionName() {
+  return order === 0
+    ? "Fredlig expansion"
+    : orders[order] + (order === 4 ? " · " + position(aim) : order < 4 ? " · " + names[aim] : "");
+}
+function position(p) {
+  return "ruta " + ((p % W) + 1) + " / " + (1 + Math.floor(p / W));
+}
+function tradeText(j, own) {
+  const b = j * 64,
+    q = events[b + 1],
+    u = events[b + 22] * (own ? 1 : -1),
+    currency = events[b + 25],
+    barter = events[b + 23] === 2;
+  const buyer = u > 0 ? me : own ? q : j;
+  const parts = [];
+  if (events[b + 24] > 0)
+    parts.push(num(events[b + 24], 2) + " " + (barter ? goods[currency] : coins[currency]));
+  if (events[b + 26] > 0) parts.push(num(events[b + 26], 2) + " " + coins[buyer]);
+  const sum = parts.join(" och ");
+  return (
+    "Vi " +
+    (u > 0 ? "köpte " : "sålde ") +
+    num(Math.abs(u), 2) +
+    " " +
+    goods[events[b + 21]] +
+    " för " +
+    sum +
+    " i handeln med " +
+    names[own ? q : j] +
+    "."
+  );
+}
+function happened(before) {
+  let list = [],
+    stop = "",
+    own = me * 64,
+    result = "";
+  for (let j of ids) {
+    let b = j * 64,
+      id = events[b],
+      other = events[b + 1],
+      ours = j === me,
+      subject = ours ? "Vi" : names[j],
+      target = other === me ? "oss" : names[other];
+    if (!ours && !(other === me && [2, 3, 6, 7, 8, 12].includes(id))) continue;
+    let count = list.length;
+    if (id === 1) list.push("Vi grundade en bosättning vid " + position(events[b + 2]) + ".");
+    if (id === 2) list.push(tradeText(j, ours));
+    if (id === 3 || id === 7) {
+      let msg =
+        subject + (id === 3 ? " tog mark från " : " misslyckades med angreppet mot ") + target + ".";
+      list.push(msg);
+      if (!ours) stop = msg;
+    }
+    if (id === 5) list.push("Bosättningen misslyckades. Expeditionen förbrukade 8 trä och 5 föda.");
+    if (id === 6)
+      list.push((ours ? target : "Vi") + " avböjde handelsförslaget. Förhandlingarna kostade 2 trä.");
+    if (id === 8) list.push("Sändebuden förbättrade kontakten med " + target + ".");
+    if (id === 9)
+      list.push(
+        "Ordern kunde inte genomföras. När det blev vår tur saknades resurser eller ett giltigt mål.",
+      );
+    if (id === 12) list.push("Ingen vara bytte ägare. Köpkraft eller användbart överskott saknades.");
+    if (ours && list.length > count) result = list.at(-1);
+  }
+  if (events[own + 18]) stop = "Bristande sammanhållning kostade oss mark.";
+  if (events[own + 8] > 0.001) stop = "Skörden och lagren räckte inte. Folket fick för lite mat.";
+  if (mine(34) > 0.018 && before[34] <= 0.018)
+    stop = "Priserna stiger snabbt. Se över utgivningen av pengar.";
+  if (!alive(me)) stop = "Riket har upplösts.";
+  if (stop && !list.includes(stop)) list.push(stop);
+  return { list, stop, result };
+}
+function simulate() {
+  const start = turn,
+    old = c.slice(me * 64, me * 64 + 64),
+    land = t.slice(),
+    period = +$("duration").value,
+    firstOrder = decisionName(),
+    list = [];
+  let firstResult = "",
+    stop = "",
+    harvest = 0,
+    used = 0,
+    impact = [0, 0, 0, 0, 0],
+    weather = 0,
+    net = 0,
+    exported = 0,
+    newCash = 0,
+    invested = 0;
+  const changed = ["focus", "rule", "issue", "protect"].some((k) => policy[k] !== previous[k]);
+  const oldLeader = council(old),
+    historySet = new Set(known);
+  for (let n = 0; n < period; n++) {
+    let before = [t.slice(), c.slice(), r.slice()],
+      b = before[1].slice(me * 64, me * 64 + 64);
+    let cmd = n === 0 ? order : order === 5 ? 5 : 0;
+    act(world, cmd, aim, policy, turn + 1, 1, watch);
+    sync();
+    let ev = events.slice(me * 64, me * 64 + 64);
+    if (!watch) {
+      let [alt, altE] = counter(
+        before,
+        9,
+        changed ? previous : { ...policy, focus: 5 },
+        turn + 1,
+        ev[12],
+      );
+      [
+        ev[3] - altE[3],
+        ev[10] - altE[10],
+        ev[15] - altE[15],
+        (ev[19] - altE[19]) * 100,
+        ev[14] - altE[14],
+      ].forEach((z, j) => (impact[j] += z));
+    }
+    harvest += ev[3];
+    used += ev[4] + ev[5] + ev[6] * 0.5;
+    weather += ev[3] - ev[3] / (ev[12] || 1);
+    net += mine(1) - ev[9];
+    exported += mine(35) - b[35];
+    newCash += ev[20];
+    invested += ev[7];
+    let outcome = happened(b);
+    if (n === 0) firstResult = outcome.result;
+    list.push(...outcome.list.map((x) => date(turn) + " · " + x));
+    turn++;
+    stop = outcome.stop;
+    if (!alive(me) || stop || (!watch && b[4] >= 0.35 && mine(4) < 0.35)) {
+      if (!stop) stop = "Sammanhållningen är i fara.";
+      break;
+    }
+  }
+  const cur = c.slice(me * 64, me * 64 + 64),
+    leader = council(cur);
+  survey();
+  changes = [];
+  for (let p = 0; p < N; p++)
+    if ((land[p * 8 + 5] === me + 1) !== (owner(p) === me)) changes.push({ p, gain: owner(p) === me });
+  let newMembers = leader.members.filter((g) => !oldLeader.members.some((h) => h.j === g.j));
+  for (let g of newMembers) list.push(groups[g.j] + " har fått en plats i rådet.");
+  for (let g of oldLeader.members)
+    if (!leader.members.some((h) => h.j === g.j)) list.push(groups[g.j] + " har förlorat sin plats.");
+  for (const i of known) if (!historySet.has(i)) list.push("Vi har fått kontakt med " + names[i] + ".");
+  let d = (j) => cur[j] - old[j],
+    focus = policies[policy.focus],
+    job = focus[3],
+    subject = policy.focus === 5 ? "Arbetsfördelningen" : "Andelen som arbetar med " + jobs[job];
+  let metric = ["föda", "trä", "teknik", "procentenheter i samhörighet", "soldater"];
+  let choice =
+    policy.focus === 5
+      ? impact.reduce((best, v, i) => (Math.abs(v) > Math.abs(impact[best]) ? i : best), 0)
+      : job;
+  let comp = changed ? "din tidigare politik" : "en balanserad politik";
+  const digits = choice === 2 ? 3 : 1;
+  let direct =
+    changed || policy.focus !== 5
+      ? Math.abs(impact[choice]) < 0.5 * 10 ** -digits
+        ? "Skillnaden i " + metric[choice] + " var liten jämfört med " + comp + "."
+        : "Med samma väder gav politiken " +
+          sign(impact[choice], digits) +
+          " " +
+          metric[choice] +
+          " jämfört med " +
+          comp +
+          "."
+      : "";
+  let shift =
+    policy.focus === 5
+      ? ""
+      : pct(old[21 + job]) === pct(cur[21 + job])
+        ? subject + " låg kvar på " + pct(cur[21 + job]) + ". "
+        : subject + " gick från " + pct(old[21 + job]) + " till " + pct(cur[21 + job]) + ". ";
+  let title =
+    stop ||
+    (newMembers.length
+      ? newMembers.map((g) => groups[g.j]).join(" och ") +
+        (newMembers.length === 1 ? " tar plats i rådet" : " tar plats i rådet")
+      : d(11) > 0
+        ? "Riket växte med " + num(d(11)) + (d(11) === 1 ? " område" : " områden")
+        : d(11) < 0
+          ? "Riket förlorade mark"
+          : d(1) < -5
+            ? "Matlagret minskade"
+            : d(4) > 0.015
+              ? "Folkets förtroende stärktes"
+              : d(0) > 0
+                ? "Fler invånare i " + names[me]
+                : "Riket håller ställningarna");
+  let text = watch ? list[0] || "Rådet styr på egen hand." : shift + direct;
+
+  if (!text)
+    text =
+      (harvest > used
+        ? "Skörden täckte folkets och arméns behov. "
+        : "Vi tog av matlagret för att täcka behoven. ") +
+      (weather < 0 ? "Vädret minskade skörden med " : "Vädret ökade skörden med ") +
+      num(Math.abs(weather), 1) +
+      " föda.";
+  if (!watch && (policy.issue !== previous.issue || policy.issue === 2))
+    text +=
+      " " +
+      (newCash > 0
+        ? "Vi gav ut " + num(newCash) + " " + coins[me] + ". "
+        : "Vi stoppade utgivningen. ") +
+      "Priserna ändrades med " +
+      sign((cur[32] / old[32] - 1) * 100) +
+      " %.";
+  if (!watch && policy.protect !== previous.protect)
+    text +=
+      " " +
+      [
+        "Vi ökar uttaget av råvaror.",
+        "Vi tar nu ut måttliga mängder råvaror.",
+        "Vi lämnar mer skog och malm orörd.",
+      ][policy.protect];
+  if (!watch && order === 0 && policy.focus === 5 && !changed && list.length && !newMembers.length)
+    text += " " + list[0].split(" · ").slice(1).join(" ");
+
+  if (!watch && newMembers.length && policy.rule > 0 && !stop) {
+    const g = newMembers[0].j;
+    text +=
+      " " + groups[g] + " får nu mer att säga till om när rådet fördelar arbete till " + jobs[g] + ".";
+  }
+  if (order !== 0 && order !== 5 && !watch) text = (firstResult || "") + " " + text;
+  let ledger = [
+    ["Invånare", sign(d(0))],
+    ["Matlager", sign(d(1))],
+    ["Skörd", num(harvest)],
+    ["Förbrukning och rekrytering", num(used)],
+    ["Forskningsinsats", num(invested, 1)],
+    ["Varav vädereffekt på skörd", sign(weather)],
+    ["Order och handel, föda", sign(net)],
+    ["Teknik", sign(d(6), 3)],
+    ["Samhörighet", sign(100 * d(4)) + " procentenheter"],
+    ["Armé", sign(d(7), 1)],
+    ["Exportvärde", num(exported, 2)],
+    ["Nya " + coins[me], num(newCash, 1)],
+    ["Prisförändring", sign((cur[32] / old[32] - 1) * 100) + " %"],
+    ["Förvaltning", administration(cur[20])],
+  ];
+  summary = {
+    title,
+    text,
+    period: date(start) + " – " + date(turn - 1),
+    list,
+    ledger,
+    stop,
+    mandate: watch ? "Självstyre" : focus[0] + " · " + forms[policy.rule] + " · " + firstOrder,
+    delta: [d(0), d(1), d(4), d(11)],
+  };
+  book.unshift(summary);
+  book.length = Math.min(60, book.length);
+  previous = { ...policy };
+  if (order !== 5) order = 0;
+  aim = M;
+  picked = null;
+  if (stop || !alive(me)) pause();
+  render();
+}
+function pause() {
+  clearInterval(running);
+  running = false;
+}
+function go() {
+  if (running) {
+    pause();
     render();
     return;
   }
-  if (!watch && !alive(me)) return;
-  const prev = c.slice(),
-    oldRel = r.slice(),
-    oldT = t.slice(),
-    to = order === 4 ? selection : target;
-  const normal = predict(),
-    auto = watch;
-  const plan = { name: auto ? "Observatör" : label(order, to) };
-  execute(live, order, to ?? N, weights, watch);
-  sync();
-  const base = auto ? normal : predict(9, priority, ev[my() + 12], [oldT, prev, oldRel]);
-  prior = prev;
-  report = reports(me, prev, oldRel, oldT, plan, weights, base, normal, auto);
-  records.unshift(report);
-  records.length = Math.min(80, records.length);
-  changes = report.land;
-  turn++;
-  track();
-  if (!watch) priority = weights.slice();
-  order = 5;
-  selection = null;
-  if (!watch || report.urgent) {
-    phase = "report";
-    stop();
-  }
-  if (!alive(target) || target === me) target = ids.find((i) => alive(i) && i !== me) ?? 7;
-  render();
-}
-function stop() {
-  clearInterval(timer);
-  timer = null;
-}
-function choose(i) {
-  stop();
-  me = i;
-  target = ids.find((j) => j !== me && alive(j)) ?? 7;
-  watch = false;
-  selection = null;
-  order = 5;
-  phase = "plan";
-  report = prior = null;
-  changes = [];
-  priority = weights.slice();
-  render();
-}
-function distribute(i, x) {
-  let other = weights.map((a, j) => (i === j ? 0 : a)),
-    sum = 100 - weights[i],
-    left = 100 - x;
-  let raw = other.map((a, j) => (i === j ? x : sum ? (left * a) / sum : left / 4));
-  weights = raw.map(Math.floor);
-  const ix = jobs
-    .map((_, j) => j)
-    .filter((j) => j !== i)
-    .sort((a, b) => raw[b] - weights[b] - (raw[a] - weights[a]));
-  for (let n = 100 - weights.reduce((a, b) => a + b), j = 0; j < n; j++) weights[ix[j]]++;
-  sliders();
-  preview();
+  if (alive(me)) simulate();
 }
 
-const S = 18,
-  terrain = ["#1b414c", "#9eac72", "#507c56", "#898474", "#cdad6a"];
-function hexRgb(h) {
-  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-}
-function shade(h, amt) {
-  return (
-    "rgb(" +
-    hexRgb(h)
-      .map((v) => Math.max(0, Math.min(255, Math.round(v * amt))))
-      .join(",") +
-    ")"
-  );
-}
-function blend(a, b, f) {
-  let x = hexRgb(a),
-    y = hexRgb(b);
-  return "rgb(" + x.map((v, i) => Math.round(v * (1 - f) + y[i] * f)).join(",") + ")";
-}
-function tileOwner(p) {
-  return t[p * 8 + 5] - 1;
-}
-function drawMap() {
-  let ctx = $("atlas").getContext("2d");
-  ctx.setTransform(20 / 9, 0, 0, 20 / 9, 0, 0);
-  ctx.clearRect(0, 0, W * S, H * S);
-  for (let p = 0; p < W * H; p++) {
-    let k = p * 8,
-      x = (p % W) * S,
-      y = Math.floor(p / W) * S,
-      kind = t[k],
-      owner = tileOwner(p),
-      h = t[k + 6],
-      v = ((p * 719 + seed) % 101) / 101;
-    ctx.fillStyle =
-      kind === 0
-        ? shade(terrain[0], 0.82 + h * 0.6)
-        : layer
-          ? blend(
-              "#253631",
-              ["", "#b8e479", "#a7d4a0", "#f4be73", "#f1dcad"][layer],
-              Math.min(1, t[k + layer]),
-            )
-          : shade(terrain[kind], 0.75 + h * 0.37 + v * 0.11);
-    ctx.fillRect(x, y, S, S);
-    if (layer === 0 && kind === 2) {
-      ctx.fillStyle = "rgba(20,46,32,.33)";
-      for (let j = 0; j < 3; j++) {
-        let px = x + 3 + ((p * 13 + j * 7) % 12),
-          py = y + 4 + ((p * 7 + j * 5) % 11);
-        ctx.beginPath();
-        ctx.moveTo(px, py - 3);
-        ctx.lineTo(px - 3, py + 3);
-        ctx.lineTo(px + 3, py + 3);
-        ctx.fill();
-      }
-    }
-    if (layer === 0 && kind === 3) {
-      ctx.fillStyle = "rgba(224,220,193,.24)";
-      ctx.beginPath();
-      ctx.moveTo(x + 2, y + 15);
-      ctx.lineTo(x + 9, y + 3);
-      ctx.lineTo(x + 16, y + 15);
-      ctx.fill();
-    }
-    if (owner >= 0) {
-      ctx.globalAlpha = layer === 0 ? 0.34 : 0.16;
-      ctx.fillStyle = colors[owner];
-      ctx.fillRect(x, y, S, S);
-      ctx.globalAlpha = 1;
-    }
-  }
-  for (let p = 0; p < W * H; p++) {
-    let o = tileOwner(p);
-    if (o < 0) continue;
-    let x = (p % W) * S,
-      y = Math.floor(p / W) * S;
-    ctx.strokeStyle = colors[o];
-    ctx.lineWidth = o === me ? 2.3 : 1.35;
-    ctx.beginPath();
-    if (p % W === 0 || tileOwner(p - 1) !== o) {
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y + S);
-    }
-    if (p % W === W - 1 || tileOwner(p + 1) !== o) {
-      ctx.moveTo(x + S, y);
-      ctx.lineTo(x + S, y + S);
-    }
-    if (p < W || tileOwner(p - W) !== o) {
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + S, y);
-    }
-    if (p >= W * (H - 1) || tileOwner(p + W) !== o) {
-      ctx.moveTo(x, y + S);
-      ctx.lineTo(x + S, y + S);
-    }
-    ctx.stroke();
-  }
-  for (let i = 0; i < 7; i++) {
-    if (at(i, 0) < 2) continue;
-    let p = at(i, 10);
-    if (tileOwner(p) !== i) {
-      p = Array.from({ length: W * H }, (_, n) => n).find((n) => tileOwner(n) === i) ?? p;
-    }
-    let x = (p % W) * S + S / 2,
-      y = Math.floor(p / W) * S + S / 2,
-      sz = Math.min(16, 6 + Math.sqrt(at(i, 0)) * 0.18);
-    ctx.fillStyle = "#111c1b";
-    ctx.strokeStyle = colors[i];
-    ctx.lineWidth = i === me ? 3 : 1.5;
-    ctx.beginPath();
-    ctx.arc(x, y, sz, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = colors[i];
-    ctx.beginPath();
-    ctx.arc(x, y, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.font = "600 13px system-ui";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#142020";
-    let lx = Math.max(32, Math.min(976, x)),
-      ly = y < 33 ? y + sz + 16 : y - sz - 5;
-    let title = (i === me ? "★ " : "") + names[i];
-    ctx.strokeText(title, lx, ly);
-    ctx.fillStyle = "#f9ebce";
-    ctx.fillText(title, lx, ly);
-  }
-}
-function drawChart() {
-  let canvas = $("trend"),
-    ctx = canvas.getContext("2d"),
-    w = canvas.width,
-    h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  let max = Math.max(200, ...trendData.flat()) * 1.1;
-  ctx.font = "10px system-ui";
-  ctx.textAlign = "left";
-  for (let j = 0; j < 4; j++) {
-    let y = 10 + (j * (h - 30)) / 3;
-    ctx.strokeStyle = "#2e3c3a";
-    ctx.beginPath();
-    ctx.moveTo(38, y);
-    ctx.lineTo(w - 10, y);
-    ctx.stroke();
-    ctx.fillStyle = "#a5ada3";
-    ctx.fillText(f(max * (1 - j / 3)), 3, y + 3);
-  }
-  for (let i = 0; i < 7; i++) {
-    ctx.strokeStyle = colors[i];
-    ctx.lineWidth = i === me ? 2.6 : 1.5;
-    ctx.beginPath();
-    trendData.forEach((v, j) => {
-      let x = 38 + (j / Math.max(1, trendData.length - 1)) * (w - 50),
-        y = 10 + (1 - v[i] / max) * (h - 30);
-      if (j === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  }
-}
-function atlas() {
-  drawMap();
-  let ctx = $("atlas").getContext("2d");
-  function mark(p, color, txt) {
-    let x = (p % W) * S,
-      y = Math.floor(p / W) * S;
-    ctx.fillStyle = color + "55";
-    ctx.fillRect(x, y, S, S);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, 16, 16);
-    ctx.fillStyle = "#101d22";
-    ctx.font = "bold 14px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(txt, x + 9, y + 14);
-  }
-  if (!watch && alive(me) && phase === "plan") for (const p of plots()) mark(p, "#ffecae", "·");
-  for (let a of changes) mark(a.p, a.gained ? "#8effc0" : "#ff8466", a.gained ? "+" : "−");
-  if (order === 2 && alive(target)) for (const p of plots(target)) mark(p, "#ff8366", "×");
-  if (selection != null) mark(selection, "#ffffff", "◎");
-  $("key").innerHTML = layer
-    ? "<span>" + layers[layer] + " · mörkare innebär mindre tillgång</span>"
-    : biomes
-        .map(
-          (n, j) => '<span><i class="dot" style="background:' + terrain[j] + '"></i>' + n + "</span>",
-        )
-        .join("");
-  $("key").innerHTML +=
-    '<span class="accent">' +
-    (changes.length ? "＋ vunnet / − förlorat" : watch ? "★ Följt rike" : "★ Ditt rike") +
-    "</span>";
-}
-function sliders() {
-  weights.forEach((v, j) => {
-    $("w" + j).value = v;
-    $("o" + j).textContent = v + "%";
-  });
-}
-function preview() {
-  const { e, c: a } = predict(),
-    lo = predict(6),
-    hi = predict(8),
-    food = e[9] - mine(1),
-    wood = e[10] - mine(2);
-  let warning = "",
-    price = "",
-    invalid = false;
-  if (order === 4) {
-    invalid = !viable(selection);
-    price = "8 trä · 5 föda · " + f(100 * (0.2 + 0.65 * a[4]), 0) + " % chans vid normal skörd";
-    if (invalid) warning = "Ingen ledig mark vid gränsen. Välj en annan order.";
-  }
-  if (order === 1 && alive(target))
-    price =
-      "2 trä även vid avslag · cirka " +
-      f(100 * Math.max(0.12, Math.min(0.99, 0.72 + 0.37 * rel(target) - at(target, 9) * 0.12)), 0) +
-      " % chans till avtal. Föda och malm fördelas efter tillgång per invånare.";
-  if (order === 2) {
-    invalid = !plots(target).length;
-    price = "8 föda · minst 4 soldater · risk för förluster och försämrade relationer.";
-    if (invalid) warning = "Ni saknar gemensam landgräns.";
-  }
-  if (order === 3) price = "4 trä · relationen förbättras med 13 poäng före övriga händelser.";
-  if (order === 5) price = "Ingen egen expedition eller attack. Försvaret är aktivt.";
-  if (order === 0) price = "Rådet kan välja expansion, handel eller krig.";
-  if ([1, 2, 3].includes(order) && !alive(target)) {
-    invalid = true;
-    warning = "Det finns ingen motpart.";
-  }
-  if (
-    !invalid &&
-    (e[10] < [0, 2, 0, 4, 8, 0][order] ||
-      e[9] < (order === 2 ? 8 : order === 4 ? 5 : 0) ||
-      (order === 2 && a[7] < 4))
-  )
-    warning = "Risk för otillräckliga resurser när ordern ska utföras.";
-  $("cost").innerHTML = price + (warning ? '<p class="neg">' + warning + "</p>" : "");
-  $("step").disabled = invalid || !alive(me);
-  $("forecast").innerHTML =
-    '<div class="over">Prognos före utrikesbeslut</div>' +
-    row("Föda vid normal skörd", delta(food)) +
-    row("Trä / malm", signed(wood) + " / " + signed(a[3] - mine(3))) +
-    row("Teknik / armé", signed(a[6] - mine(6), 3) + " / " + signed(a[7] - mine(7), 2)) +
-    row("Samhörighet, procentenheter", delta(100 * (a[4] - mine(4)), 2)) +
-    '<p class="hint">Skörden kan ge ' +
-    f(lo.e[3]) +
-    "–" +
-    f(hi.e[3]) +
-    " föda. Folket behöver " +
-    f(e[4]) +
-    ".</p>" +
-    (lo.e[8] > 0 ? '<b class="neg">Risk för matbrist</b>' : "");
-  $("context").innerHTML =
-    order === 4 && viable(selection)
-      ? "<h3>Ny bosättning · " +
-        coord(selection) +
-        " · " +
-        biomes[t[selection * 8]] +
-        "</h3>" +
-        resources(selection) +
-        '<p class="hint">En ny granne kan uppleva expansionen som ett hot.</p>'
-      : '<div class="row"><h3>' +
-        label(order, target) +
-        '</h3><span class="hint">Klicka på en ljus gränsruta för att bosätta dig.</span></div><p class="note">' +
-        (mine(0) > e[13]
-          ? "Det råder befolkningstryck. Mer mark kan höja bärkraften."
-          : "Bärkraft " +
-            f(e[13], 0) +
-            " invånare · rättvisa " +
-            f(mine(5) * 100) +
-            " % · utbildning " +
-            f(mine(8) * 100) +
-            " %") +
-        "</p>";
-}
-function resources(p) {
-  return (
-    '<div class="hint">' +
-    layers
-      .slice(1)
-      .map((n, j) => n + " " + f(t[p * 8 + j + 1] * 100, 0) + " %")
-      .join(" · ") +
-    "</div>"
-  );
-}
-function planPanel() {
-  $("panel").innerHTML =
-    '<div class="row"><div><div class="over">Ditt råd · ' +
-    names[me] +
-    "</div><h2>Säsongens beslut</h2></div>" +
-    btn("undo", "Återställ") +
-    '</div><section><div class="row"><h3>Arbetskraft</h3><small>100 % fördelat</small></div>' +
-    jobs
-      .map(
-        (n, i) =>
-          '<label class="sl">' +
-          n +
-          '<input type="range" min="0" max="100" id="w' +
-          i +
-          '"><output id="o' +
-          i +
-          '"></output></label>',
-      )
-      .join("") +
-    '</section><div id="forecast" class="block forecast"></div><section><h3>Din order</h3><select id="cmd" aria-label="Order">' +
-    [5, 4, 1, 3, 2, 0]
-      .map(
-        (i) =>
-          '<option value="' +
-          i +
-          '" ' +
-          (order === i ? "selected" : "") +
-          ">" +
-          cmdName[i] +
-          "</option>",
-      )
-      .join("") +
-    "</select>" +
-    ([1, 2, 3].includes(order)
-      ? '<select id="to" aria-label="Motpart">' +
-        ids
-          .filter((i) => i !== me && alive(i))
-          .map(
-            (i) =>
-              '<option value="' +
-              i +
-              '" ' +
-              (target === i ? "selected" : "") +
-              ">" +
-              names[i] +
-              " · relation " +
-              signed(rel(i) * 100, 0) +
-              "</option>",
-          )
-          .join("") +
-        "</select>"
-      : "") +
-    (order === 0
-      ? '<label class="sl">Aggression<input id="aggr" type="range" value="' +
-        Math.round(aggr * 100) +
-        '"><output id="av">' +
-        Math.round(aggr * 100) +
-        "</output></label>"
-      : "") +
-    '<div class="order" id="cost"></div><label class="check"><input type="checkbox" id="trade" ' +
-    (trade ? "checked" : "") +
-    '>Tillåt inkommande handel (2 trä per försök)</label></section><p class="hint">Tiden står still tills du avslutar säsongen.</p>';
-  sliders();
-  jobs.forEach((n, j) => ($("w" + j).oninput = (x) => distribute(j, +x.target.value)));
-  $("cmd").onchange = (x) => {
-    order = +x.target.value;
-    selection = order === 4 ? best() : null;
+function modal(title, content) {
+  if (running) {
+    pause();
     render();
-  };
-  if ($("to"))
-    $("to").onchange = (x) => {
-      target = +x.target.value;
-      preview();
-      atlas();
-    };
-  if ($("aggr"))
-    $("aggr").oninput = (x) => {
-      aggr = x.target.value / 100;
-      $("av").textContent = x.target.value;
-    };
-  $("trade").onchange = (x) => (trade = x.target.checked);
-  preview();
+  }
+  $("tip").hidden = true;
+  $("modalTitle").textContent = title;
+  $("body").innerHTML = content;
+  if (!$("modal").open) $("modal").showModal();
+  $("modal").scrollTop = 0;
 }
-function summary(q) {
-  return (
-    '<div class="block ' +
-    (q.warning ? "loss" : "ok") +
-    '"><h3>' +
-    q.order +
-    "</h3><p>" +
-    q.story +
-    "</p></div>" +
-    q.net +
-    "<p>" +
-    q.why +
-    "</p>" +
-    (q.impact ? '<p class="accent">' + q.impact + "</p>" : "") +
-    q.foreign.map((n) => "<p>" + n + "</p>").join("") +
-    (q.dip.length ? "<p>Relationer · " + q.dip.join(" · ") + "</p>" : "") +
-    "<details><summary>Så räknades utfallet fram</summary>" +
-    q.details +
-    "</details>"
+function closeDialog() {
+  $("modal").close();
+  picked = null;
+  render();
+}
+const options = (a, n) =>
+  a
+    .map((v, j) => '<option value="' + j + '" ' + (n === j ? "selected" : "") + ">" + v + "</option>")
+    .join("");
+
+function economy() {
+  let x = c.slice(me * 64, me * 64 + 64),
+    money = coins[me];
+  let forest = 0,
+    mineral = 0;
+  for (let p = 0; p < N; p++)
+    if (owner(p) === me) {
+      forest += t[p * 8 + 2];
+      mineral += t[p * 8 + 3];
+    }
+  let foreign = ids
+    .filter((i) => i !== me && x[48 + i] > 0.0001)
+    .map((i) => row(names[i] + " · " + coins[i], num(x[48 + i], 2)))
+    .join("");
+  modal(
+    "Valuta och handel",
+    '<p>Rikets valuta är <b class="accent">' +
+      money +
+      "</b>. Export stärker efterfrågan. Nya pengar ger kortsiktigt fler arbetstimmar men kan höja priserna och försvaga förtroendet.</p>" +
+      row("Valutakurs mot varukorgen", num(x[33], 3)) +
+      row("Priser senaste säsongen", sign(x[34] * 100, 2) + " %") +
+      '<label>Pengautgivning<select id="issue">' +
+      options(issues, policy.issue) +
+      '</select></label><p class="tiny">Ingen, 0,6 % eller 3,5 % av penningmängden per säsong.</p>' +
+      '<label>Betalning vid handel<select id="coin">' +
+      options(modes, policy.coin) +
+      '</select></label><p class="tiny">Om köparen saknar vald valuta betalas återstoden med köparens pengar. Vid byteshandel används föda eller malm.</p>' +
+      '<label>Uttag av skog och malm<select id="protect">' +
+      options(reserves, policy.protect) +
+      '</select></label><p class="tiny">Skydd minskar uttaget direkt och bevarar mer till kommande år.</p>' +
+      '<label><input id="open" type="checkbox" style="width:auto" ' +
+      (policy.open ? "checked" : "") +
+      "> Ta emot handelsförslag från andra riken</label>" +
+      btn("finance", "Använd politiken", "gold wide", watch) +
+      '<div class="section"><h3>Reserver</h3>' +
+      row("Egna " + money, num(x[48 + me], 1)) +
+      foreign +
+      (foreign ? "" : "<p>Inga utländska valutor ännu.</p>") +
+      row("Trä i lager", num(x[2])) +
+      row("Malm i lager", num(x[3])) +
+      row("Skog på egen mark", num(forest, 2)) +
+      row("Malm i marken", num(mineral, 2)) +
+      '<p class="tiny">Skogen kan återhämta sig. Malmen är ändlig. Tillgångarna anges i resursindex för hela riket.</p>' +
+      "</div>",
   );
 }
-function render() {
-  $("date").textContent = phase === "report" ? report.title : date(turn);
-  $("step").textContent =
-    phase === "report" ? "Planera nästa tur →" : watch ? "Simulera en tur →" : "Avsluta säsong →";
-  $("step").disabled = false;
-  $("observe").textContent = watch ? "Återta styret" : "Observera";
-  $("totals").innerHTML = [
-    [0, "Invånare", 1, 0],
-    [1, "Föda"],
-    [2, "Trä"],
-    [3, "Malm"],
-    [7, "Armé", 1, 1],
-    [4, "Samhörighet", 100],
-    [6, "Teknik", 1, 3],
-  ]
-    .map((x) => totalLine(...x))
-    .join("");
-  $("realm").textContent = watch ? "Följer " + names[me] : "Riket " + names[me];
-  $("seedInfo").textContent = "Världsfrö " + seed;
-  $("layers").innerHTML = layers.map((n, i) => btn("layer" + i, n, layer === i ? "on" : "")).join("");
-  $("nations").innerHTML = ids
-    .map((i) =>
-      btn(
-        "nation" + i,
-        swatch(i) +
-          "<b>" +
-          f(at(i, 0), 0) +
-          "</b>" +
-          (i === me ? "Ditt rike" : alive(i) ? "Rel. " + signed(rel(i) * 100, 0) : "Upplöst"),
-        i === me ? "on" : "",
-      ),
-    )
-    .join("");
-  atlas();
-  if (phase === "report") {
-    $("panel").innerHTML =
-      '<div class="report"><div class="over">' +
-      report.title +
-      " · " +
-      names[me] +
-      "</div><h2>Säsongsrapport</h2>" +
-      summary(report) +
-      btn("next", alive(me) ? "Planera nästa tur →" : "Se rikets slut", "full gold") +
-      "</div>";
-    $("context").innerHTML =
-      "<h3>" +
-      report.story +
-      '</h3><p class="note">' +
-      (changes.length
-        ? changes.map((a) => (a.gained ? "Vunnet " : "Förlorat ") + coord(a.p)).join(" · ")
-        : "Gränsen är oförändrad.") +
-      " Tiden står still.</p>";
-  } else if (watch || !alive(me)) {
-    $("context").textContent = "Klicka på ett annat rike för att byta perspektiv.";
-    $("panel").innerHTML =
-      "<h2>" +
-      (alive(me) ? "Observatör" : "Riket har upplösts") +
-      "</h2><p>Alla riken styr sig själva. Välj ett levande rike för att ta kontroll.</p>" +
-      (watch ? btn("run", timer ? "Pausa" : "Kör · 5 sek per säsong", "full") : "") +
-      (report ? summary(report) : "");
-    $("step").disabled = !watch;
-  } else planPanel();
-  $("chronicle").innerHTML = report
-    ? '<div class="row"><h3>Världen · ' +
-      report.title +
-      "</h3>" +
-      btn("log", "Öppna krönikan") +
-      "</div><p>" +
-      report.all.slice(0, 3).join(" ") +
-      "</p>"
-    : "";
+function councilView() {
+  let x = c.slice(me * 64, me * 64 + 64),
+    lead = council(x),
+    [future] = counter([t, c, r], 7, policy, turn + 1);
+  modal(
+    "Rikets råd",
+    "<p>Arbete, lokala behov och tidigare inflytande bygger upp organisationerna. När deras styrka når strecket vid 16 % får de en plats i rådet och 60 % större vikt när rådet fördelar arbete. Inflytandet kan också avta.</p>" +
+      groups
+        .map(
+          (v, j) =>
+            '<div class="section">' +
+            row(
+              v,
+              x[26 + j] >= 0.16 ? (lead.leader === j ? "Leder rådet" : "Har plats") : "Under bildning",
+            ) +
+            '<div class="bar" style="position:relative"><i style="width:' +
+            x[26 + j] * 100 +
+            "%" +
+            '"></i><b style="position:absolute;left:16%;top:0;bottom:0;background:#fff;width:2px"></b></div></div>',
+        )
+        .join("") +
+      "<p>Förvaltningen är " +
+      administration(x[20]).toLowerCase() +
+      ". Utbildning, rättvisa och samhörighet hjälper den att fungera. Matbrist och inflation försvagar den.</p>" +
+      "<details><summary>Från beslut till genomförande</summary><p>Mål och väntad arbetsfördelning nästa säsong. Lokala behov väger tyngre när du delegerar.</p>" +
+      jobs
+        .map((j, m) => row(j, policies[policy.focus][2][m] + " % → " + pct(future[21 + m])))
+        .join("") +
+      "</details>",
+  );
 }
-function modal(title, body) {
-  stop();
-  $("modalTitle").textContent = title;
-  $("modalBody").innerHTML = body;
-  $("modal").showModal();
+function inspect(p) {
+  if (sight[p] !== 2)
+    return modal(
+      "Utanför vår insyn",
+      "<p>Du ser landskapets huvuddrag. För tillförlitliga uppgifter behöver vi komma närmare eller skaffa en allierad.</p>",
+    );
+  let free = owner(p) < 0 && adjacent(p) && t[p * 8] !== 0;
+  modal(
+    biomes[t[p * 8]] + " · " + position(p),
+    t[p * 8] === 0
+      ? "<p>Ingen bosättning kan grundas på havet.</p>"
+      : "<p>" +
+          (owner(p) === me
+            ? "Tillhör ditt rike."
+            : free
+              ? "Tillgängligt för bosättning."
+              : "Utanför din gräns.") +
+          "</p>" +
+          ["Föda", "Skog", "Malm", "Vilt"]
+            .map((name, j) =>
+              row(name, ["Knappt", "Måttligt", "Rikt"][clamp(Math.floor(t[p * 8 + j + 1] * 3), 0, 2)]),
+            )
+            .join("") +
+          (free
+            ? btn("settle:" + p, "Grunda här · 8 trä och 5 föda", "wide gold", watch) +
+              '<p class="tiny">Betalas även om försöket misslyckas. Närliggande riken kan reagera negativt.</p>'
+            : ""),
+  );
+}
+function neighbors() {
+  let list = known.filter((i) => i !== me);
+  modal(
+    "Omvärlden",
+    "<p>Du har kontakt med " +
+      list.length +
+      " riken. Sändebud och handel kan öppna för närmare samarbete. Underrättelser om fiender gäller främst deras styrkor.</p>" +
+      list.map((i) => item("nation:" + i, tag(i), intel(i))).join("") +
+      (!list.length
+        ? "<p>Utvidga ditt territorium eller utveckla tekniken för att nå längre.</p>"
+        : "") +
+      '<div class="section">' +
+      btn("peace", "Håll gränsen", "", watch) +
+      " " +
+      btn("auto", "Fredlig expansion", "", watch) +
+      '<p class="tiny">Rådet kan grunda bosättningar och söka handel under fredlig expansion. Bara du kan beordra ett anfall.</p></div>',
+  );
+}
+function intel(i) {
+  return [
+    "Begränsad insyn",
+    "Fientligt · militära uppskattningar",
+    "Allierat · delade uppgifter",
+    "Full insyn",
+  ][sources[i]];
 }
 function nation(i) {
+  if (!known.includes(i)) return;
+  let level = sources[i],
+    touch = false;
+  for (let p = 0; p < N; p++)
+    if (owner(p) === i && adjacent(p)) {
+      touch = true;
+      break;
+    }
+  let army = at(i, 7),
+    pop = at(i, 0);
+  let seenBorder = 0;
+  for (let p = 0; p < N; p++) if (owner(p) === i && sight[p] === 2) seenBorder++;
   modal(
     names[i],
-    row("Invånare", f(at(i, 0))) +
-      row("Områden", at(i, 11)) +
-      row("Armé", f(at(i, 7))) +
-      row("Teknik", f(at(i, 6), 3)) +
-      row("Samhörighet", f(100 * at(i, 4)) + " %") +
-      (i === me ? "" : row("Relation", signed(100 * rel(i), 0))) +
-      (i !== me && alive(i) && alive(me) && phase === "plan" && !watch
-        ? '<div class="actions">' +
-          [1, 3, 2].map((n) => btn("d" + n + "-" + i, cmdName[n])).join("") +
-          "</div>"
-        : "") +
-      (alive(i) && (watch || i !== me) ? btn("take" + i, "Ta kontroll över " + names[i], "full") : ""),
+    "<p>" +
+      intel(i) +
+      "</p>" +
+      row(
+        "Relation",
+        relation(i) > 0.54
+          ? "Allierad"
+          : relation(i) > 0.1
+            ? "Vänlig"
+            : relation(i) < -0.41
+              ? "Fientlig"
+              : relation(i) < -0.1
+                ? "Spänd"
+                : "Neutral",
+      ) +
+      row("Gemensam gräns", touch ? "Ja" : "Nej") +
+      (level >= 2
+        ? row("Invånare", num(pop)) +
+          row("Soldater", num(army)) +
+          row("Matlager", foodLabel(seasons(c.slice(i * 64, i * 64 + 64)))) +
+          row("Starkast i rådet", council(c.slice(i * 64, i * 64 + 64)).name)
+        : level === 1
+          ? row("Uppskattad armé", Math.floor(army * 0.75) + "–" + Math.ceil(army * 1.25)) +
+            "<p>Vi saknar säkra uppgifter om ekonomin.</p>"
+          : row("Områden inom synhåll", seenBorder) +
+            "<p>Vi saknar uppgifter om deras befolkning och armé.</p>") +
+      '<div class="section"><h3>Ge en order</h3>' +
+      btn("order:3:" + i, "Skicka sändebud · 4 trä", "wide", watch) +
+      btn("order:1:" + i, "Föreslå handel · 2 trä", "wide", watch) +
+      btn(
+        "order:2:" + i,
+        touch ? "Angrip · 8 föda och minst 4 soldater" : "Angrepp kräver landgräns",
+        "wide",
+        watch || !touch,
+      ) +
+      '<p class="tiny">Ordern gäller första säsongen. Handel kan avvisas och anfall kan kosta liv och försämra relationer.</p></div>' +
+      btn("center:" + i, "Visa på kartan", "wide") +
+      (watch ? btn("adopt:" + i, "Led detta rike", "wide") : ""),
+  );
+}
+function facts() {
+  const x = c.slice(me * 64, me * 64 + 64);
+  modal(
+    "Läget i " + names[me],
+    row("Invånare", num(x[0])) +
+      row("Markområden", x[11]) +
+      row("Matlager", num(x[1]) + " · " + num(seasons(x), 1) + " säsonger") +
+      row("Trä", num(x[2])) +
+      row("Malm", num(x[3])) +
+      row("Soldater", num(x[7])) +
+      row("Samhörighet", pct(x[4])) +
+      row("Rättvisa", pct(x[5])) +
+      row("Utbildning", pct(x[8])) +
+      row("Teknik", num(x[6], 3)) +
+      row("Förvaltning", administration(x[20])) +
+      "<p>En säsongs mat motsvarar vad befolkningen behöver utan ny skörd. Förråden rymmer ungefär tio säsonger.</p>" +
+      btn("financeView", "Valuta och reserver", "wide"),
+  );
+}
+function policyView() {
+  modal(
+    "Välj politisk inriktning",
+    "<p>Politiken ligger kvar tills du ändrar den. Omställningen tar tid. Du kan ändra hur stort handlingsutrymme rådet får.</p>" +
+      policies
+        .map(([n, d], i) =>
+          btn(
+            "focus:" + i,
+            "<strong>" + n + "</strong><small>" + d + "</small>",
+            "wide " + (policy.focus === i ? "active" : ""),
+            watch,
+          ),
+        )
+        .join(""),
+  );
+}
+function ledger(q) {
+  return (
+    "<p>" +
+    q.mandate +
+    "</p>" +
+    q.ledger.map(([k, v]) => row(k, v)).join("") +
+    q.list.map((v) => '<p class="record">' + v + "</p>").join("") +
+    '<p class="tiny">Jämförelsen räknar om varje säsongs inhemska ekonomi med samma väder och startläge. Utrikesbeslut och långsiktiga följdeffekter ingår inte i jämförelsen.</p>'
   );
 }
 function logBook() {
   modal(
-    "Rikenas krönika",
-    '<canvas width="540" height="140" id="trend"></canvas>' +
-      ids.map(swatch).join(" &nbsp; ") +
-      "<p>Befolkning · senaste " +
-      trendData.length +
-      " mätningar</p>" +
-      records
-        .map(
-          (q) =>
-            '<details class="entry"><summary>' +
-            q.title +
-            " · " +
-            q.nation +
-            " · " +
-            q.order +
-            "</summary>" +
-            summary(q) +
-            "<h3>Omvärlden</h3>" +
-            q.all.map((x) => "<p>" + x + "</p>").join("") +
-            "</details>",
-        )
-        .join(""),
+    "Krönika",
+    book.length
+      ? book
+          .map(
+            (q, i) =>
+              "<details " +
+              (!i ? "open" : "") +
+              "><summary>" +
+              q.period +
+              " · " +
+              q.title +
+              "</summary><p>" +
+              q.text +
+              "</p>" +
+              ledger(q) +
+              "</details>",
+          )
+          .join("")
+      : "<p>Din första rapport kommer när du låter tiden gå.</p>",
   );
-  drawChart();
 }
-function step() {
-  stop();
-  advance();
-  if (innerWidth < 821) $("panel").scrollIntoView({ block: "start" });
-  else window.scrollTo(0, 0);
+function render() {
+  let x = c.slice(me * 64, me * 64 + 64),
+    lead = council(x),
+    focus = policies[policy.focus];
+  $("date").textContent = date(turn);
+  $("go").textContent = running ? "Pausa" : watch ? "Observera →" : "Led vidare →";
+  $("go").disabled = !alive(me);
+  $("seedInfo").textContent = "Frö " + seed;
+  let delta = summary?.delta;
+  let stat = (n, v, action = "facts") => btn(action, "<small>" + n + "</small><b>" + v + "</b>");
+  $("overview").innerHTML =
+    btn(
+      "facts",
+      "<small>" + (watch ? "Observatör" : "Ditt rike") + "</small><h1>" + names[me] + "</h1>",
+    ) +
+    stat(
+      "Invånare",
+      num(x[0]) +
+        (delta
+          ? '<span class="' + (delta[0] < 0 ? "red" : "green") + '"> ' + sign(delta[0], 0) + "</span>"
+          : ""),
+    ) +
+    stat("Matlager", foodLabel(seasons(x))) +
+    stat("Samhörighet", cohesion(x[4])) +
+    stat("Förvaltning", administration(x[20]), "council");
+  let [future, ev] = counter([t, c, r], 7, policy, turn + 1);
+  let j = focus[3],
+    goal = focus[2][j],
+    look = "Arbetskraften sprids mellan fem behov.";
+  let impact =
+    ev[9] < mine(1) - 1
+      ? "Vid normal skörd krymper matlagret."
+      : ev[9] > mine(1) + 1
+        ? "En normal skörd fyller på matlagret."
+        : "Matlagret väntas hålla sig stabilt.";
+  let rule = [
+    "Du styr fördelningen direkt. Stora riken blir svårare att samordna.",
+    "Du sätter riktningen. Rådet anpassar en del av arbetet efter lokala behov.",
+    "Lokala behov och rådets inflytande väger tungt. Omställningen går snabbare.",
+  ][policy.rule];
+  let orderTxt = decisionName();
+  if (policy.focus !== 5)
+    look = "Mål för " + jobs[j] + ": " + goal + " %. Nästa säsong väntas " + pct(future[21 + j]) + ".";
+  if (
+    policy.focus !== 5 &&
+    policy.rule > 0 &&
+    lead.leader !== -1 &&
+    lead.leader !== j &&
+    future[21 + j] < goal / 100 - 0.03
+  )
+    look += " " + lead.name + " prioriterar " + jobs[lead.leader] + ".";
+  if (policy.issue === 2) impact += " Risk för inflation.";
+  $("panel").innerHTML = !alive(me)
+    ? "<h2>Riket har upplösts</h2><p>Välj ett nytt rike i en ny värld.</p>" +
+      btn("world", "Ny värld", "wide gold")
+    : watch
+      ? '<div class="eyebrow">Alla riken styr sig själva</div><h2>Observatör</h2><p>Hela kartan är synlig. Tryck på ett rike för att ta över styret.</p>' +
+        btn("watch", "Återta styret", "wide") +
+        btn("loop", running ? "Pausa" : "Kör tills något händer", "wide")
+      : '<div class="row"><div class="eyebrow m0">Din politik</div>' +
+        btn("policy", "Byt fokus", "compact") +
+        "</div><h2>" +
+        focus[0] +
+        "</h2><p>" +
+        focus[1] +
+        '</p><div class="section"><b>Vem bestämmer?</b><div class="seg">' +
+        forms.map((v, i) => btn("rule:" + i, v, policy.rule === i ? "active" : "")).join("") +
+        "</div><p>" +
+        rule +
+        "</p></div>" +
+        '<div class="block"><div class="eyebrow">Väntad effekt</div><p class="m0">' +
+        look +
+        " " +
+        impact +
+        "</p>" +
+        (order > 0 && order < 5
+          ? '<p class="notice">' +
+            orderTxt +
+            " · " +
+            ["", "2 trä", "8 föda", "4 trä", "8 trä och 5 föda"][order] +
+            " " +
+            btn("auto", "Ångra", "link") +
+            "</p>"
+          : "") +
+        "</div>" +
+        '<div class="section">' +
+        item(
+          "council",
+          "Rikets råd",
+          lead.leader < 0 ? "Inga fasta institutioner ännu" : lead.name + " har störst inflytande",
+        ) +
+        item(
+          "financeView",
+          "Ekonomi",
+          coins[me] + " · " + (x[34] > 0.012 ? "Priserna stiger snabbt" : issues[policy.issue]),
+        ) +
+        item(
+          "neighbors",
+          "Omvärld",
+          orderTxt + " · " + known.filter((i) => i !== me).length + " kontakter",
+        ) +
+        "</div>" +
+        '<div class="row">' +
+        btn("loop", running ? "Pausa" : "Kör till nästa varning", "compact") +
+        btn("watch", "Observera", "link") +
+        "</div>";
+  $("story").innerHTML = summary
+    ? '<div class="row"><div class="eyebrow m0">' +
+      summary.period +
+      "</div>" +
+      btn("journal", "Se utfallet ↗") +
+      "</div><h2>" +
+      summary.title +
+      "</h2><p>" +
+      summary.text +
+      "</p>"
+    : '<div class="eyebrow">Ditt första beslut</div><h2>Vad behöver ' +
+      names[me] +
+      " mest?</h2><p>Välj ett fokus och låt ett år gå. Här ser du hur rådet omsatte din politik i praktiken. Klicka på kartan för att välja mark eller möta ett grannrike.</p>";
+  draw();
 }
-$("saves").onclick = () => {
-  let saved;
+
+const storageKey = "origo-3";
+function save() {
   try {
-    saved = JSON.parse(localStorage.getItem("origo-v2"));
-  } catch {}
-  modal(
-    "Sparad omgång",
-    "<p>En sparplats på den här enheten. Världen, arbetsfördelningen och befolkningsgrafen sparas. Rapporthistorik och pågående order följer inte med.</p>" +
-      (saved
-        ? '<div class="block">' +
-          (names[+saved.me] || "") +
-          " · " +
-          date(+saved.turn) +
-          btn("loadNow", "Läs in och ersätt aktuell värld", "full") +
-          "</div>"
-        : "") +
-      btn("saveNow", saved ? "Skriv över sparad omgång" : "Spara omgång", "gold full"),
-  );
-};
-$("step").onclick = step;
-$("observe").onclick = () => {
-  stop();
-  watch = !watch;
-  phase = "plan";
-  order = 5;
-  selection = null;
-  render();
-};
-$("world").onclick = () =>
-  modal(
-    "Ny värld",
-    '<p>En ny värld ersätter den pågående omgången.</p><label>Världsfrö <input type="number" min="0" max="4294967295" id="seed" value="' +
-      seed +
-      '"></label><div class="actions">' +
-      btn("reset", "Starta med detta frö") +
-      btn("random", "Slumpa planet") +
-      "</div>",
-  );
-$("close").onclick = () => $("modal").close();
-$("journal").onclick = logBook;
-$("modal").onclose = () => {
-  if (watch) render();
-};
-document.onclick = (x) => {
-  let v = x.target.closest("button")?.dataset.do;
-  if (!v) return;
-  if (v === "undo") {
-    weights = priority.slice();
-    order = 5;
-    selection = null;
-    render();
-  }
-  if (v === "log") logBook();
-  if (v === "next") step();
-  if (v === "run") {
-    if (timer) stop();
-    else timer = setInterval(advance, 5000);
-    render();
-  }
-  if (v.startsWith("layer")) {
-    layer = +v.slice(-1);
-    render();
-  }
-  if (v.startsWith("nation")) nation(+v.slice(-1));
-  if (v.startsWith("take")) {
-    $("modal").close();
-    choose(+v.slice(-1));
-  }
-  if (v[0] === "d") {
-    target = +v.slice(-1);
-    order = +v[1];
-    selection = null;
-    $("modal").close();
-    render();
-  }
-  if (v === "saveNow") {
-    try {
-      const data = {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({
         seed,
         turn,
         me,
-        weights,
-        priority,
-        trade,
-        aggr,
-        trendData,
-        world: [Array.from(t), Array.from(c), Array.from(r)],
-      };
-      localStorage.setItem("origo-v2", JSON.stringify(data));
-      $("modalBody").textContent = "Sparat lokalt. Du kan fortsätta från " + date(turn) + ".";
-    } catch {
-      $("modalBody").textContent = "Lokal lagring är inte tillgänglig i den här miljön.";
-    }
-  }
-  if (v === "loadNow") {
-    try {
-      const data = JSON.parse(localStorage.getItem("origo-v2"));
-      const valid = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
-      if (
-        !ids.includes(data.me) ||
-        !Number.isInteger(data.turn) ||
-        !Number.isInteger(data.seed) ||
-        !valid(data.weights, 5) ||
-        !valid(data.priority, 5) ||
-        !Number.isFinite(data.aggr) ||
-        !data.trendData.every((a) => valid(a, 7)) ||
-        ![0, 1, 2].every((j) => valid(data.world[j], L[j]))
-      )
-        throw Error();
-      reset(data.seed);
-      turn = data.turn;
-      me = data.me;
-      weights = data.weights;
-      priority = data.priority;
-      trade = !!data.trade;
-      aggr = data.aggr;
-      trendData = data.trendData;
-      [t, c, r].forEach((a, j) => a.set(data.world[j]));
-      target = ids.find((j) => j !== me && alive(j)) ?? 7;
-      $("modal").close();
-      render();
-    } catch {
-      $("modalBody").textContent = "Kunde inte läsa den sparade omgången.";
-    }
-  }
-  if (v === "reset" || v === "random") {
-    let s = v === "reset" ? +$("seed").value : Math.random() * 4294967296;
-    $("modal").close();
-    reset(s);
-  }
-};
-function locate(x) {
-  let b = $("atlas").getBoundingClientRect();
-  return (
-    Math.min(W - 1, Math.floor(((x.clientX - b.left) * W) / b.width)) +
-    W * Math.min(H - 1, Math.floor(((x.clientY - b.top) * H) / b.height))
-  );
-}
-$("atlas").onclick = (x) => {
-  let p = locate(x);
-  if (owner(p) >= 0) nation(owner(p));
-  else if (viable(p) && !watch && phase === "plan") {
-    selection = p;
-    order = 4;
-    render();
-  } else
-    modal(
-      biomes[t[p * 8]] + " · " + coord(p),
-      resources(p) + "<p>För bosättning krävs ledig mark direkt intill ditt rike.</p>",
+        policy,
+        previous,
+        world: [t, c, r].map((v) => Array.from(v)),
+        order,
+        aim,
+      }),
     );
+    modal("Sparat", "<p>" + names[me] + " · " + date(turn) + " har sparats på den här enheten.</p>");
+  } catch {
+    modal("Kunde inte spara", "<p>Lokal lagring är inte tillgänglig. Spelet pågår fortfarande.</p>");
+  }
+}
+function restore() {
+  try {
+    let s = JSON.parse(localStorage.getItem(storageKey));
+    let int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
+    let valid = (p) =>
+      int(p.focus, 6) &&
+      int(p.rule, 3) &&
+      int(p.protect, 3) &&
+      int(p.issue, 3) &&
+      int(p.coin, 4) &&
+      typeof p.open === "boolean";
+    if (
+      !int(s.seed, 2 ** 32) ||
+      !int(s.turn, 2 ** 32) ||
+      !int(s.me, M) ||
+      !valid(s.policy) ||
+      !valid(s.previous) ||
+      !int(s.order, 6) ||
+      !int(s.aim, s.order === 4 ? N : M + 1) ||
+      s.world.length !== 3 ||
+      !s.world.every((v, j) => Array.isArray(v) && v.length === sizes[j] && v.every(Number.isFinite))
+    )
+      throw Error();
+    for (let p = 0; p < N; p++)
+      if (!int(s.world[0][p * 8], 5) || !int(s.world[0][p * 8 + 5], M + 1)) throw Error();
+    for (let i of ids) if (!int(s.world[1][i * 64 + 10], N)) throw Error();
+    newWorld(s.seed, s.me);
+    [t, c, r].forEach((a, i) => a.set(s.world[i]));
+    ({ turn, policy, previous, order, aim } = s);
+    survey();
+    home();
+    closeDialog();
+  } catch {
+    modal("Kunde inte läsa in", "<p>Ingen giltig sparfil för den här versionen hittades.</p>");
+  }
+}
+function control(i, observe) {
+  pause();
+  me = i;
+  watch = observe;
+  summary = null;
+  changes = [];
+  book = [];
+  order = 0;
+  aim = M;
+  survey();
+  home();
+  closeDialog();
+}
+document.addEventListener("click", (x) => {
+  const key = x.target.closest("button")?.dataset.a;
+  if (!key) return;
+  let [op, v, u] = key.split(":"),
+    i = +v;
+  if (running && !["loop", "go", "home", "in", "out"].includes(op)) {
+    pause();
+    render();
+  }
+  switch (op) {
+    case "go":
+      go();
+      break;
+    case "loop":
+      if (running) pause();
+      else if (alive(me)) {
+        running = setInterval(simulate, 3200);
+        simulate();
+      }
+      render();
+      break;
+    case "close":
+      closeDialog();
+      break;
+    case "watch":
+      if (watch) control(me, false);
+      else
+        modal(
+          "Observera världen",
+          "<p>Alla riken tar egna beslut, även ditt. Du ser hela världen och kan sedan välja vilket rike du vill leda. Din krönika nollställs när du byter läge.</p>" +
+            btn("observe", "Börja observera", "wide gold"),
+        );
+      break;
+    case "observe":
+      control(me, true);
+      break;
+    case "adopt":
+      control(i, false);
+      break;
+    case "center":
+      [cx, cy] = xy(capital(i));
+      closeDialog();
+      break;
+    case "in":
+      zoomMap(1.35);
+      break;
+    case "out":
+      zoomMap(1 / 1.35);
+      break;
+    case "home":
+      home();
+      break;
+    case "policy":
+      policyView();
+      break;
+    case "focus":
+      policy.focus = i;
+      closeDialog();
+      break;
+    case "rule":
+      policy.rule = i;
+      render();
+      break;
+    case "financeView":
+      economy();
+      break;
+    case "finance":
+      policy.issue = +$("issue").value;
+      policy.coin = +$("coin").value;
+      policy.protect = +$("protect").value;
+      policy.open = $("open").checked;
+      closeDialog();
+      break;
+    case "facts":
+      facts();
+      break;
+    case "council":
+      councilView();
+      break;
+    case "neighbors":
+      neighbors();
+      break;
+    case "nation":
+      nation(i);
+      break;
+    case "order":
+      order = i;
+      aim = +u;
+      closeDialog();
+      break;
+    case "settle":
+      order = 4;
+      aim = i;
+      closeDialog();
+      break;
+    case "peace":
+    case "auto":
+      order = op === "peace" ? 5 : 0;
+      aim = M;
+      closeDialog();
+      break;
+    case "journal":
+      logBook();
+      break;
+    case "files":
+      modal(
+        "Spara eller läs in",
+        "<p>En sparplats i den här appen eller webbläsaren. När du sparar ersätts föregående spel. Krönikan följer inte med.</p>" +
+          btn("save", "Spara " + names[me] + " · " + date(turn), "wide gold", watch) +
+          btn("restore", "Ersätt pågående spel med sparat spel", "wide"),
+      );
+      break;
+    case "save":
+      save();
+      break;
+    case "restore":
+      restore();
+      break;
+    case "world":
+      modal(
+        "Skapa en värld",
+        '<p>Detta ersätter pågående spel. Samma frö ger samma geografi och utgångsläge.</p><label>Ditt rike<select id="choose">' +
+          options(
+            names.map(
+              (n, j) => n + ([" · 180 invånare", " · 38 invånare", " · 960 invånare"][j] || ""),
+            ),
+            me,
+          ) +
+          '</select></label><label>Världsfrö<input type="number" id="seed" min="0" max="4294967295" step="1" value="' +
+          seed +
+          '"></label>' +
+          btn("random", "Slumpa ny värld", "wide gold") +
+          btn("reset", "Starta med angivet frö", "wide"),
+      );
+      break;
+    case "random":
+    case "reset":
+      newWorld(
+        op === "random" ? crypto.getRandomValues(new Uint32Array(1))[0] : +$("seed").value,
+        +$("choose").value,
+      );
+      closeDialog();
+      break;
+    case "help":
+      modal(
+        "Att leda ett rike",
+        "<h3>1 · Ange en riktning</h3><p>Välj fokus och vem som ska bestämma. Centralstyrning ger större kontroll. Delegering låter lokala grupper reagera snabbare på behov. I Rikets råd ser du hur långt besluten når.</p><h3>2 · Låt tiden gå</h3><p>Tryck på Led vidare eller mellanslag. Välj mellan en säsong, ett år och tre år. Automatisk körning pausar vid exempelvis matbrist eller angrepp.</p><h3>3 · Läs av effekten</h3><p>Rapporten jämför din nya politik med den förra, sedan med Balans. Se utfallet visar handelserbjudanden, väder och resursförändringar.</p><h3>4 · Forma omvärlden</h3><p>Dra kartan och klicka på land vid gränsen för att bosätta dig. Välj ett känt rike för diplomati eller anfall. Sändebud kan ge insyn hos allierade. Valuta och naturtillgångar styrs i Ekonomi.</p>",
+      );
+      break;
+  }
+});
+$("modal").oncancel = () => {
+  picked = null;
+  render();
 };
-$("atlas").onmousemove = (x) => {
-  let p = locate(x),
-    b = $("atlas").getBoundingClientRect(),
-    tip = $("tip");
-  tip.hidden = false;
-  tip.style.left = Math.max(0, Math.min(x.clientX - b.left + 12, b.width - 235)) + "px";
-  tip.style.top = Math.max(0, Math.min(x.clientY - b.top + 10, b.height - 90)) + "px";
-  tip.innerHTML =
-    biomes[t[p * 8]] + " · " + coord(p) + " · " + (names[owner(p)] || "Fritt") + resources(p);
+document.onkeydown = (x) => {
+  if (
+    x.code === "Space" &&
+    !$("modal").open &&
+    (!["SELECT", "INPUT", "BUTTON"].includes(x.target.tagName) || x.target.id === "go" || running)
+  ) {
+    x.preventDefault();
+    if (!x.repeat) go();
+  }
 };
-$("atlas").onmouseleave = () => ($("tip").hidden = true);
 document.onvisibilitychange = () => {
-  if (document.hidden && timer) {
-    stop();
+  if (document.hidden && running) {
+    pause();
     render();
   }
 };
-(async () => {
-  let m = await WebAssembly.instantiate(
-    Uint8Array.from(atob(binary), (a) => a.charCodeAt(0)),
-    {},
-  );
-  engine = m.instance.exports;
-  engine.__wasm_call_ctors?.();
-  live = buffers();
-  work = buffers();
-  reset(530);
-})().catch((err) => {
-  $("panel").textContent = String(err);
-  console.error(err);
-});
+async function launch() {
+  try {
+    const m = await WebAssembly.instantiate(
+      Uint8Array.from(atob(binary), (a) => a.charCodeAt(0)),
+      {},
+    );
+    engine = m.instance.exports;
+    engine.__wasm_call_ctors?.();
+    world = memory();
+    shadow = memory();
+    newWorld(144);
+  } catch (e) {
+    console.error(e);
+    $("story").textContent =
+      "Spelet kunde inte starta. Öppna den nedladdade HTML-filen i en modern webbläsare med WebAssembly.";
+  }
+}
+launch();

@@ -1,27 +1,24 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Mamduh Halawa">
-<title>ORIGO • Mamduh Halawa</title>
-<style>__STYLE__</style></head>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Mamduh Halawa">
+<title>Origo · Rikets råd</title><style>__STYLE__</style></head>
 <body>
-<header><div class="brand"><div class="sun">☀</div>ORIGO</div>
-<nav><button id="journal">Krönika</button><button id="observe">Observera</button><button id="saves">Spara / läs in</button><button id="world">Ny värld</button></nav>
-<div class="date" id="date"></div><button id="step" class="gold" disabled>Avsluta säsong →</button></header>
+<header><strong class="logo"><i>☀</i> ORIGO</strong><nav><button data-a="journal">Krönika</button><button data-a="files">Spara / läs in</button><button data-a="world">Ny värld</button></nav>
+<div class="time"><span id="date"></span><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="1">En säsong</option><option value="4" selected>Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></header>
 <main>
-<section id="totals"></section>
+<section class="overview" id="overview"></section>
 <div class="grid">
-<article>
-<div class="maphead row"><h1 id="realm"></h1><div class="tabs" id="layers"></div></div>
-<div class="map"><canvas id="atlas" width="2240" height="1440" aria-label="Klicka på ditt rikes gräns för att välja ny mark"></canvas><div id="tip" hidden></div></div>
-<div class="row key" id="key"></div>
-<div id="context"></div>
-<div id="nations"></div>
-</article>
+<div class="west">
+<section class="mapbox"><canvas id="map" width="1600" height="960" aria-label="Rikskarta. Dra för att flytta, klicka för att undersöka."></canvas>
+<div class="tools"><button data-a="home" title="Centrera på ditt rike">⌖ Hem</button><select id="layer" aria-label="Kartlager"><option>Riken</option><option>Föda</option><option>Skog</option><option>Malm</option><option>Vilt</option></select></div>
+<div class="zoom"><button data-a="in" aria-label="Zooma in">+</button><button data-a="out" aria-label="Zooma ut">−</button></div>
+<div id="tip" hidden></div><div id="legend"></div></section>
+<section class="paper" id="story" aria-live="polite"></section>
+</div>
 <aside id="panel"></aside>
 </div>
-<div id="chronicle"></div>
-<footer>ORIGO &nbsp;·&nbsp; Skapat av <a href="https://github.com/MamduhKod" target="_blank" rel="noopener">Mamduh Halawa</a> &nbsp;·&nbsp; MIT &nbsp;·&nbsp; v0.2.0 <span id="seedInfo"></span></footer>
+<footer>ORIGO 0.3 · Mamduh Halawa <button data-a="help">Spelguide</button><span id="seedInfo"></span></footer>
 </main>
-<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Stäng">✕</button></div><div id="modalBody"></div></dialog>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
 <script>const binary="__WASM_BASE64__";
 __CLIENT__
 </script>

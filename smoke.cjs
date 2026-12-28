@@ -1,38 +1,74 @@
-const fs = require("fs"),
-  assert = require("assert/strict");
-const m = new WebAssembly.Module(fs.readFileSync(__dirname + "/engine.wasm"));
-const e = new WebAssembly.Instance(m, {}).exports;
+const assert = require("node:assert/strict"),
+  fs = require("fs");
+const e = new WebAssembly.Instance(
+  new WebAssembly.Module(fs.readFileSync(__dirname + "/engine.wasm")),
+  {},
+).exports;
 e.__wasm_call_ctors?.();
-const lengths = [16128, 140, 49, 140, 7],
-  p = lengths.map((n) => e.blood_alloc(n * 8, 16));
-const v = () => lengths.map((n, i) => new Float64Array(e.memory.buffer, p[i], n));
-const a = p.flatMap((ptr, i) => [ptr, lengths[i]]);
-let stats = [];
-for (const seed of [1, 66, 172, 43345, 783842, 4294967295]) {
+const L = [64512, 1024, 256, 1024, 12],
+  a = L.flatMap((n) => [e.blood_alloc(n * 8, 16), n]),
+  state = () => L.map((n, i) => new Float64Array(e.memory.buffer, a[i * 2], n));
+const fresh = (seed) => {
   e.init_world(seed, ...a.slice(0, 6));
-  let [t, c, r, ev, s] = v();
-  s.set([34, 22, 16, 20, 8, 0.35, 1]);
-  const initial = Array.from({ length: 7 }, (_, i) => Math.round(c[i * 20]));
-  for (let turn = 1; turn <= 160; turn++) {
-    e.advance_world(seed, turn, 0, 7, 0, ...a.slice(8, 10), ...a.slice(0, 8));
-    [t, c, r, ev, s] = v();
-    for (let i = 0; i < 7; i++) {
-      const k = i * 20;
-      assert(c[k] >= 0 && c[k + 1] >= -1e-7 && c[k + 2] >= -1e-7 && c[k + 3] >= -1e-7);
-      assert(c[k + 4] >= 0 && c[k + 4] <= 1);
-      for (let j = 0; j < 7; j++) assert.equal(r[i * 7 + j], r[j * 7 + i]);
+  return state();
+};
+const run = (seed, turn, me, cmd, to, policy) => {
+  state()[4].set(policy);
+  e.advance_world(seed, turn, me, to, cmd, ...a.slice(8), ...a.slice(0, 8));
+  return state();
+};
+
+const base = [48, 18, 9, 18, 7, 0.32, 1, 0, 0, 0.27, 0, 0];
+let traded = 0,
+  formed = 0;
+for (const seed of [1, 144, 171, 333, 27819]) {
+  const initial = fresh(seed)[1].slice();
+  assert.equal(initial[64], 38);
+  assert.equal(initial[128], 960);
+  for (let turn = 1; turn <= 64; turn++) {
+    const cfg = base.slice();
+    cfg[10] = turn % 4;
+    cfg[7] = seed % 2;
+    const [t, c, r, ev] = run(seed, turn, 0, turn % 6 === 1 ? 1 : 0, 1, cfg);
+    assert(c.every(Number.isFinite) && r.every(Number.isFinite) && ev.every(Number.isFinite));
+    let owned = Array(17).fill(0);
+    for (let p = 0; p < 8064; p++) {
+      owned[t[p * 8 + 5]]++;
+      assert(t[p * 8 + 2] >= 0 && t[p * 8 + 3] >= 0);
     }
-    for (let i = 0; i < 2016; i++) {
-      assert(t[i * 8 + 5] >= 0 && t[i * 8 + 5] <= 7);
-      assert(t[i * 8] !== 0 || t[i * 8 + 5] === 0);
+    for (let i = 0; i < 16; i++) {
+      let k = i * 64;
+      if (ev[k] === 2) traded++;
+      if (c[k + 26] >= 0.16) formed++;
+      assert.equal(c[k + 11], owned[i + 1]);
+      for (let v of [0, 1, 2, 3, 7, 31, 32, 33]) assert(c[k + v] >= -1e-8);
+      assert(Math.abs(c.slice(k + 21, k + 26).reduce((a, b) => a + b) - 1) < 1e-9);
+      let total = 0;
+      for (let j = 0; j < 16; j++) {
+        assert.equal(r[i * 16 + j], r[j * 16 + i]);
+        total += c[j * 64 + 48 + i];
+        assert(c[j * 64 + 48 + i] >= -1e-9);
+      }
+      assert(Math.abs(c[k + 31] - total) < 1e-6);
     }
   }
-  stats.push({
-    seed,
-    initial,
-    final: Array.from({ length: 7 }, (_, i) => Math.round(c[i * 20])),
-    tiles: Array.from({ length: 7 }, (_, i) => c[i * 20 + 11]),
-    tech: Array.from({ length: 7 }, (_, i) => c[i * 20 + 6].toFixed(2)),
-  });
+  assert.deepEqual(fresh(seed)[1], initial);
 }
-console.log(stats);
+function scenario(rule, issue, capacity = 0.55, protect = 0.27) {
+  fresh(144)[1][20] = capacity;
+  const cfg = base.slice();
+  cfg[7] = rule;
+  cfg[8] = issue;
+  cfg[9] = protect;
+  for (let j = 1; j <= 12; j++) run(144, j, 0, 5, 16, cfg);
+  return state()[1].slice(0, 64);
+}
+const core = scenario(0, 0),
+  local = scenario(1, 0),
+  printed = scenario(0, 0.035);
+assert(local[38] > core[38] && local[21] !== core[21]);
+assert(printed[32] > core[32]);
+assert(scenario(0, 0, 0.8)[38] > scenario(0, 0, 0.1)[38]);
+assert(scenario(0, 0, 0.55, 0.68)[44] > scenario(0, 0, 0.55, 0)[44]);
+assert(traded && formed);
+console.log("320 seasons OK, trades:", traded, "price indices", core[32], printed[32]);

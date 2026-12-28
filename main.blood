@@ -1,6 +1,6 @@
 namespace genesis
 
-// ABI: 56x36 tiles, 7 factions. See MODEL.md for the state layout.
+// ABI: 112x72 tiles, 16 factions. See MODEL.md for the state layout.
 priv fn clamp(x: f64, lo: f64, hi: f64) -> f64 {
     std.num.clamp(x, lo, hi)
 }
@@ -28,28 +28,28 @@ priv fn noise(seed: u64, x: u64, y: u64, scale: u64) -> f64 {
     a * (1.0-v) + b * v
 }
 priv fn dist(a: u64, b: u64) -> f64 {
-    let dx = (a % 56).to_f64() - (b % 56).to_f64()
-    let dy = (a / 56).to_f64() - (b / 56).to_f64()
+    let dx = (a % 112).to_f64() - (b % 112).to_f64()
+    let dy = (a / 112).to_f64() - (b / 112).to_f64()
     dx*dx + dy*dy
 }
 priv fn tile_count(t: [f64], id: u64) -> f64 {
     let n: f64 = 0.0
-    for p in 0..2016u64 {
+    for p in 0..8064u64 {
         if t[p*8+5] == (id+1).to_f64() { n += 1.0 }
     }
     n
 }
 priv fn border(t: [f64], p: u64, owner: f64) -> bool {
-    if p % 56 > 0 && t[(p-1)*8+5] == owner { return true }
-    if p % 56 < 55 && t[(p+1)*8+5] == owner { return true }
-    if p >= 56 && t[(p-56)*8+5] == owner { return true }
-    if p < 1960 && t[(p+56)*8+5] == owner { return true }
+    if p % 112 > 0 && t[(p-1)*8+5] == owner { return true }
+    if p % 112 < 111 && t[(p+1)*8+5] == owner { return true }
+    if p >= 112 && t[(p-112)*8+5] == owner { return true }
+    if p < 7952 && t[(p+112)*8+5] == owner { return true }
     false
 }
 priv fn best_tile(t: [f64], id: u64, owner: f64, hunger: f64, salt: u64) -> u64 {
-    let best: u64 = 2016
+    let best: u64 = 8064
     let score: f64 = -100.0
-    for p in 0..2016u64 {
+    for p in 0..8064u64 {
         let k = p*8
         if t[k] != 0.0 && t[k+5] == owner && border(t,p,(id+1).to_f64()) {
             let value = t[k+1]*(1.0+hunger) + t[k+2]*0.55 + t[k+3]*0.65 + t[k+4]*0.25 + hash(salt,p,1)*0.45
@@ -62,25 +62,25 @@ priv fn best_tile(t: [f64], id: u64, owner: f64, hunger: f64, salt: u64) -> u64 
     best
 }
 priv fn strength(c: [f64], id: u64) -> f64 {
-    let k = id*20
+    let k = id*64
     c[k+7] * (0.5 + c[k+4]) * (1.0 + c[k+6]*0.12)
 }
 priv fn change_rel(mut rel: [f64], a: u64, b: u64, delta: f64) {
-    let value = clamp(rel[a*7+b]+delta,-1.0,1.0)
-    rel[a*7+b] = value
-    rel[b*7+a] = value
+    let value = clamp(rel[a*16+b]+delta,-1.0,1.0)
+    rel[a*16+b] = value
+    rel[b*16+a] = value
 }
 @export("init_world")
 pub fn init_world(seed: u32, mut t: [f64], mut c: [f64], mut rel: [f64]) {
-    if t.len() != 16128 || c.len() != 140 || rel.len() != 49 { return }
-    for n in 0..140u64 { c[n]=0.0 }
+    if t.len() != 64512 || c.len() != 1024 || rel.len() != 256 { return }
+    for n in 0..1024u64 { c[n]=0.0 }
     let rng = seed.to_u64()+1
-    for p in 0..2016u64 {
-        let x = p%56
-        let y = p/56
+    for p in 0..8064u64 {
+        let x = p%112
+        let y = p/112
         let k = p*8
-        let dx = (x.to_f64()-27.5)/31.0
-        let dy = (y.to_f64()-17.5)/21.0
+        let dx = (x.to_f64()-55.5)/57.0
+        let dy = (y.to_f64()-35.5)/37.0
         let h = noise(rng,x,y,12)*0.65 + noise(rng+42,x,y,5)*0.25 + 0.19 - (dx*dx+dy*dy)*0.24
         let wet = noise(rng+931,x,y,11)*0.7 + noise(rng+73,x,y,4)*0.3
         let kind: f64 = if h < 0.29 { 0.0 } else if h > 0.68 { 3.0 } else if wet < 0.31 { 4.0 } else if wet > 0.56 { 2.0 } else { 1.0 }
@@ -93,21 +93,23 @@ pub fn init_world(seed: u32, mut t: [f64], mut c: [f64], mut rel: [f64]) {
         t[k+6] = h
         t[k+7] = wet
     }
-    for i in 0..7u64 {
+    for i in 0..16u64 {
         let best: u64 = 0
         let high: f64 = -1000.0
-        for p in 0..2016u64 {
+        for p in 0..8064u64 {
             let k = p*8
-            if t[k] == 0.0 { continue }
+            if t[k] == 0.0 || t[k+5]!=0.0 { continue }
             let distance: f64 = 400.0
             for j in 0..i {
-                distance = min(distance,dist(p,c[j*20+10].to_u64()))
+                distance = min(distance,dist(p,c[j*64+10].to_u64()))
             }
-            let score = min(distance,64.0)*0.028 + t[k+1]*1.3 + hash(rng+77+i,p,2)*0.85
+            let center = if i==0 { dist(p,4088)*0.002 } else { 0.0 }
+            let score = -center+min(distance,240.0)*0.012 + t[k+1]*1.3 + hash(rng+77+i,p,2)*0.85
             if score > high { high = score; best = p }
         }
-        let k = i*20
-        let pop = 80.0 + rand(mut rng)*135.0
+        let k = i*64
+        let roll = rand(mut rng)
+        let pop = if i==0 { 180.0 } else if i==1 { 38.0 } else if i==2 { 960.0 } else { 42.0 + roll*roll*680.0 }
         c[k] = pop
         c[k+1] = pop*0.7
         c[k+2] = 30.0 + rand(mut rng)*30.0
@@ -122,29 +124,47 @@ pub fn init_world(seed: u32, mut t: [f64], mut c: [f64], mut rel: [f64]) {
         c[k+14] = 0.0
         c[k+16] = rand(mut rng)
         c[k+17] = 0.0
-        let radius = 4.0 + pop/130.0
-        for p in 0..2016u64 {
+        // Civil service, current allocation, institutional influence, monetary base.
+        c[k+20]=0.28+rand(mut rng)*0.47
+        c[k+21]=0.32
+        c[k+22]=0.20
+        c[k+23]=0.15
+        c[k+24]=0.21
+        c[k+25]=0.12
+        c[k+31]=pop*1.5
+        c[k+32]=1.0
+        c[k+33]=1.0
+        c[k+34]=0.0
+        c[k+35]=0.0
+        c[k+36]=0.0
+        c[k+37]=0.0
+        c[k+38]=0.0
+        c[k+39]=rand(mut rng)
+        c[k+40]=pop
+        c[k+48+i]=c[k+31]
+        let radius = 1.1 + pop/35.0
+        for p in 0..8064u64 {
             if t[p*8] != 0.0 && t[p*8+5] == 0.0 && dist(best,p)<radius { t[p*8+5] = (i+1).to_f64() }
         }
         c[k+11] = tile_count(t,i)
-        for j in 0..7u64 {
-            rel[i*7+j] = if i == j { 1.0 } else { 0.0 }
+        for j in 0..16u64 {
+            rel[i*16+j] = if i == j { 1.0 } else { 0.0 }
         }
     }
 }
 priv fn event(mut ev: [f64], id: u64, code: f64, target: f64, amount: f64) {
-    ev[id*20] = code
-    ev[id*20+1] = target
-    ev[id*20+2] = amount
+    ev[id*64] = code
+    ev[id*64+1] = target
+    ev[id*64+2] = amount
 }
 @export("advance_world")
 pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u32, settings: [f64], mut t: [f64], mut c: [f64], mut rel: [f64], mut ev: [f64]) {
-    if t.len()!=16128 || c.len()!=140 || rel.len()!=49 || ev.len()!=140 || settings.len()!=7 || player>7 { return }
-    for n in 0..140u64 { ev[n] = 0.0 }
+    if t.len()!=64512 || c.len()!=1024 || rel.len()!=256 || ev.len()!=1024 || settings.len()!=12 || player>16 { return }
+    for n in 0..1024u64 { ev[n] = 0.0 }
     let rng = (seed.to_u64()+turn.to_u64()*9451+1)%4294967296
     // Each living population experiences the same resource and demographic rules.
-    for i in 0..7u64 {
-        let k = i*20
+    for i in 0..16u64 {
+        let k = i*64
         event(mut ev,i,0.0,0.0,0.0)
         if c[k] < 2.0 { continue }
         let pop = c[k]
@@ -152,7 +172,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let wood: f64 = 0.0
         let ore: f64 = 0.0
         let tiles: f64 = 0.0
-        for p in 0..2016u64 {
+        for p in 0..8064u64 {
             let b = p*8
             if t[b+5] == (i+1).to_f64() {
                 food += t[b+1]+t[b+4]*0.35
@@ -164,9 +184,9 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         c[k+11] = tiles
         let hunger = clamp(1.0-c[k+1]/(pop*0.55),0.0,1.0)
         let threat: f64 = 0.0
-        for j in 0..7u64 {
-            if i != j && c[j*20]>=2.0 {
-                threat = max(threat, max(0.0,-rel[i*7+j])*min(2.0,strength(c,j)/max(1.0,strength(c,i))))
+        for j in 0..16u64 {
+            if i != j && c[j*64]>=2.0 {
+                threat = max(threat, max(0.0,-rel[i*16+j])*min(2.0,strength(c,j)/max(1.0,strength(c,i))))
             }
         }
         // Utility weights are continuous. AI agents adapt them to current needs and temperament.
@@ -176,43 +196,96 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let e = if i==player.to_u64() { clamp(settings[3],0.0,100.0) } else { 14.0+(1.0-c[k+4])*35.0 }
         let f = if i==player.to_u64() { clamp(settings[4],0.0,100.0) } else { 6.0+threat*31.0+c[k+9]*8.0 }
         let total = max(1.0,a+b+d+e+f)
-        let workers = pop*(0.62+c[k+4]*0.32)-c[k+7]*0.35
+        let human=i==player.to_u64()
+        let autonomy=if human { clamp(settings[7],0.0,1.0) } else { c[k+39] }
+        let issue=if human { clamp(settings[8],0.0,0.06) } else { 0.001+0.013*hunger }
+        let conservation=if human { clamp(settings[9],0.0,0.8) } else { 0.12+0.32*c[k+16] }
+        let mandates: Vec<f64>=[a/total,b/total,d/total,e/total,f/total]
+        let needs_local: Vec<f64>=[0.1+hunger*1.6,0.08+max(0.0,0.32-c[k+2]/pop),0.05+0.19*c[k+8],0.07+max(0.0,0.72-c[k+5]),0.04+threat*0.52]
+        let power: f64=0.0
+        let pressure: f64=0.0
+        for g in 0..5u64 {
+            // Organisations accumulate capacity through work, recurring needs and delegated power.
+            let experience=c[k+21+g]
+            let influence=c[k+26+g]
+            let support=experience*0.90+needs_local[g]*0.55+influence*autonomy*0.30
+            c[k+26+g]=clamp(influence*0.90+support*0.10,0.0,1.0)
+            power+=c[k+26+g]*(if c[k+26+g]>=0.16 {1.6} else {1.0})
+            pressure+=needs_local[g]
+        }
+        let reach=clamp(tiles/130.0,0.0,1.0)
+        let skill=clamp(c[k+20]*0.55+c[k+4]*0.29+c[k+8]*0.16,0.05,1.0)
+        let speed=clamp(0.06+skill*0.70+autonomy*0.16-(1.0-autonomy)*reach*0.25,0.035,0.95)
+        let latitude=autonomy*min(0.80,0.15+power*0.55)
+        let gap: f64=0.0
+        for g in 0..5u64 {
+            let local=0.50*needs_local[g]/pressure+0.50*c[k+26+g]*(if c[k+26+g]>=0.16 {1.6} else {1.0})/power
+            let goal=mandates[g]*(1.0-latitude)+latitude*local
+            c[k+21+g]+=(goal-c[k+21+g])*speed
+            gap+=abs(mandates[g]-c[k+21+g])
+        }
+        c[k+37]=1.0-gap*0.5
+        c[k+38]=speed
+        c[k+36]=autonomy
+        c[k+41]=conservation
+        c[k+42]=issue
+        let minted=issue*c[k+31]
+        c[k+31]+=minted
+        c[k+48+i]+=minted
+        let budget=min(c[k+48+i],pop*0.018*c[k+32])
+        let spend=budget/max(0.001,pop*0.018*c[k+32])
+        // Public wages circulate domestically. A shortage of domestic liquidity limits execution.
+        let workers=(pop*(0.62+c[k+4]*0.32)-c[k+7]*0.35)*(0.81+0.28*skill)*(0.8+0.20*spend)*(1.0+min(0.14,minted/pop*2.0))
+        let farm=c[k+21]
+        let extraction=c[k+22]*(1.0-conservation)
+        let science=c[k+23]
+        let social=c[k+24]
+        let defence=c[k+25]
         let climate = 0.73+rand(mut rng)*0.54
         // Forecast commands operate on a copy. No foreign decisions or random weather.
         if command==6 { climate=0.73 }
         if command==7 { climate=1.0 }
         if command==8 { climate=1.27 }
         if command==9 { climate=clamp(settings[6],0.73,1.27) }
-        let tech = 1.0+c[k+6]*0.13
-        let production = min(workers*(a/total)*1.12*tech,food*7.5*tech)*climate
+        let tech = 1.0+min(3.0,c[k+6])*0.13
+        let production = min(workers*farm*0.91*tech,food*7.5*tech)*climate
         let consumption = pop*0.19
         c[k+12] = production-consumption
         c[k+1] += c[k+12]
-        c[k+2] += min(workers*(b/total)*0.38,wood*2.7)*tech
-        c[k+3] += min(workers*(b/total)*0.19,ore*1.4)*tech
+        c[k+2] += min(workers*extraction*0.38,wood*2.7)*tech
+        c[k+3] += min(workers*extraction*0.19,ore*1.4)*tech
         // Ore is finite; forests recover and can be overharvested.
-        for p in 0..2016u64 {
+        for p in 0..8064u64 {
             let m = p*8
             if t[m+5] == (i+1).to_f64() && tiles>0.0 {
-                t[m+3] = max(0.0,t[m+3]-0.0007*(workers*b/total)/tiles)
-                t[m+2] = clamp(t[m+2]+(t[m+7]*0.65-t[m+2])*0.015-0.0004*(workers*b/total)/tiles,0.0,1.0)
+                t[m+3] = max(0.0,t[m+3]-0.0016*(workers*extraction)/tiles)
+                t[m+2] = clamp(t[m+2]+(t[m+7]*0.65-t[m+2])*0.018-0.0016*(workers*extraction)/tiles,0.0,1.0)
             }
         }
         let shortage = max(0.0,-c[k+1])/max(1.0,consumption)
         c[k+1] = max(0.0,c[k+1])
-        let welfare = min(c[k+1],pop*(e/total)*0.11)
+        let welfare = min(c[k+1],pop*social*0.11)
         c[k+1] -= welfare
-        c[k+5] = clamp(c[k+5]+(e/total-0.16)*0.13-shortage*0.12,0.0,1.0)
+        c[k+5] = clamp(c[k+5]+(social-0.16)*0.13-shortage*0.12,0.0,1.0)
         c[k+4] = clamp(c[k+4]+(c[k+5]-0.58)*0.045+(welfare/pop-0.012)*0.6-shortage*0.13,0.0,1.0)
-        let investment = min(min(c[k+2],c[k+3]*2.0),workers*d/total*0.14)
+        let investment = min(min(c[k+2],c[k+3]*2.0),workers*science*0.14)
         c[k+2] -= investment*0.6
         c[k+3] -= investment*0.5
-        c[k+8] = clamp(c[k+8]+(d/total)*0.025*c[k+4]-0.001,0.0,1.0)
+        c[k+8] = clamp(c[k+8]+science*0.025*c[k+4]-0.001,0.0,1.0)
         c[k+6] += investment/max(20.0,pop)*c[k+8]*c[k+4]*1.8
-        let recruit = min(min(c[k+2]*0.5,c[k+1]*0.4),pop*f/total*0.065*c[k+4])
+        let recruit = min(min(c[k+2]*0.5,c[k+1]*0.4),pop*defence*0.065*c[k+4])
         c[k+2] -= recruit*2.0
         c[k+1] -= recruit*0.5
         c[k+7] = clamp(c[k+7]*0.96+recruit,0.0,pop*0.25)
+        let legitimacy=c[k+4]*0.38+c[k+8]*0.32+c[k+5]*0.20+0.10*min(power,1.0)
+        let stress=0.035*shortage+0.004*reach*(1.0-autonomy)+max(0.0,c[k+34])*0.15
+        c[k+20]=clamp(c[k+20]+0.045*(legitimacy-c[k+20])-stress,0.04,0.99)
+        c[k+4]=clamp(c[k+4]-max(0.0,c[k+34]-0.008)*0.32,0.0,1.0)
+        ev[k+20]=minted
+        c[k+43]=wood
+        c[k+44]=ore
+        c[k+45]=production
+        c[k+46]=0.0
         let capacity = max(1.0,tiles*(15.0+c[k+6]*2.3))
         let growth = 0.025*(c[k+4]+0.3)*(1.0-min(1.4,pop/capacity))-shortage*0.125
         c[k] = max(0.0,pop*(1.0+growth))
@@ -238,40 +311,43 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
     if command>=6 { return }
     // Local competition: a faction chooses its best available action by relative utility.
     // Order rotates, avoiding permanent first-mover advantage.
-    for n in 0..7u64 {
-        let i = (n+turn.to_u64())%7
-        let k = i*20
+    for n in 0..16u64 {
+        let i = (n+turn.to_u64())%16
+        let k = i*64
         if c[k]<2.0 { continue }
         let pop = c[k]
-        let stance = if i==player.to_u64() { clamp(settings[5],0.0,1.0) } else { c[k+9] }
+        let base_stance = if i==player.to_u64() { clamp(settings[5],0.0,1.0) } else { c[k+9] }
+        let stance=clamp(base_stance+c[k+36]*(c[k+30]-c[k+29])*0.6,0.0,1.0)
         let need = clamp(1.0-c[k+1]/(pop*0.55),0.0,1.0)
         let expansion = best_tile(t,i,0.0,need,rng)
         let utility: f64 = 0.13
         let action: u64 = 0
-        let other: u64 = 7
+        let other: u64 = 16
         let plot: u64 = expansion
-        if expansion<2016 && c[k+2]>=8.0 && c[k+1]>=5.0 {
+        if expansion<8064 && c[k+2]>=8.0 && c[k+1]>=5.0 {
             utility = 0.22+need*0.24+clamp(pop/max(1.0,c[k+11]*14.0),0.0,1.8)*0.24+rand(mut rng)*0.14
             // Settlement competes with alternative uses of material; sparse empires expand reluctantly.
             utility -= min(0.28,c[k+11]/pop*1.2)
             if utility>0.13 { action=1 } else { utility=0.13 }
         }
-        for j in 0..7u64 {
-            let q = j*20
+        for j in 0..16u64 {
+            let q = j*64
             if j==i || c[q]<2.0 { continue }
-            let relationship = rel[i*7+j]
+            let separation=dist(c[k+10].to_u64(),c[q+10].to_u64())
+            let relationship = rel[i*16+j]
             let proximity = 1.0/(1.0+dist(c[k+10].to_u64(),c[q+10].to_u64())/220.0)
             let complementary = abs(c[k+1]/pop-c[q+1]/c[q])+abs(c[k+3]/pop-c[q+3]/c[q])
             let trade = 0.10+min(0.28,complementary*0.18)+relationship*0.19+(1.0-stance)*0.12+proximity*0.1+rand(mut rng)*0.1
-            if (j!=player.to_u64() || settings[6]>0.5) && trade>utility && relationship > -0.5 && c[k+2]>=2.0 && c[q+2]>=2.0 {
+            if (separation<1050.0 || relationship>0.15) && (j!=player.to_u64() || settings[6]>0.5) && trade>utility && relationship > -0.5 && c[k+2]>=2.0 && c[q+2]>=2.0 {
                 utility=trade
                 action=2
                 other=j
             }
+            if separation>2200.0 { continue }
             let contested = best_tile(t,i,(j+1).to_f64(),need,rng)
             let advantage = strength(c,i)/max(1.0,strength(c,j))
             let raid = 0.04+stance*0.24+need*0.22+min(0.27,advantage*0.1)-relationship*0.38+rand(mut rng)*0.15
-            if contested<2016 && raid>utility && c[k+7]>=4.0 && c[k+1]>=8.0 {
+            if (i!=player.to_u64() || settings[11]>0.5) && contested<8064 && raid>utility && c[k+7]>=4.0 && c[k+1]>=8.0 {
                 utility=raid
                 action=3
                 other=j
@@ -284,9 +360,9 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         } else if i==player.to_u64() && command==4 {
             action=1
             plot=target.to_u64()
-            if plot>=2016 || t[plot*8]==0.0 || !border(t,plot,(i+1).to_f64()) { plot=2016 }
+            if plot>=8064 || t[plot*8]==0.0 || !border(t,plot,(i+1).to_f64()) { plot=8064 }
         } else if i==player.to_u64() && command!=0 {
-            if target>=7 || target.to_u64()==i {
+            if target>=16 || target.to_u64()==i {
                 event(mut ev,i,9.0,0.0,0.0)
                 continue
             }
@@ -294,52 +370,100 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             action=command.to_u64()+1
             if action==3 { plot=best_tile(t,i,(other+1).to_f64(),need,rng) }
         }
-        if action==1 && plot<2016 && t[plot*8+5]==0.0 && c[k+2]>=8.0 && c[k+1]>=5.0 {
+        if action==1 && plot<8064 && t[plot*8+5]==0.0 && c[k+2]>=8.0 && c[k+1]>=5.0 {
             c[k+2]-=8.0
             c[k+1]-=5.0
-            let success = clamp(c[k+4]*0.65+0.2,0.15,0.95)
+            let success = clamp(c[k+4]*0.45+c[k+20]*0.32+0.16,0.15,0.95)
             if rand(mut rng)<success {
                 t[plot*8+5]=(i+1).to_f64()
                 event(mut ev,i,1.0,0.0,plot.to_f64())
-                for j in 0..7u64 {
+                for j in 0..16u64 {
                     if j!=i && border(t,plot,(j+1).to_f64()) { change_rel(mut rel,i,j,-0.085) }
                 }
             } else { event(mut ev,i,5.0,0.0,0.0) }
-        } else if action==2 && other<7 && c[other*20]>=2.0 && c[k+2]>=2.0 && c[other*20+2]>=2.0 {
-            let q=other*20
+        } else if action==2 && other<16 && c[other*64]>=2.0 && c[k+2]>=2.0 && c[other*64+2]>=2.0 {
+            let q=other*64
             c[k+2]-=2.0
             c[q+2]-=2.0
-            let consent = clamp(0.72+rel[i*7+other]*0.37-c[q+9]*0.12,0.12,0.99)
+            let consent = clamp(0.72+rel[i*16+other]*0.37-c[q+9]*0.12,0.12,0.99)
             if rand(mut rng)<consent {
                 let old_food = c[k+1]
                 let old_metal = c[k+3]
-                let transfer = min(min(abs(c[k+1]/pop-c[q+1]/c[q])*min(pop,c[q])*0.22,12.0),max(c[k+1],c[q+1])*0.12)
-                if c[k+1]/pop<c[q+1]/c[q] {
-                    c[k+1]+=transfer
-                    c[q+1]-=transfer
-                } else {
-                    c[k+1]-=transfer
-                    c[q+1]+=transfer
+                // Buy the good with the largest per-capita scarcity differential.
+                let mode=if i==player.to_u64() || other==player.to_u64() { clamp(settings[10],0.0,3.0).to_u64() } else { (turn.to_u64()+i+other)%3 }
+                let home=if other==player.to_u64() { other } else { i }
+                let away=if home==i { other } else { i }
+                let good: u64=1
+                let difference: f64=0.0
+                for h in 1..4u64 {
+                    let diff=(c[k+h]/pop-c[q+h]/c[q])*(if h==1 {1.0} else {2.0})
+                    if abs(diff)>abs(difference) { difference=diff; good=h }
                 }
-                let metal = min(min(abs(c[k+3]/pop-c[q+3]/c[q])*min(pop,c[q])*0.22,8.0),max(c[k+3],c[q+3])*0.12)
-                if c[k+3]/pop<c[q+3]/c[q] { c[k+3]+=metal; c[q+3]-=metal } else { c[k+3]-=metal; c[q+3]+=metal }
+                let seller=if difference>=0.0 { i } else { other }
+                let buyer=if seller==i { other } else { i }
+                let sk=seller*64
+                let bk=buyer*64
+                let units=min(min(pop,c[q])*abs(difference)*0.14,c[sk+good]*0.18)
+                let price=if good==1 {1.0} else {2.0}
+                let currency=if mode==0 { home } else { away }
+                let payment: f64=0.0
+                if mode==2 {
+                    let swap: u64=if good==1 { 3 } else { 1 }
+                    let ratio=if swap==1 { 2.0 } else { 0.5 }
+                    units=min(units,c[bk+swap]*0.14/ratio)
+                    payment=units*ratio
+                    c[bk+swap]-=payment
+                    c[sk+swap]+=payment
+                    ev[k+25]=swap.to_f64()
+                } else {
+                    if mode==3 {
+                        currency=buyer
+                        let richest: f64=0.0
+                        for z in 0..16u64 {
+                            let available=c[bk+48+z]*c[z*64+33]
+                            if z!=buyer && c[z*64]>=2.0 && available>richest { richest=available; currency=z }
+                        }
+                    }
+                    // If the buyer lacks the invoice currency, settle the balance in its own currency.
+                    let rate=c[currency*64+33]
+                    let amount=min(c[bk+48+currency],units*price/rate)
+                    let balance=if currency==buyer {0.0} else {min(c[bk+48+buyer],max(0.0,units*price-amount*rate)/c[bk+33])}
+                    units=(amount*rate+balance*c[bk+33])/price
+                    c[bk+48+currency]-=amount
+                    c[sk+48+currency]+=amount
+                    c[bk+48+buyer]-=balance
+                    c[sk+48+buyer]+=balance
+                    payment=amount
+                    ev[k+25]=currency.to_f64()
+                    ev[k+26]=balance
+                    c[currency*64+46]+=units*price*0.35
+                }
+                ev[k+21]=good.to_f64()
+                ev[k+22]=units*(if i==seller {-1.0} else {1.0})
+                ev[k+23]=mode.to_f64()
+                ev[k+24]=payment
+                if units<0.00001 { event(mut ev,i,12.0,other.to_f64(),0.0); continue }
+                c[sk+good]-=units
+                c[bk+good]+=units
+                c[sk+46]+=units*price
+                c[sk+35]+=units*price
                 c[k+6]+=0.016
                 c[q+6]+=0.016
                 change_rel(mut rel,i,other,0.055)
-                for j in 0..7u64 {
-                    if j!=i && j!=other && rel[j*7+other]< -0.2 {
+                for j in 0..16u64 {
+                    if j!=i && j!=other && rel[j*16+other]< -0.2 {
                         change_rel(mut rel,i,j,-0.022)
                     }
                 }
                 event(mut ev,i,2.0,other.to_f64(),c[k+1]-old_food)
                 ev[k+16]=c[k+3]-old_metal
             } else { event(mut ev,i,6.0,other.to_f64(),0.0) }
-        } else if action==3 && other<7 && plot<2016 && c[k+7]>=4.0 && c[k+1]>=8.0 {
-            let q=other*20
+        } else if action==3 && other<16 && plot<8064 && c[k+7]>=4.0 && c[k+1]>=8.0 {
+            let q=other*64
             let s=strength(c,i)
             let r=strength(c,other)*(if t[plot*8]==3.0 {1.5} else {1.0})
-            for j in 0..7u64 {
-                if j!=i && j!=other && rel[j*7+other]>0.65 { r+=strength(c,j)*0.18 }
+            for j in 0..16u64 {
+                if j!=i && j!=other && rel[j*16+other]>0.65 { r+=strength(c,j)*0.18 }
             }
             ev[k+17]=plot.to_f64()
             let win = clamp(s/max(1.0,s+r),0.05,0.95)
@@ -363,10 +487,10 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
                 c[k+4]=max(0.0,c[k+4]-0.035)
                 event(mut ev,i,7.0,other.to_f64(),0.0)
             }
-            for j in 0..7u64 {
-                if j!=i && j!=other && rel[j*7+other]>0.3 { change_rel(mut rel,i,j,-0.09) }
+            for j in 0..16u64 {
+                if j!=i && j!=other && rel[j*16+other]>0.3 { change_rel(mut rel,i,j,-0.09) }
             }
-        } else if action==4 && other<7 && c[k+2]>=4.0 && c[other*20]>=2.0 {
+        } else if action==4 && other<16 && c[k+2]>=4.0 && c[other*64]>=2.0 {
             c[k+2]-=4.0
             change_rel(mut rel,i,other,0.13)
             event(mut ev,i,8.0,other.to_f64(),0.0)
@@ -374,89 +498,70 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             event(mut ev,i,9.0,0.0,0.0)
         }
     }
+    // Currency value and domestic prices react to supply, exports, output and confidence.
+    for i in 0..16u64 {
+        let k=i*64
+        if c[k]<2.0 { continue }
+        let output=c[k]*0.70+min(c[k]*0.70,c[k+45])+min(c[k]*0.18,c[k+3]*0.3)
+        let productive=max(1.0,c[k+40]*0.86+output*0.14)
+        c[k+40]=productive
+        c[k+47]=c[k+47]*0.83+c[k+46]*0.17
+        let demand=clamp(1.0+c[k+47]*6.0/productive,1.0,2.4)
+        let target_price=clamp(c[k+31]/(1.5*productive*demand),0.15,1000.0)
+        let old=c[k+32]
+        c[k+32]+=0.24*(target_price-old)
+        c[k+34]=c[k+32]/old-1.0
+        c[k+33]=clamp((0.55+0.45*c[k+4])*demand/c[k+32],0.001,12.0)
+    }
     // A population losing its territory or subsistence eventually disperses.
-    for i in 0..7u64 {
-        let k=i*20
+    for i in 0..16u64 {
+        let k=i*64
         c[k+11]=tile_count(t,i)
         if c[k+11]==0.0 || c[k]<2.0 {
             c[k]=0.0
             c[k+7]=0.0
-            for p in 0..2016u64 {
+            for p in 0..8064u64 {
                 if t[p*8+5]==(i+1).to_f64() { t[p*8+5]=0.0 }
             }
             c[k+11]=0.0
         } else if c[k+4]<0.23 && c[k+11]>2.0 && rand(mut rng)<0.20 {
-            let far: u64=2016
+            let far: u64=8064
             let maxd: f64=-1.0
-            for p in 0..2016u64 {
+            for p in 0..8064u64 {
                 if t[p*8+5]==(i+1).to_f64() {
                     let distance=dist(p,c[k+10].to_u64())
                     if distance>maxd { maxd=distance; far=p }
                 }
             }
-            if far<2016 {
+            if far<8064 {
                 t[far*8+5]=0.0
                 c[k+11]-=1.0
                 c[k]*=0.98
                 ev[k+18]=1.0
             }
         }
-        for j in 0..7u64 {
-            if j>i { change_rel(mut rel,i,j,-rel[i*7+j]*0.012) }
+        for j in 0..16u64 {
+            if j>i { change_rel(mut rel,i,j,-rel[i*16+j]*0.012) }
         }
     }
 }
 pub fn main() {}
 
-test "deterministic terrain and valid ownership" {
-    let t=Vec.filled(16128,0.0f64)
-    let c=Vec.filled(140,0.0f64)
-    let r=Vec.filled(49,0.0f64)
-    let t2=Vec.filled(16128,0.0f64)
-    let c2=Vec.filled(140,0.0f64)
-    let r2=Vec.filled(49,0.0f64)
-    init_world(172,mut t,mut c,mut r)
-    init_world(172,mut t2,mut c2,mut r2)
-    for p in 0..2016u64 {
-        assert t[p*8]==t2[p*8]
-        assert t[p*8+5]>=0.0 && t[p*8+5]<=7.0
-        assert t[p*8]!=0.0 || t[p*8+5]==0.0
+test "policy, accounting and peace" {
+    let t=Vec.filled(64512,0.0f64)
+    let c=Vec.filled(1024,0.0f64)
+    let r=Vec.filled(256,0.0f64)
+    let ev=Vec.filled(1024,0.0f64)
+    let s: Vec<f64>=[48.0,16.0,10.0,18.0,8.0,0.3,0.0,0.0,0.03,0.6,0.0,0.0]
+    init_world(530,mut t,mut c,mut r)
+    let supply=c[31]
+    advance_world(530,1,0,16,5,s,mut t,mut c,mut r,mut ev)
+    assert c[21]>0.32 && c[21]<0.48
+    assert ev[0]==11.0
+    assert abs(c[31]-supply*1.03)<0.0001
+    for i in 0..16u64 {
+        let funds: f64=0.0
+        for j in 0..16u64 { funds+=c[j*64+48+i] }
+        assert abs(funds-c[i*64+31])<0.0001
     }
-    for i in 0..7u64 { assert c[i*20+11]>0.0 }
-}
-test "seasons preserve bounds" {
-    let t=Vec.filled(16128,0.0f64)
-    let c=Vec.filled(140,0.0f64)
-    let r=Vec.filled(49,0.0f64)
-    let ev=Vec.filled(140,0.0f64)
-    let s: Vec<f64>=[34.0,22.0,16.0,20.0,8.0,0.3,1.0]
-    init_world(66,mut t,mut c,mut r)
-    for turn in 1..13u64 {
-        advance_world(66,turn.to_u32(),0,7,0,s,mut t,mut c,mut r,mut ev)
-        for i in 0..7u64 {
-            let k=i*20
-            assert c[k]>=0.0 && c[k+1]>=0.0 && c[k+2]>=0.0 && c[k+3]>=0.0
-            assert c[k+4]>=0.0 && c[k+4]<=1.0
-            for j in 0..7u64 { assert r[i*7+j]==r[j*7+i] }
-        }
-    }
-}
-
-test "deliberate hold and weather forecast" {
-    let t=Vec.filled(16128,0.0f64)
-    let c=Vec.filled(140,0.0f64)
-    let r=Vec.filled(49,0.0f64)
-    let ev=Vec.filled(140,0.0f64)
-    let s: Vec<f64>=[34.0,22.0,16.0,20.0,8.0,0.3,0.0]
-    init_world(172,mut t,mut c,mut r)
-    advance_world(172,1,0,7,7,s,mut t,mut c,mut r,mut ev)
-    assert ev[12]==1.0 && ev[0]==0.0
-    let mean=ev[3]
-    init_world(172,mut t,mut c,mut r)
-    advance_world(172,1,0,7,5,s,mut t,mut c,mut r,mut ev)
-    assert ev[0]==11.0 && ev[3]>=mean*0.73 && ev[3]<=mean*1.27
-    assert ev[9]==c[1]
-    init_world(172,mut t,mut c,mut r)
-    advance_world(172,1,0,2016,4,s,mut t,mut c,mut r,mut ev)
-    assert ev[0]==9.0
 }
