@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+blood build --target wasm32-unknown-unknown --emit cdylib -o engine.wasm
+python3 - <<'PY'
+from pathlib import Path
+import base64
+Path('ORIGO.html').write_text(Path('index.template.html').read_text().replace('__WASM_BASE64__',base64.b64encode(Path('engine.wasm').read_bytes()).decode()))
+PY

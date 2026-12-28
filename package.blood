@@ -1,0 +1,9 @@
+Package {
+    name: "genesis"
+    version: "0.1.0"
+    entry: "genesis.main"
+    ffi: Ffi {
+        symbols: ["init_world", "advance_world"]
+        common: Link { ld_flags: ["--export-memory"] }
+    }
+}
