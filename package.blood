@@ -1,6 +1,6 @@
 Package {
     name: "genesis"
-    version: "0.3.0"
+    version: "0.4.0"
     entry: "genesis.main"
     ffi: Ffi {
         symbols: ["init_world", "advance_world"]

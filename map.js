@@ -190,6 +190,28 @@ function draw() {
       }
     }
   }
+  let routes = 0;
+  function route(i, j, tribute) {
+    if (layer || !alive(i) || !alive(j) || (!watch && i !== me && j !== me)) return;
+    routes++;
+    const [x, y] = pos(capital(i)),
+      [a, b] = pos(capital(j));
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo((x + a) / 2, (y + b) / 2 - Math.min(60, Math.abs(a - x) * 0.2), a, b);
+    ctx.strokeStyle = "#15252699";
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.setLineDash(tribute ? [14, 6] : [5, 9]);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = tribute ? "#ffab82" : "#9dffe5";
+    ctx.stroke();
+    ctx.restore();
+  }
+  for (const o of accords) route(o.a, o.b, false);
+  for (const i of ids) if (states[i].patron >= 0) route(i, states[i].patron, true);
+  if (current().fracture > 0 && !layer && !watch) for (let p of province(me)) mark(p, "#e99774c0", "!");
   for (const change of changes)
     mark(change.p, change.gain ? "#adf0bc" : "#ff9880", change.gain ? "+" : "−");
   if (order === 4 && aim < N) mark(aim, "#fff0b2", "◎");
@@ -228,9 +250,13 @@ function draw() {
   }
   $("legend").textContent = layer
     ? "Ljust = rik tillgång · skuggat = okänt"
-    : changes.length
-      ? "＋ vunnen mark   − förlorad mark"
-      : "♛ Ditt rike · skuggat land saknar rapporter";
+    : current().fracture > 0 && !watch
+      ? "! Risk för utbrytning"
+      : routes
+        ? "Grön linje · handel   /   Korall · tribut"
+        : changes.length
+          ? "＋ vunnen mark   − förlorad mark"
+          : "♛ Ditt rike · skuggat land saknar rapporter";
 }
 function zoomMap(mult) {
   zoom = clamp(zoom * mult, 1600 / W, 90);

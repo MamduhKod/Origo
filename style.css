@@ -652,3 +652,128 @@ summary {
     max-width: 80%;
   }
 }
+.cases {
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 1px solid #536059;
+  background: #253938;
+  border-radius: 10px;
+}
+.cases p {
+  padding: 10px 0;
+}
+.cases .menu {
+  padding-block: 10px;
+}
+.cases .menu b {
+  color: #f8d895;
+}
+.cases .menu small {
+  font-size: 12px;
+}
+.alarm {
+  color: #ffc7ab;
+  border-color: #ac6b50;
+  background: #553933;
+}
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.controls .menu {
+  border: 0;
+  padding: 4px 0;
+  align-items: flex-start;
+}
+.controls .menu small {
+  font-size: 12px;
+}
+.dispatch {
+  border-top: 1px solid #61442138;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+label.check {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  color: var(--fg);
+  cursor: pointer;
+}
+.check input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: var(--gold);
+  margin: 2px 0;
+}
+.check small {
+  display: block;
+}
+dialog h3 {
+  margin-top: 5px;
+}
+#panel .section {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+#panel .controls {
+  margin-bottom: 14px;
+}
+#panel h2 {
+  font-size: 23px;
+}
+#panel .seg button {
+  font-size: 12px;
+}
+@media (min-width: 891px) and (max-height: 840px) {
+  header {
+    padding-block: 10px;
+  }
+  .overview {
+    padding: 12px 0;
+  }
+  aside,
+  .paper {
+    padding: 15px;
+  }
+  .west {
+    gap: 10px;
+  }
+  #panel p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 890px) {
+  .west {
+    display: contents;
+  }
+  .mapbox {
+    order: 1;
+    width: 100%;
+  }
+  #panel {
+    order: 2;
+  }
+  .paper {
+    order: 3;
+    width: 100%;
+  }
+  nav button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 580px) {
+  .overview button {
+    padding-inline: 4px;
+  }
+  .overview b {
+    font-size: 13px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .overview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

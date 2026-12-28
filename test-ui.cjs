@@ -109,6 +109,120 @@ const { pathToFileURL } = require("node:url");
     await click("nation:4");
     assert.match(await page.innerText("#body"), /Uppskattad armé/);
     await click("close");
+
+    await page.evaluate(() => newWorld(144));
+    await click("motion:0");
+    assert.match(await page.innerText("#body"), /Lärarkåren/i);
+    await click("resolve:0:1");
+    assert.equal(await page.evaluate(() => current().programs[2]), 8);
+    await click("offer:0");
+    await click("answer:0:1");
+    assert(await page.evaluate(() => accords.some((o) => o.b === me)));
+    await click("council");
+    await click("office:2");
+    await page.check("#right3");
+    await click("appoint:2");
+    assert(await page.evaluate(() => active(me, 2, 3)));
+    await page.selectOption("#duration", "1");
+    await click("go");
+    assert(await page.evaluate(() => accords.some((o) => o.b === me && o.left === 3)));
+    const fullState = () =>
+      page.evaluate(() =>
+        JSON.stringify([turn, states, accords, Array.from(c), Array.from(r), Array.from(t)]),
+      );
+    await click("files");
+    await click("save");
+    await click("close");
+    await click("go");
+    const expected = await fullState();
+    await click("files");
+    await click("restore");
+    await click("go");
+    assert.equal(expected === (await fullState()), true, "political replay");
+    await page.evaluate(() => newWorld(144));
+    await click("council");
+    await click("laws");
+    await click("law:1");
+    await click("financeView");
+    await page.selectOption("#issue", "2");
+    await click("finance");
+    assert.match(await page.innerText("#modalTitle"), /grundlagen/);
+    await click("close");
+    assert.equal(await page.evaluate(() => policy.issue), 0);
+    await click("council");
+    await click("office:6");
+    await page.selectOption("#free", "2");
+    await click("appoint:6");
+    await page.evaluate(() => {
+      current().bodies[6].skill = 0.95;
+      assess(me);
+      render();
+    });
+    await click("financeView");
+    await page.selectOption("#issue", "2");
+    await click("finance");
+    assert.equal(await page.locator('[data-a="violate:1"]').count(), 0);
+    await click("close");
+    await page.evaluate(() => newWorld(144));
+    await click("stability");
+    await click("release");
+    await click("liberate");
+    assert(
+      await page.evaluate(
+        () =>
+          alive(16) &&
+          states[16].parent === me &&
+          rel(me, 16) > 0.5 &&
+          Math.abs(mine(0) + at(16, 0) - 180) < 1e-8,
+      ),
+    );
+    await click("neighbors");
+    await click("nation:16");
+    await click("negotiate:16");
+    await page.selectOption("#take", "1");
+    await click("send:16");
+    await page.evaluate(() => newWorld(144));
+    await click("council");
+    await click("office:2");
+    await click("appoint:2");
+    await click("motion:0");
+    await click("resolve:0:3");
+    assert.match(await page.innerText("#body"), /Tillförlitlighet/);
+    await click("resolve:0:2");
+    await click("go");
+    await page.evaluate(() => newWorld(144));
+
+    // Import a 0.3 layout without overwriting the old slot.
+    await page.evaluate(() => {
+      newWorld(144);
+      const oldC = [],
+        oldR = [];
+      for (let j = 0; j < 16; j++) {
+        oldC.push(...c.slice(96 * j, 96 * j + 64));
+        oldR.push(...r.slice(24 * j, 24 * j + 16));
+      }
+      oldC[0] = 222;
+      localStorage.setItem(
+        "origo-3",
+        JSON.stringify({
+          seed: 144,
+          turn: 5,
+          me: 0,
+          order: 0,
+          aim: 16,
+          policy,
+          previous,
+          world: [Array.from(t), oldC, oldR],
+        }),
+      );
+      localStorage.removeItem(storageKey);
+    });
+    await click("files");
+    await click("restore");
+    assert(
+      await page.evaluate(() => mine(0) === 222 && turn === 5 && !!localStorage.getItem("origo-3")),
+    );
+    await click("go");
     for (let width of [390, 800, 1024, 1360]) {
       await page.setViewportSize({ width, height: 820 });
       assert(

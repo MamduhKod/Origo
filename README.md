@@ -2,20 +2,22 @@
 
 Ett turbaserat civilisationsspel av **[Mamduh Halawa](https://github.com/MamduhKod)** · [MIT](LICENSE)
 
-Du leder ett av sexton riken på en slumpgenererad planet. Du väljer politik, ser hur rådet omsätter den i arbete och följer hur land, förtroende och välstånd förändras. Grannarna gör egna avvägningar mellan handel, expansion och anfall. Simuleringen körs lokalt i Blood, kompilerat till WebAssembly.
+Du leder ett av sexton riken på en slumpgenererad planet. Grupper i samhället vill påverka hur du styr och andra riken söker avtal eller kräver tribut. Det går att överleva genom att lämna ifrån sig mark och makt. Det går också att förlora styret medan civilisationen överlever.
 
 ## Spela utan installation
 
-Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen.
+Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
 
-1. Välj **Byt fokus**. Prova Trygg försörjning och Delegerat i Aster. Politiken gäller tills du ändrar den.
-2. Välj **Led vidare** för att låta ett år gå. Du kan också välja en säsong, tre år eller automatisk körning med paus vid varningar. Mellanslag fungerar när kartvyn har fokus.
-3. Läs rapporten under kartan. **Se utfallet** öppnar en krönika med de senaste 60 rapporterna. Jämförelsen använder samma väder och startläge för varje enskild säsong. Den mäter den direkta inhemska effekten.
-4. Öppna **Rikets råd** för att se vilka grupper som vinner inflytande och hur väl besluten genomförs. **Ekonomi** styr penningutgivning, betalning vid handel och uttag av naturresurser.
-5. Dra kartan för att flytta den. Klicka på ledigt land vid gränsen för att grunda en bosättning, eller på ett känt rike för diplomati, handel och anfall. Rådet söker handel och mark som standard. Anfall kräver din order när du leder riket.
-6. Välj **Ny värld** för ett nytt frö eller en annan utgångspunkt. Velora börjar med 38 invånare och Namar med 960. **Observera** ger alla riken självstyre och gör världen synlig. Du kan sedan ta över ett annat rike.
+### Din första mandatperiod
 
-**Spara / läs in** använder en lokal sparplats i samma app eller webbläsare om lagring tillåts. Använd samma filplats när du fortsätter. Politik, order och värld sparas. Krönikan är tillfällig. Sparfiler från 0.2 fungerar inte i 0.3.
+- I **Beslutsrum** får du motioner och förslag från grannarna. Öppna en motion för att se vem som driver den, kostnaden och vilka som kan förlora på den. Du kan avvakta tills tidsfristen löper ut.
+- I **Statsapparat** kan du själv skapa organ med egna mandat. Ge Akademin utredningsrätt och se hur den bedömer en motion. Med beslutanderätt kan den också avgöra sina egna ärenden. Läs om kompetens, kultur och grundlagar här.
+- Välj politiskt fokus och hur mycket av arbetsfördelningen du vill styra centralt. Prova **Led vidare** ett år i taget. Beslutstiden återhämtas varje säsong. **Krönika** visar utfallet och **Beslut och följder** bevarar de senaste politiska händelserna.
+- I **Omvärld** kan du förhandla, skicka spanare, erbjuda skydd mot tribut eller anfalla över en gemensam gräns. Gröna linjer på kartan visar avtal och korallfärgade visar tribut. Under **Ekonomi** finns egna valutor, reserver och uttag av råvaror.
+- **Rikets tillstånd** visar förtroende, överbelastning och risken för sönderfall. Du kan dela ut nödhjälp, demonstrera styrka eller låta en provins gå sin egen väg. Utropstecken visar hotade områden.
+- **Observera** låter alla riken fatta egna beslut. Se hur samma frö utvecklas under andra ledare eller välj en annan civilisation. **Ny värld** skapar en ny karta eller återskapar ett utgångsläge.
+
+Spara manuellt i samma app eller webbläsare och öppna filen på samma plats. Beslut, organ, avtal och politisk historik följer med. Säsongsrapporterna finns bara under pågående session. Om sparplatsen är tom kan spelet läsa ett lokalt 0.3-spel där det är åtkomligt. Då skapas de nya politiska strukturerna vid inläsning.
 
 ## Mac-app
 
@@ -30,7 +32,9 @@ Bygget använder en lokal ad hoc-signatur. Det är inte notariserat av Apple. We
 
 ## Utveckling
 
-- [main.blood](main.blood) innehåller spelmotorn. Se [MODEL.md](MODEL.md) för spelregler och gränssnitt.
+- [main.blood](main.blood) kör ekonomi, kompetens, kultur, befolkning och territoriell konkurrens via WebAssembly. Se [MODEL.md](MODEL.md) för spelregler och gränssnitt.
+- [state.js](state.js) hanterar organ, inre och yttre tryck, avtal, utbrytningar och sönderfall.
+- [leadership.js](leadership.js) innehåller beslutsrummet och de politiska verktygen.
 - [game.js](game.js) hanterar kontroller, krönika och jämförelser av simulerade utfall.
 - [map.js](map.js) ritar terräng, gränser och resurslager.
 - [index.template.html](index.template.html) och [style.css](style.css) beskriver gränssnittet.
@@ -46,6 +50,7 @@ blood lint
 ./build.sh
 node smoke.cjs
 node test-ui.cjs
+node test-world.cjs
 ```
 
-Version 0.3.0 är en sandlåda. Invånare och arméer modelleras som kontinuerliga storheter. Enskilda människor, nya utbrytarriken och formella alliansavtal ingår ännu inte.
+För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.4.0 använder sju fördefinierade områden för fraktioner och organ. Deras mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
