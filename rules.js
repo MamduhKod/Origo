@@ -3,16 +3,16 @@ const chapters = [
     "Vyer och tid",
     [
       [
-        "Karta, översikt och politik",
-        "Växla med 1, 2 och 3. Hörnknappen förstorar en panel. Esc stänger en dialog eller återgår till översikten. R öppnar regelboken.",
+        "Spelvyer",
+        "Växla mellan karta, översikt, politik och datarum med 1, 2, 3 och 4. Hörnknappen förstorar en panel. Esc stänger en dialog eller återgår till översikten. R öppnar regelboken.",
       ],
       [
         "Tid",
-        "Ett år har fyra säsonger. Led vidare går fram den valda tiden. Mellanslag fungerar från spelplanen. Automatisk körning pausar vid varningar, öppna dialoger och när du lämnar fliken.",
+        "Ett år har fyra säsonger. Led vidare går fram den valda tiden. Mellanslag fungerar från spelplanen. Med ▶ går klockan en månad i taget. Långsam tar 20 sekunder, Medium 10 och Snabb 5. Byt hastighet under spelets gång. Spelet pausar vid varningar, öppna dialoger och när du lämnar fliken.",
       ],
       [
         "Kartan",
-        "Dra för att förflytta dig. Zooma med + och − eller håll Ctrl eller ⌘ och rulla. Hem centrerar kartan. Ljusa områden i ett resurslager har rikare tillgångar. Plus och minus visar vunnen och förlorad mark.",
+        "Dra för att förflytta dig. Zooma med + och − eller håll Ctrl eller ⌘ och rulla. Hem centrerar kartan. Ljusa områden i ett resurslager har rikare tillgångar. Plus och minus visar vunnen och förlorad mark. Klicka på ett kartbesked för att centrera händelsen. Pilarna bläddrar mellan händelser.",
       ],
       [
         "Observatör",
@@ -21,6 +21,27 @@ const chapters = [
       [
         "Sparplats",
         "Spelet sparas lokalt i samma app eller webbläsare. Beslut, avtal och politisk historik följer med. Krönikans säsongsrapporter gäller sessionen. En tom sparplats kan läsa en tidigare lokal 0.3-värld.",
+      ],
+    ],
+  ],
+  [
+    "Datarum och bokföring",
+    [
+      [
+        "Perioder",
+        "Spelåret går från mars till februari. Varje säsong har tre bokföringsmånader. Först betalas förvaltningen. Sedan följer produktion, förbrukning, penningutgivning och skatt. Sist kommer handel, konflikter och förändringar i riket. Beslut gäller vid nästa berörda fas.",
+      ],
+      [
+        "Inkomster och utgifter",
+        "Varje vara och valuta har ett eget konto. Välj en rad för att se var tillskotten kom ifrån och vad som förbrukades. Förluster över lagertaket ingår i utgifterna. Beloppen avrundas efter summering.",
+      ],
+      [
+        "Trender",
+        "Klicka på en punkt för att se perioden. Diamanter markerar dina beslut. Streckade punkter gäller delperioder. Förändringar i andelar visas i procentenheter (pe). Jämförelsen med i fjol använder samma månader.",
+      ],
+      [
+        "Historik",
+        "Datarummet sparar upp till 60 spelår för det rike du följer. När du byter rike eller läser in en äldre värld utan bokföring börjar en ny serie.",
       ],
     ],
   ],
@@ -54,15 +75,19 @@ const chapters = [
     [
       [
         "Beslutstid",
-        "Ett eget besked, ett nytt organ eller en lagändring tar ett beslut. Varje säsong återkommer en fjärdedel av din beslutskapacitet. Pågående politik kräver inga nya besked.",
+        "Ett eget besked, ett nytt organ eller en lagändring tar ett beslut. En ny ram på 1–8 beslut sätts var tredje månad. Byte av inriktning, styrform, ekonomisk politik och nya order tar också ett beslut. Oanvända beslut förs inte vidare. Pågående politik kräver inga nya besked.",
       ],
       [
         "Motioner",
         "Grupper driver egna intressen. Behov, tidigare aktivitet och initiativrätt påverkar vilka motioner som når dig. Avslag och uteblivna svar minskar stödet hos avsändaren. En hel satsning gäller i åtta säsonger och en halv i fyra.",
       ],
       [
+        "Gruppernas effektivitet",
+        "För de fem produktionsområdena visas utfall per arbetare. Handel mäts i exportvärde per affär och rättskipning i granskningsstyrka per satsad valutaenhet. Ett organ med rätt att utreda eller föreslå bidrar till nästa beslutsram. Kompetens, anslag, tillit, särintressen och arbetsbelastning påverkar beredningen.",
+      ],
+      [
         "Kapacitet",
-        "Befolkning, territorium, omvärldskontakter och avtal skapar arbete. Varje organ kostar trä och tar tid att samordna. Kompetenta organ kan avlasta ledningen. Obetalda kostnader försvagar dem.",
+        "Befolkning, territorium, omvärldskontakter och avtal skapar arbete. Varje organ kostar pengar och tar tid att samordna. Kompetenta organ kan avlasta ledningen. Obetalda kostnader försvagar dem.",
       ],
       [
         "Utreda och lägga motioner",
@@ -81,6 +106,18 @@ const chapters = [
   [
     "Försörjning och ekonomi",
     [
+      [
+        "Statskassan",
+        "Skatter och nya pengar fyller kassan. Staten betalar politiska satsningar, löner, organ och expeditioner i egen valuta. Pengarna går till invånarna. Kassan ingår i rikets totala saldo. Varor används i produktion, försörjning och handel.",
+      ],
+      [
+        "Skatt och efterfrågan",
+        "Du kan beskatta inhemsk omsättning med 12, 18 eller 26 %. Högre skatt minskar arbetsinsatsen. Inhemsk användning och export ökar efterfrågan på valutan. Utrikeshandel värderas i varukorgar. Föda räknas som en varukorg per enhet, trä och malm som två.",
+      ],
+      [
+        "Finans",
+        "Kursen visar hur mycket utländsk valuta du får för en egen enhet. Den räknas om vid säsongens slut. Du ser bara riken du känner till och inga kurser från tiden före kontakt.",
+      ],
       [
         "Lager",
         "En säsongs mat motsvarar invånarnas behov utan ny skörd. Mat används också för välfärd och rekrytering. Matlagret rymmer ungefär tio säsonger.",
@@ -108,7 +145,7 @@ const chapters = [
       ],
       [
         "Avtal",
-        "Avtal byter varor i fyra säsonger. Första leveransen sker efter nästa skörd. Om någon inte kan leverera uteblir båda leveranserna och relationen försämras. Två missar avslutar avtalet. Grönt på kartan visar handel och korall visar tribut.",
+        "Avtal byter varor i fyra säsonger. Första leveransen sker i nästa omvärldsfas. Om någon inte kan leverera uteblir båda leveranserna och relationen försämras. Två missar avslutar avtalet. Grönt på kartan visar handel och korall visar tribut.",
       ],
       [
         "Order",

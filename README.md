@@ -8,9 +8,15 @@ Du leder ett av sexton riken på en slumpgenererad planet. Grupper i samhället 
 
 Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
 
-### Vyer i 0.4.1
+### Vyer i 0.5.0
 
-Välj **Karta** (1), **Översikt** (2) eller **Politik** (3). Hörnknappen växlar mellan en enskild vy och översikten. Esc stänger en dialog eller återgår till översikten. R öppnar den sökbara **regelboken**. Kameran och kartlagret följer med vid byten. Spelregler och sparformat är oförändrade sedan 0.4.0.
+Välj **Karta** (1), **Översikt** (2), **Politik** (3) eller **Datarum** (4). Hörnknappen växlar mellan en enskild vy och översikten. Esc stänger en dialog eller återgår till översikten. R öppnar den sökbara **regelboken**. Kameran och kartlagret följer med vid byten.
+
+**Datarum** visar inkomster och utgifter per vara och valuta samt trender för samhälle, styre, ekonomi och arbete. Välj en rad och klicka på en punkt för att granska en period. Historiken följer med vid sparning. Äldre världar börjar föra bok vid inläsning.
+
+Under **Ekonomi** ser du statens inkomster och utgifter i din valuta, inhemsk omsättning, export, import och handelsbalans. **Handel** visar lager och utlovade leveranser. **Finans** jämför kända valutakurser. **Grupper** visar utfall per insats och hur organ bidrar till beslutsramen.
+
+**▶** startar klockan. En månad tar 20, 10 eller 5 sekunder. Byt hastighet under körning. Det separata manuella steget gäller **Led vidare**.
 
 ### Din första mandatperiod
 
@@ -40,6 +46,8 @@ Bygget använder en lokal ad hoc-signatur. Det är inte notariserat av Apple. We
 - [state.js](state.js) hanterar organ, inre och yttre tryck, avtal, utbrytningar och sönderfall.
 - [leadership.js](leadership.js) innehåller beslutsrummet och de politiska verktygen.
 - [game.js](game.js) hanterar kontroller, krönika och jämförelser av simulerade utfall.
+- [accounts.js](accounts.js) bokför förändringar och [reports.js](reports.js) visar historiken.
+- [commerce.js](commerce.js), [clock.js](clock.js), [groups.js](groups.js) och [signals.js](signals.js) hanterar handel, tid, effektivitet och kartbesked.
 - [views.js](views.js) styr vyerna och [rules.js](rules.js) innehåller regelboken.
 - [map.js](map.js) ritar terräng, gränser och resurslager.
 - [index.template.html](index.template.html) och [style.css](style.css) beskriver gränssnittet.
@@ -56,6 +64,7 @@ blood lint
 node smoke.cjs
 node test-ui.cjs
 node test-world.cjs
+node test-accounts.cjs
 ```
 
-För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.4.1 använder sju fördefinierade områden för fraktioner och organ. Deras mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
+För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.5.0 använder sju fördefinierade områden för fraktioner och organ. Deras mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.

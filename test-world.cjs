@@ -3,7 +3,7 @@ const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
 const read = (name) => fs.readFileSync(__dirname + "/" + name);
-const code = ["game.js", "state.js"]
+const code = ["game.js", "state.js", "accounts.js", "clock.js", "groups.js", "signals.js"]
   .map((x) => read(x).toString())
   .join("\n")
   .replace("launch();", "");
@@ -30,6 +30,7 @@ function scenario() {
       assert.equal(tiles[i + 1], at(i, 11));
       assert(ids.every((j) => rel(i, j) === rel(j, i)));
       if (!alive(i)) continue;
+      assert(at(i, 14) >= -1e-8 && at(i, 14) <= at(i, 48 + i) + 1e-7, "public + private money");
       for (let h of [1, 2, 3, 7]) assert(at(i, h) >= 0);
       assert(Math.abs(sum(topics.slice(0, 5).map((j) => at(i, 21 + j))) - 1) < 1e-7);
     }

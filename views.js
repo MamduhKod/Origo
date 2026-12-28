@@ -1,5 +1,5 @@
 // View changes never advance the world, reset the camera or change a pending order.
-const layouts = ["map", "both", "politics"];
+const layouts = ["map", "both", "politics", "data"];
 const expandIcon =
   '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5M3 12v5h5m4 0h5v-5"/></svg>';
 const collapseIcon =

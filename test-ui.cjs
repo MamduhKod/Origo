@@ -20,6 +20,8 @@ const { pathToFileURL } = require("node:url");
       page.evaluate(() =>
         JSON.stringify([turn, Array.from(t), Array.from(c), Array.from(r), policy, order, aim]),
       );
+    assert.equal(await page.inputValue("#duration"), "month");
+    await page.selectOption("#duration", "4");
     const before = await state();
     const view = () => page.evaluate(() => document.body.dataset.view);
     const camera = () => page.evaluate(() => [cx, cy, zoom, layer]);
@@ -65,6 +67,50 @@ const { pathToFileURL } = require("node:url");
     assert.equal(await page.evaluate(() => turn), 4);
     assert.match(await page.innerText("#story"), /odling.*tidigare politik/s);
     console.log(await page.innerText("#story"));
+    await page.keyboard.press("4");
+    assert.equal(await view(), "data");
+    await click("report:group:trade");
+    assert.match(await page.innerText("#reports"), /I lager/);
+    await page.locator('.tradePartner button[data-a^="negotiate:"]:enabled').first().click();
+    await page.fill("#amount", "500");
+    assert(await page.locator('#modal [data-a^="send:"]').isDisabled());
+    await page.fill("#amount", "2");
+    assert(!(await page.locator('#modal [data-a^="send:"]').isDisabled()));
+    assert.match(await page.innerText("#stockPreview"), /Kvar/);
+    await click("close");
+    await click("report:group:finance");
+    assert(
+      await page.evaluate(() =>
+        financeRows(reportPeriods(3).at(-1)).every(
+          (d) =>
+            known.includes(d[4]) &&
+            Math.abs(mine(33) / at(d[4], 33) - accounts.months.at(-1).v[d[0]]) < 1e-8,
+        ),
+      ),
+    );
+    assert((await page.locator("button.fxLine").count()) > 0);
+    await click("report:group:market");
+    assert.match(await page.innerText("#reports"), /Handelsbalans/);
+    assert.match(await page.innerText("#reports"), /Skatteintäkter/);
+    await click("report:group:groups");
+    assert.equal(await page.locator(".groupLine").count(), 14);
+    await click("report:group:resources");
+    await click("report:unit:1");
+    assert.equal(await page.locator("#reports .plotHit").count(), 12);
+    await click("report:pick:0");
+    assert.match(await page.innerText("#reports"), /Ny inriktning/);
+    await click("report:pick:1");
+    assert.match(await page.innerText("#reports"), /Skörd/);
+    await click("report:key:2");
+    await click("report:mode:out");
+    assert.match(await page.innerText("#reports"), /Forskning/);
+    await click("report:unit:12");
+    assert.equal(await page.locator("#reports .plotHit").count(), 1);
+    for (const group of ["people", "state", "market", "work", "resources"]) {
+      await click("report:group:" + group);
+      assert.doesNotMatch(await page.innerText("#reports"), /NaN|undefined|Infinity/);
+    }
+    await click("view:both");
     await click("journal");
     assert.match(await page.innerText("#body"), /vädereffekt/);
     await click("close");
@@ -80,6 +126,7 @@ const { pathToFileURL } = require("node:url");
     assert.doesNotMatch(await page.innerText("#body"), /Invånare/);
     await click("order:1:" + target);
     const saved = await state();
+    const recorded = await page.evaluate(() => JSON.stringify(accounts));
     await click("view:map");
     await click("view:politics");
     await click("view:both");
@@ -94,6 +141,7 @@ const { pathToFileURL } = require("node:url");
     await click("files");
     await click("restore");
     assert.equal(saved === (await state()), true);
+    assert(await page.evaluate((data) => JSON.stringify(accounts) === data, recorded));
     await click("go");
     assert.equal(mid === (await state()), true);
     let [x, y] = await page.evaluate(() => {
@@ -117,8 +165,41 @@ const { pathToFileURL } = require("node:url");
     await page.selectOption("#choose", "1");
     await click("reset");
     assert.equal(await page.evaluate(() => mine(0)), 38);
+    await click("view:data");
+    await page.selectOption("#duration", "12");
+    await page.selectOption("#speed", "20000");
     await click("loop");
-    if (await page.evaluate(() => !!running)) await click("go");
+    assert.equal(await page.evaluate(() => turn), 0);
+    await page.selectOption("#speed", "10000");
+    await page.selectOption("#speed", "5000");
+    await page.waitForFunction(() => phase === 1, null, { timeout: 8500 });
+    await click("loop");
+    assert.equal(await page.evaluate(() => turn), 0);
+    assert.equal(await page.evaluate(() => accounts.months.length), 1);
+    await page.selectOption("#duration", "month");
+    await click("go");
+    assert.equal(await page.evaluate(() => phase), 2);
+    await click("files");
+    await click("save");
+    await click("close");
+    await click("go");
+    const closed = await page.evaluate(() =>
+      JSON.stringify([turn, phase, accounts, states, Array.from(c)]),
+    );
+    await click("files");
+    await click("restore");
+    assert.equal(await page.evaluate(() => phase), 2);
+    await click("go");
+    assert(
+      await page.evaluate(
+        (q) => q === JSON.stringify([turn, phase, accounts, states, Array.from(c)]),
+        closed,
+      ),
+      "monthly replay",
+    );
+    assert.equal(await page.evaluate(() => turn), 1);
+    assert.equal(await page.evaluate(() => accounts.months.length), 3);
+    await click("view:both");
     assert.equal(await page.evaluate(() => !!running), false);
     await page.evaluate(() => {
       newWorld(144);
@@ -148,10 +229,13 @@ const { pathToFileURL } = require("node:url");
     await click("close");
 
     await page.evaluate(() => newWorld(144));
+    const cash = await page.evaluate(() => [mine(14), mine(2)]);
     await click("motion:0");
     assert.match(await page.innerText("#body"), /Lärarkåren/i);
     await click("resolve:0:1");
     assert.equal(await page.evaluate(() => current().programs[2]), 8);
+    assert.deepEqual(await page.evaluate(() => [mine(14), mine(2)]), [cash[0] - 10, cash[1]]);
+
     await click("offer:0");
     await click("answer:0:1");
     assert(await page.evaluate(() => accords.some((o) => o.b === me)));
@@ -163,6 +247,8 @@ const { pathToFileURL } = require("node:url");
     await page.selectOption("#duration", "1");
     await click("go");
     assert(await page.evaluate(() => accords.some((o) => o.b === me && o.left === 3)));
+    assert(await page.evaluate(() => signals.some((s) => s.kind === "trade")));
+    assert((await page.locator("#eventMap circle").count()) > 0);
     const fullState = () =>
       page.evaluate(() =>
         JSON.stringify([turn, states, accords, Array.from(c), Array.from(r), Array.from(t)]),
@@ -262,7 +348,7 @@ const { pathToFileURL } = require("node:url");
     await click("go");
     for (let width of [320, 390, 800, 1024, 1360]) {
       await page.setViewportSize({ width, height: 820 });
-      for (const layout of ["map", "politics", "both"]) {
+      for (const layout of ["map", "politics", "data", "both"]) {
         await click("view:" + layout);
         if (layout === "map") {
           const box = await page.locator("#map").boundingBox();
@@ -283,6 +369,34 @@ const { pathToFileURL } = require("node:url");
         );
       }
     }
+    await page.evaluate(() => newWorld(144));
+    await click("view:data");
+    await page.selectOption("#duration", "4");
+    await click("go");
+    await page.selectOption("#duration", "1");
+    await click("go");
+    await click("report:unit:12");
+    assert.match(await page.innerText("#reports"), /Samma period i fjol/);
+    await click("report:prev");
+    await click("report:latest");
+    await page.selectOption("#speed", "5000");
+    await click("loop");
+    await page.evaluate(() => {
+      for (let n = 0; n < 12 && running; n++) simulate();
+    });
+    assert(await page.evaluate(() => summary.stop.length > 0));
+    await page.evaluate(() => newWorld(144));
+    await click("view:both");
+    await click("rule:0");
+    await click("rule:1");
+    await click("rule:0");
+    assert.equal(await page.evaluate(() => current().attention), 0);
+    await click("rule:2");
+    assert.equal(await page.evaluate(() => policy.rule), 0);
+    await click("close");
+    await page.selectOption("#duration", "1");
+    await click("go");
+    assert(await page.evaluate(() => current().attention === current().budget));
     assert.deepEqual(errors, []);
     console.log("Offline UI OK");
   } finally {

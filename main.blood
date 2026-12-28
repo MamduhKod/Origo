@@ -122,9 +122,9 @@ pub fn init_world(seed: u32, mut t: [f64], mut c: [f64], mut rel: [f64]) {
         c[k+8] = 0.12 + rand(mut rng)*0.2
         c[k+9] = rand(mut rng)
         c[k+10] = best.to_f64()
-        c[k+14] = 0.0
+        c[k+14] = pop*0.32
         c[k+16] = rand(mut rng)
-        c[k+17] = 0.0
+        c[k+17] = 0.18
         // Civil service, current allocation, institutional influence, monetary base.
         c[k+20]=0.28+rand(mut rng)*0.47
         c[k+21]=0.32
@@ -165,11 +165,17 @@ priv fn event(mut ev: [f64], id: u64, code: f64, target: f64, amount: f64) {
 @export("advance_world")
 pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u32, settings: [f64], mut t: [f64], mut c: [f64], mut rel: [f64], mut ev: [f64]) {
     if t.len()!=64512 || c.len()!=2304 || rel.len()!=576 || ev.len()!=2304 || settings.len()!=12 || player>24 { return }
-    for n in 0..2304u64 { ev[n] = 0.0 }
+    // -1 runs production, -2 resumes at foreign actions. Normal calls still run both.
+    let resume = settings[11] == -2.0
+    if !resume {
+        for n in 0..2304u64 { ev[n] = 0.0 }
+    }
     let rng = (seed.to_u64()+turn.to_u64()*9451+1)%4294967296
+    if resume { rng=ev[47].to_u64() }
     // Each living population experiences the same resource and demographic rules.
     for i in 0..24u64 {
         let k = i*96
+        if resume { continue }
         event(mut ev,i,0.0,0.0,0.0)
         if c[k] < 2.0 { continue }
         let pop = c[k]
@@ -264,10 +270,15 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let minted=issue*c[k+31]
         c[k+31]+=minted
         c[k+48+i]+=minted
-        let budget=min(c[k+48+i],pop*0.018*c[k+32])
+        // Treasury is a share of the home balance. Public spending pays residents.
+        c[k+14]+=minted
+        let budget=min(c[k+14],pop*0.018*c[k+32])
+        c[k+14]-=budget
+        ev[k+43]=budget
         let spend=budget/max(0.001,pop*0.018*c[k+32])
         // Public wages circulate domestically. A shortage of domestic liquidity limits execution.
-        let workers=(pop*(0.62+c[k+4]*0.32)-c[k+7]*0.35)*(0.81+0.28*skill-0.18*strain)*(0.8+0.20*spend)*(1.0+min(0.14,minted/pop*2.0))
+        let workers=(pop*(0.62+c[k+4]*0.32)-c[k+7]*0.35)*(0.81+0.28*skill-0.18*strain)*(0.8+0.20*spend)*(1.0-(c[k+17]-0.18)*0.45)*(1.0+min(0.14,minted/pop*2.0))
+        ev[k+46]=workers
         let farm=c[k+21]*(0.87+c[k+80]*0.36)
         let extraction=c[k+22]*(1.0-conservation)*(0.85+c[k+81]*0.45)
         let science=c[k+23]*(0.8+c[k+82]*0.6)
@@ -284,8 +295,12 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let consumption = pop*0.19
         c[k+12] = production-consumption
         c[k+1] += c[k+12]
-        c[k+2] += min(workers*extraction*0.38,wood*2.7)*tech
-        c[k+3] += min(workers*extraction*0.19,ore*1.4)*tech
+        // Accounting at the point of production, before investment and storage limits.
+        ev[k+27]=min(workers*extraction*0.38,wood*2.7)*tech
+        ev[k+28]=min(workers*extraction*0.19,ore*1.4)*tech
+        ev[k+29]=consumption+min(0.0,c[k+1])
+        c[k+2] += ev[k+27]
+        c[k+3] += ev[k+28]
         // Ore is finite; forests recover and can be overharvested.
         for p in 0..8064u64 {
             let m = p*8
@@ -322,6 +337,20 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let growth = 0.025*(c[k+4]+0.3)*(1.0-min(1.4,pop/capacity))-shortage*0.125
         c[k] = max(0.0,pop*(1.0+growth))
         c[k+13] = c[k]-pop
+        ev[k+30]=max(0.0,c[k+1]-c[k]*2.0)
+        ev[k+31]=max(0.0,c[k+2]-c[k])
+        ev[k+32]=max(0.0,c[k+3]-c[k]*0.8)
+        // Domestic final uses are valued at local prices, subject to private liquidity.
+        let meals=ev[k+29]+welfare
+        let research=investment*2.2
+        let defence_use=recruit*4.5
+        let domestic=(meals+research+defence_use)*c[k+32]
+        let cash=max(0.0,c[k+48+i]-c[k+14])
+        c[k+15]=min(domestic,cash*2.0)
+        ev[k+45]=c[k+32]*c[k+15]/max(domestic,0.000001)
+        ev[k+44]=c[k+15]
+        ev[k+42]=min(cash,c[k+15]*c[k+17])
+        c[k+14]+=ev[k+42]
         c[k+1] = min(c[k+1],c[k]*2.0)
         c[k+2] = min(c[k+2],c[k]*1.0)
         c[k+3] = min(c[k+3],c[k]*0.8)
@@ -339,6 +368,10 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         ev[k+14]=c[k+7]
         ev[k+15]=c[k+6]
         ev[k+19]=c[k+4]
+    }
+    if settings[11] == -1.0 {
+        ev[47]=rng.to_f64()
+        return
     }
     if command>=6 { return }
     // Local competition: a faction chooses its best available action by relative utility.
@@ -362,7 +395,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let action: u64 = 0
         let other: u64 = 24
         let plot: u64 = expansion
-        if expansion<8064 && c[k+2]>=8.0 && c[k+1]>=5.0 {
+        if expansion<8064 && c[k+14]>=13.0 {
             utility = 0.22+need*0.24+clamp(pop/max(1.0,c[k+11]*14.0),0.0,1.8)*0.24+rand(mut rng)*0.14
             // Settlement competes with alternative uses of material; sparse empires expand reluctantly.
             utility -= min(0.28,c[k+11]/pop*1.2)
@@ -376,7 +409,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             let proximity = 1.0/(1.0+dist(c[k+10].to_u64(),c[q+10].to_u64())/220.0)
             let complementary = abs(c[k+1]/pop-c[q+1]/c[q])+abs(c[k+3]/pop-c[q+3]/c[q])
             let trade = 0.10+min(0.28,complementary*0.18)+relationship*0.19+(1.0-stance)*0.12+proximity*0.1+rand(mut rng)*0.1
-            if (separation<1050.0 || relationship>0.15) && (j!=player.to_u64() || settings[6]>0.5) && trade>utility && relationship > -0.5 && c[k+2]>=2.0 && c[q+2]>=2.0 {
+            if (separation<1050.0 || relationship>0.15) && (j!=player.to_u64() || settings[6]>0.5) && trade>utility && relationship > -0.5 && c[k+14]>=2.0 && c[q+14]>=2.0 {
                 utility=trade
                 action=2
                 other=j
@@ -388,7 +421,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             let perceived=max(0.25,1.0+uncertainty*(hash(rng,i,j)-0.5)*2.0+c[q+79])
             let advantage = strength(c,i)/max(1.0,strength(c,j)*perceived)
             let raid = 0.04+c[q+76]*0.34/perceived+stance*0.24+need*0.22+min(0.27,advantage*0.1)-relationship*0.38+rand(mut rng)*0.15
-            if c[k+75]<0.5 && c[k+78]==0.0 && c[q+78]!=(i+1).to_f64() && (i!=player.to_u64() || settings[11]>0.5) && contested<8064 && raid>utility && c[k+7]>=4.0 && c[k+1]>=8.0 {
+            if c[k+75]<0.5 && c[k+78]==0.0 && c[q+78]!=(i+1).to_f64() && (i!=player.to_u64() || settings[11]>0.5) && contested<8064 && raid>utility && c[k+7]>=4.0 && c[k+14]>=8.0 {
                 utility=raid
                 action=3
                 other=j
@@ -412,9 +445,8 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             if action==3 && (c[k+75]>0.5 || c[k+78]>0.0 || c[other*96+78]==(i+1).to_f64()) { event(mut ev,i,9.0,0.0,0.0); continue }
             if action==3 { plot=best_tile(t,i,(other+1).to_f64(),need,rng) }
         }
-        if action==1 && plot<8064 && t[plot*8+5]==0.0 && c[k+2]>=8.0 && c[k+1]>=5.0 {
-            c[k+2]-=8.0
-            c[k+1]-=5.0
+        if action==1 && plot<8064 && t[plot*8+5]==0.0 && c[k+14]>=13.0 {
+            c[k+14]-=13.0
             let success = clamp(c[k+4]*0.45+c[k+20]*0.32+0.16,0.15,0.95)
             if rand(mut rng)<success {
                 t[plot*8+5]=(i+1).to_f64()
@@ -423,10 +455,12 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
                     if j!=i && border(t,plot,(j+1).to_f64()) { change_rel(mut rel,i,j,-0.085) }
                 }
             } else { event(mut ev,i,5.0,0.0,0.0) }
-        } else if action==2 && other<24 && c[other*96]>=2.0 && c[k+2]>=2.0 && c[other*96+2]>=2.0 {
+        } else if action==2 && other<24 && c[other*96]>=2.0 && c[k+14]>=2.0 && c[other*96+14]>=2.0 {
             let q=other*96
-            c[k+2]-=2.0
-            c[q+2]-=2.0
+            c[k+14]-=2.0
+            c[q+14]-=2.0
+            ev[k+39]+=2.0
+            ev[q+39]+=2.0
             let consent = clamp(0.72+rel[i*24+other]*0.37-c[q+9]*0.12,0.12,0.99)
             if rand(mut rng)<consent {
                 let old_food = c[k+1]
@@ -456,6 +490,8 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
                     payment=units*ratio
                     c[bk+swap]-=payment
                     c[sk+swap]+=payment
+                    ev[sk+32+swap]+=payment
+                    ev[bk+35+swap]+=payment
                     ev[k+25]=swap.to_f64()
                 } else {
                     if mode==3 {
@@ -468,13 +504,19 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
                     }
                     // If the buyer lacks the invoice currency, settle the balance in its own currency.
                     let rate=c[currency*96+33]
-                    let amount=min(c[bk+48+currency],units*price/rate)
-                    let balance=if currency==buyer {0.0} else {min(c[bk+48+buyer],max(0.0,units*price-amount*rate)/c[bk+33])}
+                    let available=max(0.0,c[bk+48+currency]-(if currency==buyer { c[bk+14] } else { 0.0 }))
+                    let amount=min(available,units*price/rate)
+                    let balance=if currency==buyer {0.0} else {min(max(0.0,c[bk+48+buyer]-c[bk+14]),max(0.0,units*price-amount*rate)/c[bk+33])}
                     units=(amount*rate+balance*c[bk+33])/price
                     c[bk+48+currency]-=amount
                     c[sk+48+currency]+=amount
                     c[bk+48+buyer]-=balance
                     c[sk+48+buyer]+=balance
+                    // Gross receipts and expenditure per denomination, including split payments.
+                    ev[sk+48+currency]+=amount
+                    ev[bk+72+currency]+=amount
+                    ev[sk+48+buyer]+=balance
+                    ev[bk+72+buyer]+=balance
                     payment=amount
                     ev[k+25]=currency.to_f64()
                     ev[k+26]=balance
@@ -487,6 +529,8 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
                 if units<0.00001 { event(mut ev,i,12.0,other.to_f64(),0.0); continue }
                 c[sk+good]-=units
                 c[bk+good]+=units
+                ev[bk+32+good]+=units
+                ev[sk+35+good]+=units
                 c[sk+46]+=units*price
                 c[sk+35]+=units*price
                 c[k+6]+=0.016
@@ -500,7 +544,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
                 event(mut ev,i,2.0,other.to_f64(),c[k+1]-old_food)
                 ev[k+16]=c[k+3]-old_metal
             } else { event(mut ev,i,6.0,other.to_f64(),0.0) }
-        } else if action==3 && other<24 && plot<8064 && c[k+7]>=4.0 && c[k+1]>=8.0 {
+        } else if action==3 && other<24 && plot<8064 && c[k+7]>=4.0 && c[k+14]>=8.0 {
             let q=other*96
             let s=strength(c,i)
             let r=strength(c,other)*(1.0-0.35*c[q+76])*(if t[plot*8]==3.0 {1.5} else {1.0})
@@ -509,12 +553,14 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             }
             ev[k+17]=plot.to_f64()
             let win = clamp(s/max(1.0,s+r),0.05,0.95)
-            c[k+1]-=8.0
+            c[k+14]-=8.0
             change_rel(mut rel,i,other,-0.25)
             if rand(mut rng)<win {
                 let loot=min(c[q+1]*0.2,25.0)
                 c[q+1]-=loot
                 c[k+1]+=loot
+                ev[k+40]+=loot
+                ev[q+41]+=loot
                 c[q+7]*=0.76
                 c[k+7]*=0.9
                 c[q]*=0.975
@@ -532,8 +578,8 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             for j in 0..24u64 {
                 if j!=i && j!=other && rel[j*24+other]>0.3 { change_rel(mut rel,i,j,-0.09) }
             }
-        } else if action==4 && other<24 && c[k+2]>=4.0 && c[other*96]>=2.0 {
-            c[k+2]-=4.0
+        } else if action==4 && other<24 && c[k+14]>=4.0 && c[other*96]>=2.0 {
+            c[k+14]-=4.0
             change_rel(mut rel,i,other,0.13)
             event(mut ev,i,8.0,other.to_f64(),0.0)
         } else if i==player.to_u64() && command>0 && command!=5 {
@@ -544,11 +590,11 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
     for i in 0..24u64 {
         let k=i*96
         if c[k]<2.0 { continue }
-        let output=c[k]*0.70+min(c[k]*0.70,c[k+45])+min(c[k]*0.18,c[k+3]*0.3)
+        let output=c[k]*0.70+min(c[k]*0.70,c[k+45])+min(c[k]*0.18,c[k+15]/max(0.15,c[k+32])*0.65)
         let productive=max(1.0,c[k+40]*0.86+output*0.14)
         c[k+40]=productive
         c[k+47]=c[k+47]*0.83+c[k+46]*0.17
-        let demand=clamp(1.0+c[k+47]*6.0/productive,1.0,2.4)
+        let demand=clamp(0.9+(c[k+47]*6.0+c[k+15]/max(0.15,c[k+32])*0.56)/productive,1.0,2.4)
         let target_price=clamp(c[k+31]/(1.5*productive*demand),0.15,1000.0)
         let old=c[k+32]
         c[k+32]+=0.24*(target_price-old)

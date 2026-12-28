@@ -1154,3 +1154,961 @@ body[data-view="politics"] #panel .controls {
     min-width: 93px;
   }
 }
+/* Time controls and the accounts view */
+.autoplay,
+.manual {
+  display: flex;
+  align-items: stretch;
+}
+.time :is(.autoplay, .manual) > * {
+  padding: 7px 10px;
+  font-size: 13px;
+  min-width: 0;
+}
+.time :is(.autoplay, .manual) > :first-child {
+  border-radius: 8px 0 0 8px;
+}
+.time :is(.autoplay, .manual) > :last-child {
+  border-radius: 0 8px 8px 0;
+}
+#play {
+  color: var(--gold);
+  width: 38px;
+  border-right: none;
+}
+#play[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--green);
+}
+header {
+  gap: 12px;
+}
+#reports,
+body[data-view="data"] main > .overview,
+body[data-view="data"] main > .grid {
+  display: none;
+}
+body[data-view="data"] #reports {
+  display: block;
+}
+body[data-view="data"] main {
+  max-width: 1390px;
+}
+.roomTitle,
+.chartHead,
+.reportChoices,
+.browse,
+.reportFoot,
+.balance,
+.plotCaption,
+.flowRow,
+.flowTitle,
+.bookNote {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.roomTitle,
+.chartHead,
+.reportFoot,
+.plotCaption,
+.flowRow,
+.flowTitle {
+  justify-content: space-between;
+}
+.roomTitle {
+  padding: 28px 0 22px;
+}
+.roomTitle h1 {
+  font-size: 34px;
+}
+.reportChoices {
+  gap: 2px;
+  background: #0e2021;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px;
+}
+.reportChoices button {
+  font-size: 13px;
+  border: 1px solid transparent;
+  color: var(--dim);
+  background: none;
+  padding: 7px 10px;
+  flex: auto;
+}
+.roomTitle .reportChoices button {
+  padding-inline: 19px;
+}
+.reportChoices button[aria-pressed="true"],
+.reportChoices button:hover {
+  border-color: #5b6b5b;
+  background: #2c4140;
+  color: var(--gold);
+}
+.browse {
+  gap: 6px;
+}
+.browse div {
+  text-align: center;
+  min-width: 148px;
+}
+.browse small {
+  display: block;
+}
+.browse button:not(.link) {
+  font: 21px/1 Georgia;
+  padding: 6px 12px;
+}
+.roomGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+}
+.reportLeft,
+.reportRight {
+  background: #192b2e;
+  border: 1px solid #385051;
+  border-radius: 16px;
+  padding: 22px;
+  min-width: 0;
+}
+.books {
+  margin-top: 20px;
+}
+.bookLine {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr 1.1fr 1.15fr;
+  align-items: center;
+  text-align: right;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  gap: 4px;
+  padding: 13px 10px;
+  font-size: 14px;
+}
+.bookLine > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.metrics .bookLine {
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+}
+.bookLine > :first-child {
+  text-align: left;
+}
+.bookLine[aria-pressed="true"] {
+  background: #ecca8710;
+  box-shadow: inset 3px 0 var(--gold);
+}
+.bookLine[aria-pressed="true"] > :first-child {
+  color: var(--gold);
+}
+.bookLine.bookHead {
+  font-size: 12px;
+  color: var(--dim);
+  padding-block: 7px;
+}
+.tinyTrend {
+  display: block;
+  width: 60px;
+  height: 20px;
+  margin-top: 3px;
+  color: #90bcb1;
+}
+.reportFoot {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.balance {
+  font: 24px/1.35 Georgia;
+  margin-top: 8px;
+}
+.balance span {
+  color: #93a9a7;
+}
+.balance b {
+  font: 500 15px/1.4 system-ui;
+}
+.plotFrame {
+  margin: 28px 14px 10px 68px;
+}
+.plot {
+  position: relative;
+  height: 184px;
+}
+.plot > svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+}
+.plot > span {
+  position: absolute;
+  transform: translateY(-50%);
+  right: calc(100% + 15px);
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.plotHit {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  top: 0;
+  height: 100%;
+  background: none;
+  max-width: 64px;
+}
+.plotHit:hover {
+  background: #d6e8d514;
+}
+.plotHit i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #ecca87;
+  background: #192b2e;
+  position: absolute;
+  left: 50%;
+  top: var(--dot);
+  transform: translate(-50%, -50%);
+}
+.plotHit[aria-pressed="true"] i,
+.plotHit:hover i {
+  background: var(--gold);
+  box-shadow: 0 0 0 5px #ecca8725;
+}
+.plotHit[aria-pressed="true"]:before,
+.plotHit:hover:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dashed #ecca8780;
+}
+.marked:after {
+  content: "◆";
+  color: #87d8c5;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: -16px;
+  font-size: 11px;
+}
+.xLabels {
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dim);
+  gap: 6px;
+}
+.plotCaption {
+  font-size: 13px;
+  color: var(--gold);
+  min-height: 20px;
+  margin: 12px 0;
+}
+.plotCaption span:first-child {
+  color: #87d8c5;
+}
+.flowPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.flowTitle {
+  font: 19px Georgia;
+  margin-bottom: 12px;
+}
+.flowTitle b {
+  font: 550 16px system-ui;
+}
+.flowRow {
+  padding: 8px 0;
+  position: relative;
+  font-size: 13px;
+  color: var(--dim);
+  gap: 4px;
+}
+.flowRow b {
+  font-weight: 500;
+  color: var(--fg);
+}
+.flowRow:after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  background: var(--green);
+  width: var(--share);
+  height: 2px;
+  opacity: 0.5;
+}
+.flowPair section + section .flowRow:after {
+  background: var(--red);
+}
+.bookMarks,
+.initial {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.bookNote {
+  font-size: 14px;
+  padding-top: 4px;
+}
+.bookNote small {
+  min-width: 42px;
+}
+@media (max-width: 1470px) {
+  header {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .views button {
+    padding-inline: 7px;
+  }
+  nav button {
+    padding-inline: 5px;
+  }
+  .logo i {
+    display: none;
+  }
+  .time {
+    margin-left: auto;
+    gap: 7px;
+  }
+}
+@media (max-width: 1280px) {
+  nav {
+    order: 3;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    gap: 10px;
+  }
+  nav button {
+    padding: 2px 8px;
+  }
+  header {
+    gap: 6px;
+    padding-block: 8px;
+  }
+  .reportLeft,
+  .reportRight {
+    padding: 16px;
+  }
+  .reportChoices button {
+    padding-inline: 6px;
+  }
+  .bookLine {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 1060px) {
+  .roomGrid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .roomTitle {
+    flex-wrap: wrap;
+    padding: 16px 0;
+  }
+  .roomTitle h1 {
+    font-size: 26px;
+  }
+  .roomTitle .reportChoices button {
+    padding-inline: 10px;
+  }
+  .tinyTrend {
+    display: none;
+  }
+  .bookLine {
+    padding-block: 10px;
+  }
+  .books {
+    margin-top: 10px;
+  }
+  .reportFoot {
+    display: none;
+  }
+  .views svg {
+    display: none;
+  }
+}
+@media (max-width: 925px) {
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+  }
+  .views {
+    justify-self: end;
+  }
+  nav {
+    order: 3;
+    grid-column: 1/3;
+    justify-content: space-around;
+    gap: 4px;
+  }
+  .time {
+    grid-column: 1/3;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+  }
+  .browse {
+    justify-content: center;
+    width: 100%;
+  }
+}
+@media (max-width: 575px) {
+  .time :is(.autoplay, .manual) > * {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .time {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+  .views button {
+    padding: 5px 4px;
+    font-size: 12px;
+  }
+  .time #date {
+    font-size: 14px;
+    margin: 0;
+  }
+  #play {
+    width: 29px;
+  }
+  nav button {
+    padding-inline: 4px;
+  }
+  .reportLeft,
+  .reportRight {
+    padding: 12px;
+  }
+  .roomTitle {
+    gap: 8px;
+  }
+  .roomTitle .eyebrow {
+    letter-spacing: 0.5px;
+    font-size: 10px;
+  }
+  .roomTitle h1 {
+    font-size: 23px;
+  }
+  .roomTitle .reportChoices button,
+  .reportChoices button {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+  .reportChoices {
+    gap: 0;
+    padding: 2px;
+    flex-wrap: wrap;
+  }
+  .bookLine {
+    font-size: 12px;
+    padding: 9px 5px;
+    line-height: 1.3;
+  }
+  .chartHead h2 {
+    font-size: 20px;
+  }
+  .chartHead {
+    flex-wrap: wrap;
+  }
+  .plot {
+    height: 133px;
+  }
+  .plotFrame {
+    margin: 21px 12px 4px 58px;
+  }
+  .plot > span,
+  .xLabels {
+    font-size: 10px;
+  }
+  .flowPair {
+    gap: 12px;
+  }
+  .flowTitle {
+    font-size: 16px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .flowTitle b,
+  .flowRow {
+    font-size: 12px;
+  }
+  .flowRow {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 444px) {
+  .time {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .time .manual {
+    grid-column: 1/3;
+  }
+  .manual button,
+  .manual select {
+    flex: auto;
+  }
+  .roomTitle .eyebrow {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .logo {
+    display: none;
+  }
+  .views {
+    grid-column: 1/3;
+    justify-self: stretch;
+  }
+  .views button {
+    flex: 1;
+  }
+  .reportLeft,
+  .reportRight {
+    padding: 8px;
+  }
+  .reportChoices button {
+    font-size: 11px;
+    padding-inline: 3px;
+  }
+}
+
+#play {
+  display: grid;
+  place-items: center;
+}
+#play svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.reportWarning {
+  margin: 0 0 16px;
+}
+.compared {
+  display: block;
+  margin-bottom: 12px;
+}
+.plotHit.unfinished i {
+  border-style: dashed;
+  background: #17292b;
+}
+.balance {
+  flex-wrap: wrap;
+}
+@media (max-width: 575px) {
+  .plotHit {
+    max-width: 31px;
+  }
+  .balance {
+    font-size: 20px;
+    gap: 7px;
+  }
+}
+#reports > .reportChoices {
+  margin-top: 20px;
+  max-width: 860px;
+}
+#reports > .reportChoices button {
+  font-size: 14px;
+}
+.supplyLine,
+.fxLine {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  font-size: 14px;
+  gap: 6px;
+  padding: 8px 3px;
+  text-align: right;
+}
+.supplyLine {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.fxLine {
+  grid-template-columns: 1.55fr 1fr 1fr 1fr;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+}
+.fxLine[aria-pressed="true"] {
+  color: var(--gold);
+  background: #ecca8710;
+  box-shadow: inset 3px 0 var(--gold);
+}
+.fxLine > span,
+.supplyLine > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fxLine > span:first-child,
+.supplyLine > span:first-child {
+  text-align: left;
+  padding-left: 6px;
+}
+.tableLabel {
+  color: var(--dim);
+  font-size: 12px;
+}
+.fxTitle {
+  margin: 19px 0 4px;
+  font: 20px Georgia;
+}
+.stockPanel {
+  border-radius: 11px;
+  background: #102124;
+  padding: 13px;
+  margin: 12px 0;
+}
+.reportLeft .stockPanel {
+  margin-top: 0;
+}
+.stockPanel small {
+  display: block;
+  color: var(--dim);
+  padding: 8px 3px 0;
+}
+.supplyLine + .supplyLine {
+  border-top: 1px solid var(--line);
+}
+.shortfall {
+  color: var(--red);
+}
+.offered {
+  color: var(--gold);
+}
+.tradePartner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  gap: 6px;
+}
+.tradeAgreement {
+  margin: 15px 0;
+}
+.tradePartner .partnerName {
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 5px 0;
+}
+.tradePartner small {
+  display: block;
+  margin-top: 3px;
+}
+.tradeFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  align-items: end;
+}
+.tradeFields label {
+  margin: 0;
+}
+.tradeFields input,
+.tradeFields select {
+  width: 100%;
+  margin: 4px 0 8px;
+  min-height: 43px;
+}
+.tradeHeading {
+  margin: 14px 0;
+}
+@media (max-width: 780px) {
+  #reports > .reportChoices {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 10px;
+  }
+  #reports > .reportChoices button {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+}
+@media (max-width: 575px) {
+  .stockPanel {
+    padding: 9px;
+  }
+  .supplyLine,
+  .fxLine {
+    font-size: 12px;
+    padding: 7px 0;
+    gap: 3px;
+  }
+  .tradeFields label,
+  .tradeFields input,
+  .tradeFields select {
+    font-size: 12px;
+  }
+  .tradeFields {
+    gap: 4px 7px;
+  }
+  .tradePartner button {
+    font-size: 13px;
+  }
+}
+
+.calendar {
+  display: grid;
+  position: relative;
+  min-width: 110px;
+  padding: 3px 0 6px;
+}
+.calendar #date {
+  font-size: 17px;
+}
+#clockBar,
+.calendar:before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+}
+.calendar:before {
+  width: 100%;
+  background: #405353;
+}
+#decisionCount {
+  font-size: 12px;
+  padding: 7px;
+  white-space: nowrap;
+}
+#reports > .reportChoices {
+  max-width: 970px;
+}
+.groupLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  gap: 12px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 13px 3px;
+  font-size: 14px;
+}
+.groupLine small {
+  display: block;
+  color: var(--dim);
+  margin-top: 4px;
+  font-weight: 400;
+}
+.groupLine strong {
+  text-align: right;
+  min-width: 75px;
+  color: var(--gold);
+}
+.groupCard {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#eventMap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#signals {
+  position: absolute;
+  display: flex;
+  bottom: 53px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: stretch;
+  max-width: 78%;
+  width: max-content;
+  border: 1px solid var(--signal);
+  border-radius: 11px;
+  box-shadow: 0 6px 24px #0005;
+  background: #0d2226f2;
+}
+#signals:empty {
+  display: none;
+}
+#signals button {
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  color: var(--fg);
+  padding: 7px 12px;
+}
+#signals .changeEvent {
+  font-size: 22px;
+  color: var(--signal);
+}
+#signals button:hover {
+  background: #ffffff14;
+}
+#signals span {
+  display: block;
+  font-size: 11px;
+  color: var(--signal);
+}
+@media (max-width: 1540px) {
+  header {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  nav {
+    order: 3;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+    gap: 12px;
+  }
+  nav button {
+    padding: 1px 9px;
+  }
+  header {
+    padding-block: 8px;
+  }
+  .time {
+    margin-left: auto;
+    gap: 7px;
+  }
+}
+@media (max-width: 1170px) {
+  .views svg {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .time {
+    grid-column: 1/3;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .views {
+    justify-self: end;
+  }
+  nav {
+    grid-column: 1/3;
+  }
+}
+@media (max-width: 780px) {
+  #signals {
+    bottom: 59px;
+    max-width: 73%;
+  }
+  #signals button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  body[data-view="map"] #mapNotice {
+    bottom: 9px;
+  }
+  body[data-view="map"] .mapbox:has(#mapNotice:not(:empty)) #legend {
+    display: none;
+  }
+  .calendar {
+    min-width: 78px;
+  }
+  .calendar #date {
+    font-size: 14px;
+  }
+  .calendar small {
+    font-size: 10px;
+  }
+  nav button {
+    padding: 1px 4px;
+  }
+  nav {
+    gap: 2px;
+  }
+}
+@media (max-width: 625px) {
+  .time {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+  }
+  .time .manual {
+    grid-column: 1/4;
+    display: flex;
+  }
+  .manual button,
+  .manual select {
+    flex: auto;
+  }
+  .time :is(.autoplay, .manual) > * {
+    padding: 5px;
+    font-size: 12px;
+  }
+  #decisionCount {
+    font-size: 11px;
+    padding: 5px;
+  }
+  .time {
+    gap: 4px;
+  }
+  #play {
+    width: 27px;
+  }
+  .calendar {
+    min-width: 0;
+  }
+  .calendar #date {
+    white-space: normal;
+  }
+}
+@media (max-width: 365px) {
+  .views {
+    justify-self: stretch;
+  }
+  .calendar #date {
+    font-size: 12px;
+  }
+  .time .autoplay select {
+    max-width: 100px;
+  }
+  #reports > .reportChoices button {
+    font-size: 11px;
+  }
+}
+
+.localAccounts {
+  margin-top: 16px;
+}
+.localAccounts h3 {
+  margin: 10px 0;
+}

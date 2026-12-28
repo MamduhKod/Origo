@@ -49,7 +49,10 @@ const domains = [
   topics = domains.map((_, j) => j),
   unit = (x) => clamp(x, 0, 1),
   field = (i, j, v) => (c[i * 96 + j] = v),
-  add = (i, j, v) => field(i, j, at(i, j) + v),
+  add = (i, j, v, category = "Provinsdelning") => {
+    if (i === me && stockKey(j)) post(j, v, category);
+    return field(i, j, at(i, j) + v);
+  },
   adjust = (i, j, v) => field(i, j, unit(at(i, j) + v)),
   rel = (i, j) => r[i * M + j],
   bond = (i, j, v) => (r[i * M + j] = r[j * M + i] = clamp(rel(i, j) + v, -1, 1)),
@@ -138,7 +141,7 @@ function setupPolities() {
   states = ids.map(polity);
   for (const i of ids.filter(alive)) {
     assess(i);
-    states[i].attention = states[i].limit;
+    refreshBudget(i);
     compose(i);
   }
   for (const i of ids.filter(alive)) approach(i);
@@ -237,16 +240,11 @@ function assess(i) {
     0.32 * g.debts;
   const stress = unit((g.load - g.staff) / Math.max(1, g.staff));
   g.limit = clamp(
-    Math.round(
-      2.7 +
-        at(i, 20) +
-        sum(topics.map((j) => quality(i, j) * (active(i, j, 0) + active(i, j, 1)))) -
-        2 * stress,
-    ),
+    Math.round(2.7 + at(i, 20) + sum(topics.map((j) => preparation(i, j))) - 2 * stress),
     1,
     8,
   );
-  g.attention = Math.min(g.limit, g.attention);
+  g.budget ??= g.limit;
   g.court = courtPower(i);
   field(i, 72, stress);
   field(
@@ -344,7 +342,7 @@ const titles = [
   "Säkra kommande skördar",
   "Utöka gruvdriften",
   "Finansiera lärlingsplatser",
-  "Dela ut mat ur lagren",
+  "Finansiera matstöd",
   "Rusta gränsförsvaret",
   "Skicka handelsdelegationer",
   "Ge lagen en egen väktare",
@@ -412,11 +410,11 @@ function measure(i, j) {
 function resolve(i, m, mode) {
   const g = states[i],
     j = m.j,
-    k = j === 3 && !m.petition ? 1 : 2;
+    k = 14;
   if (!g.motions.includes(m)) return false;
   if (mode === 3) {
-    if (!topics.some((k) => active(i, k, 0)) || m.read || at(i, 2) < 1) return false;
-    add(i, 2, -1);
+    if (!topics.some((k) => active(i, k, 0)) || m.read || at(i, 14) < 1) return false;
+    add(i, 14, -1, "Utredning");
     m.read = true;
     m.analyst = topics.filter((k) => active(i, k, 0)).sort((a, b) => quality(i, b) - quality(i, a))[0];
     m.end += 2;
@@ -441,7 +439,7 @@ function resolve(i, m, mode) {
     amount = half ? 0.5 : 1;
   const indicator = m.petition ? 7 : j;
   g.follow.push({ end: turn + duration, j, indicator, initial: measure(i, indicator) });
-  add(i, k, -cost);
+  add(i, k, -cost, m.petition ? "Nytt mandat" : titles[j]);
   g.programs[j] = turn + duration;
   g.loyal[j] = unit(g.loyal[j] + 0.19 * amount);
   g.strength[j] = unit(g.strength[j] + 0.06 * amount);
@@ -481,7 +479,7 @@ function resolve(i, m, mode) {
     if (majority(i, 2)) g.laws[2] = true;
     g.confidence = unit(g.confidence + 0.04 * amount);
   }
-  note(i, titles[j] + " · " + cost + " " + goods[k] + ". " + factions[j] + " stärktes.");
+  note(i, titles[j] + " · " + cost + " " + coins[i] + ". " + factions[j] + " stärktes.");
   assess(i);
   return true;
 }
@@ -489,11 +487,11 @@ function administer(i) {
   const g = states[i];
   assess(i);
   let bill = g.drain,
-    paid = Math.min(bill, at(i, 2));
-  add(i, 2, -paid);
+    paid = Math.min(bill, at(i, 14));
+  add(i, 14, -paid, "Förvaltning");
   g.paid = bill ? paid / bill : 1;
   g.debts = clamp(g.debts * 0.78 + 1 - g.paid, 0, 4);
-  if (g.attention < g.limit) g.attention = Math.min(g.limit, g.attention + Math.max(0.25, g.limit / 4));
+  // The decision budget is renewed at the season boundary.
   if (g.patron >= 0 && !alive(g.patron)) {
     g.patron = -1;
     note(i, "Beskyddaren föll. Vi är självständiga igen.", true);
@@ -503,7 +501,7 @@ function administer(i) {
     if (m.end <= turn) resolve(i, m, 0);
     else if (!isHuman(i) || (active(i, m.j, 3) && turn >= m.born + 2)) {
       let vote = tendency(i, m.j),
-        money = at(i, m.j === 3 && !m.petition ? 1 : 2),
+        money = at(i, 14),
         cost = m.petition ? 3 : projectCost(i, m.j);
       resolve(i, m, vote > 0.54 && money > cost * 1.35 ? 1 : vote > 0.45 && money > cost ? 2 : 0);
     }
@@ -516,26 +514,28 @@ function administer(i) {
       .sort((a, b) => v[b] + g.strength[b] - v[a] - g.strength[a])[0];
     if (
       j != null &&
-      at(i, 2) > 12 + bill * 4 &&
+      at(i, 14) > 12 + bill * 4 &&
       g.strength[j] + v[j] > 0.58 &&
       g.bodies.filter(Boolean).length < 1 + at(i, 11) / 23 + at(i, 20) * 2
-    )
+    ) {
+      add(i, 14, -3, "Inrättande av organ");
       appoint(i, j, j === 6 ? 17 : at(i, 39) > 0.45 ? 15 : 7, 1, 0.25 + at(i, 39) * 0.65);
+    }
     if (g.debts > 2) {
       let b = g.bodies.findIndex(Boolean);
       if (b >= 0) appoint(i, b, 0, 0, 0);
     }
     if (g.court > 0.25 && at(i, 9) < 0.38) g.laws[0] = true;
-    if (g.bluff <= turn && at(i, 76) > 0.44 && at(i, 2) > 4) {
+    if (g.bluff <= turn && at(i, 76) > 0.44 && at(i, 14) > 4) {
       g.bluff = turn + 5;
-      add(i, 2, -3);
+      add(i, 14, -3, "Styrkedemonstration");
     }
   }
   if (g.patron >= 0) {
     const j = g.patron;
     let due = Math.min(at(i, 2), at(i, 0) * 0.007);
-    add(i, 2, -due);
-    add(j, 2, due);
+    add(i, 2, -due, "Tribut");
+    add(j, 2, due, "Tribut");
     if (!isHuman(i) && power(i) > power(j) * 0.82 && g.confidence > 0.52) sever(i);
   }
   assess(i);
@@ -688,11 +688,12 @@ function deliveries() {
         [a, b, x, qty],
         [b, a, y, back],
       ]) {
-        add(from, h, -n);
-        add(to, h, n);
+        add(from, h, -n, "Avtal med " + names[to]);
+        add(to, h, n, "Avtal med " + names[from]);
         add(from, 35, n * priceOf(h));
         add(from, 47, n * priceOf(h) * 0.17);
         states[from].trade = unit(states[from].trade + 0.09);
+        if (from === me) deliverySignal(to, h, n, from === a ? y : x, from === a ? back : qty);
         note(
           from,
           "Leverans till " +
@@ -798,6 +799,8 @@ function split(i, peace) {
   field(j, 10, land[0]);
   field(j, 11, land.length);
   add(i, 11, -land.length);
+  add(i, 14, -at(i, 14) * share, "Provinsdelning");
+  field(j, 14, at(j, 0) * 0.32);
   field(j, 31, at(j, 0) * 1.5);
   field(j, 48 + j, at(j, 31));
   field(j, 32, 1);
@@ -833,10 +836,10 @@ function disband(i) {
   let annex = j >= 0 && alive(j) && estimate(i, j) > power(i) * 2;
   for (let p of possessions(i)) t[p * 8 + 5] = annex ? j + 1 : 0;
   if (annex) {
-    for (let h of [0, 1, 2, 3, 11]) add(j, h, at(i, h));
+    for (let h of [0, 1, 2, 3, 11]) add(j, h, at(i, h), "Införlivande");
     note(j, names[i] + " införlivades i vårt rike.", true);
   }
-  for (let h of [0, 1, 2, 3, 7, 11]) field(i, h, 0);
+  for (let h of [0, 1, 2, 3, 7, 11]) add(i, h, -at(i, h), "Sammanbrott");
   note(
     i,
     annex

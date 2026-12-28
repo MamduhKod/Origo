@@ -8,10 +8,12 @@
 <button data-a="view:map" aria-keyshortcuts="1" title="Karta (1)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-3 6 3 5-3v13l-5 3-6-3-5 3z M7 2v13m6-10v13"/></svg>Karta</button>
 <button data-a="view:both" aria-keyshortcuts="2" title="Översikt (2)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M12 3v14"/></svg>Översikt</button>
 <button data-a="view:politics" aria-keyshortcuts="3" title="Politik (3)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7l8-5 8 5H2zm3 3v5m5-5v5m5-5v5M2 18h16"/></svg>Politik</button>
+<button data-a="view:data" aria-keyshortcuts="4" title="Datarum (4)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3v14h16M5 13l4-5 3 2 6-7"/></svg>Datarum</button>
 </div>
 <nav aria-label="Spel"><button data-a="journal">Krönika</button><button data-a="help" aria-keyshortcuts="R">Regelbok</button><button data-a="files">Spara</button><button data-a="world">Ny värld</button></nav>
-<div class="time"><span id="date"></span><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="1">En säsong</option><option value="4" selected>Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></header>
+<div class="time"><div class="calendar"><span id="date"></span><small id="countdown"></small><i id="clockBar"></i></div><button id="decisionCount" data-a="attention" title="Beslutsutrymme"></button><div class="autoplay"><button id="play" data-a="loop" aria-label="Starta automatisk körning" title="Starta automatisk körning">▶</button><select id="speed" aria-label="Spelhastighet" title="Hastighet vid automatisk körning"><option value="20000">Långsam · 20 s</option><option value="10000" selected>Medium · 10 s</option><option value="5000">Snabb · 5 s</option></select></div><div class="manual"><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="month" selected>En månad</option><option value="1">En säsong</option><option value="4">Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></div></header>
 <main>
+<section id="reports" aria-label="Datarum"></section>
 <section class="overview" id="overview"></section>
 <div class="grid">
 <div class="west">
@@ -19,12 +21,12 @@
 <div class="tools"><button data-a="home" title="Centrera på ditt rike">⌖ Hem</button><select id="layer" aria-label="Kartlager"><option>Riken</option><option>Föda</option><option>Skog</option><option>Malm</option><option>Vilt</option></select></div>
 <button class="fold" id="mapFold" data-a="fold:map"></button>
 <div class="zoom"><button data-a="in" aria-label="Zooma in">+</button><button data-a="out" aria-label="Zooma ut">−</button></div>
-<div id="tip" hidden></div><div id="legend"></div><div id="mapNotice" aria-live="polite"></div></section>
+<svg id="eventMap" aria-hidden="true"></svg><div id="signals" aria-live="polite"></div><div id="tip" hidden></div><div id="legend"></div><div id="mapNotice" aria-live="polite"></div></section>
 <section class="paper" id="story" aria-live="polite"></section>
 </div>
 <aside id="panel"></aside>
 </div>
-<footer>ORIGO 0.4.1 · Mamduh Halawa <span id="seedInfo"></span></footer>
+<footer>ORIGO 0.5.0 · Mamduh Halawa <span id="seedInfo"></span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
 <script>const binary="__WASM_BASE64__";

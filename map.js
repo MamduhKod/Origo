@@ -257,6 +257,7 @@ function draw() {
     ctx.fillStyle = i === me ? "#ffe5a0" : "#fff4d8";
     ctx.fillText(names[i], lx, ly);
   }
+  drawSignals(pos, width, height);
   $("legend").textContent = layer
     ? "Ljust = rik tillgång · skuggat = okänt"
     : current().fracture > 0 && !watch
