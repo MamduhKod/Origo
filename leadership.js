@@ -47,11 +47,13 @@ function sourceName(i, j) {
   return active(i, j, 1) ? offices[j] : factions[j];
 }
 function leadership(focus, look, orderTxt) {
+  const fold = foldButton("politics");
   let g = current(),
     free = Math.floor(g.attention),
     n = officeCount(g);
   if ((!alive(me) || g.ousted) && !watch)
     return (
+      fold +
       '<div class="eyebrow">Slutet på ditt styre</div><h2>' +
       (g.ousted ? "Du har avsatts" : "Riket har fallit") +
       "</h2><p>" +
@@ -65,9 +67,10 @@ function leadership(focus, look, orderTxt) {
     );
   if (watch)
     return (
+      fold +
       '<div class="eyebrow">Observatör</div><h2>' +
       ids.filter(alive).length +
-      " självstyrande riken</h2><p>Välj ett rike på kartan för att se dess styre eller ta över.</p>" +
+      " självstyrande riken</h2>" +
       btn("neighbors", "Se alla riken", "wide") +
       btn("watch", "Återta styret", "wide") +
       btn("loop", running ? "Pausa" : "Kör automatiskt", "wide")
@@ -93,15 +96,15 @@ function leadership(focus, look, orderTxt) {
     ]),
   ].sort((a, b) => a[0] - b[0]);
   return (
-    '<div class="row"><div class="eyebrow m0">Beslutsrum</div>' +
+    '<section class="inbox"><div class="row"><div class="eyebrow m0">Beslutsrum</div><div class="decisionTools">' +
     btn("attention", "Beslut " + free + " / " + g.limit, "compact") +
-    "</div>" +
+    fold +
+    "</div></div>" +
     (warning() ? btn("stability", "⚠ " + warning() + "  ›", "alarm wide") : "") +
     '<div class="cases">' +
-    (cases.map((x) => x[1]).join("") ||
-      "<p>Inga öppna ärenden. Låt tiden gå eller se över ditt styre.</p>") +
-    "</div>" +
-    '<div class="section"><div class="row"><div class="eyebrow m0">Din politik</div>' +
+    (cases.map((x) => x[1]).join("") || "<p>Inga öppna ärenden.</p>") +
+    "</div></section>" +
+    '<section class="direction"><div class="section"><div class="row"><div class="eyebrow m0">Din politik</div>' +
     btn("policy", "Byt fokus", "compact") +
     "</div><h2>" +
     focus[0] +
@@ -137,7 +140,8 @@ function leadership(focus, look, orderTxt) {
     '<div class="row">' +
     btn("loop", running ? "Pausa" : "Kör till nästa varning", "compact") +
     btn("watch", "Observera", "link") +
-    "</div>"
+    "</div></section>" +
+    (document.body.dataset.view === "politics" ? organList() : "")
   );
 }
 function describeNeed(j) {
@@ -145,7 +149,7 @@ function describeNeed(j) {
   return [
     "Maten räcker i " + num(seasons(c.slice(me * 96, me * 96 + 96)), 1) + " säsonger utan skörd.",
     "Vi har " + num(mine(2)) + " trä och " + num(mine(3)) + " malm för " + num(mine(0)) + " invånare.",
-    "Utbildningsnivån är " + pct(mine(8)) + ". Teknik kräver utbildning, trä och malm.",
+    "Utbildningsnivån är " + pct(mine(8)) + ".",
     "Rättvisan ligger på " + pct(mine(5)) + " och samhörigheten på " + pct(mine(4)) + ".",
     "Gränstrycket bedöms som " +
       severity(needs(me)[4]).toLowerCase() +
@@ -192,20 +196,20 @@ function motionView(index) {
         "<h3>Förslaget</h3><p>" +
           (m.petition
             ? factions[j] +
-              " vill ge " +
+              " begär att " +
               offices[j] +
-              " mandat att utreda, föreslå, genomföra och besluta på egen hand. Beslut kan gå snabbare men gruppen får större inflytande."
+              " får utreda, föreslå, genomföra och fatta egna beslut."
             : programHelp[j]) +
           "</p>" +
           row("Kostnad nu", fee + " " + goods[good]) +
           row("I lager", num(mine(good))) +
-          tiny(
-            m.petition
-              ? "Organet kräver löpande finansiering i trä. En kompromiss ger enbart utrednings- och initiativrätt utöver befintligt mandat."
-              : j < 5
-                ? "Ger ökad kompetens och stärker gruppens inflytande över arbetet i åtta säsonger."
-                : "Gruppen får större inflytande.",
-          ),
+          (j < 5 && !m.petition
+            ? ""
+            : tiny(
+                m.petition
+                  ? "Begränsat mandat lägger bara till utredning och initiativ. Drift kostar trä."
+                  : "Gruppen får större inflytande.",
+              )),
       ) +
       (m.read
         ? '<p class="notice">' +
@@ -217,11 +221,11 @@ function motionView(index) {
           " Tillförlitlighet " +
           pct(q) +
           ".</p>"
-        : tiny("Avslag eller uteblivet svar minskar stödet hos " + factions[j] + ".")) +
-      (!can ? tiny("Du behöver mer beslutstid. Låt en säsong gå.") : "") +
+        : tiny("Avslag eller passivitet minskar stödet hos " + factions[j] + ".")) +
+      (!can ? tiny("Beslutstiden är slut.") : "") +
       btn(
         "resolve:" + index + ":1",
-        "Godkänn · " + fee + " " + goods[good],
+        "Godkänn · " + fee + " " + goods[good] + (!m.petition ? " · 8 säsonger" : ""),
         "wide gold",
         !can || mine(good) < fee,
       ) +
@@ -231,7 +235,7 @@ function motionView(index) {
             "resolve:" + index + ":2",
             m.petition
               ? "Begränsat mandat · 3 trä"
-              : "Halv satsning · " + Math.ceil(fee / 2) + " " + goods[good],
+              : "Halv satsning · " + Math.ceil(fee / 2) + " " + goods[good] + " · 4 säsonger",
             "wide",
             !can || mine(good) < (m.petition ? 3 : Math.ceil(fee / 2)),
           )) +
@@ -249,10 +253,7 @@ function motionView(index) {
       (active(me, j, 3)
         ? btn("resolve:" + index + ":4", "Låt " + offices[j] + " avgöra", "wide")
         : btn("office:" + j, "Fördela mandat", "link")) +
-      tiny(
-        "Ett eget besked tar ett beslut. " +
-          (active(me, j, 3) ? "Organet avgör själv efter två säsonger." : ""),
-      ),
+      tiny("1 beslut. " + (active(me, j, 3) ? "Organet får avgöra efter två säsonger." : "")),
   );
 }
 function councilView() {
@@ -261,7 +262,7 @@ function councilView() {
     "Statsapparaten",
     '<div class="eyebrow">' +
       regime(me) +
-      "</div><p>Du väljer vilka grupper som får ett formellt organ och vilka befogenheter det har. Kompetens byggs upp genom arbete.</p>" +
+      "</div>" +
       row("Ärenden · kapacitet / belastning", num(g.staff, 1) + " / " + num(g.load, 1)) +
       bar(g.load / g.staff, g.load > g.staff) +
       row("Drift per säsong", num(g.drain, 2) + " trä") +
@@ -302,30 +303,23 @@ function officeView(j) {
         ? row("Kompetens", pct(b.skill)) +
           row("Risk för särintressen", pct(b.capture)) +
           row("Legitimitet", pct(legitimacy(me, j)))
-        : "<p>Det finns inget formellt organ på området. Det kostar 3 trä att grunda ett.</p>") +
+        : "") +
       section(
         "Mandat",
-        rights
-          .map(
-            (v, k) =>
-              '<label class="check"><input type="checkbox" id="right' +
-              k +
-              '" ' +
-              (mask & (1 << k) ? "checked" : "") +
-              "><span>" +
-              v +
-              "<small>" +
-              [
-                "Bereder ärenden och ger bättre underrättelser.",
-                "Ger gruppen företräde att lämna motioner.",
-                "Ökar kapaciteten och påverkar arbetsfördelningen.",
-                "Avgör egna ärenden efter två säsonger. Handel kan även ingå avtal.",
-                "Kan hindra grundlagsbrott. Oberoende och kompetens avgör styrkan.",
-                "Röstar om lagar och kan driva egna lagförslag.",
-              ][k] +
-              "</small></span></label>",
-          )
-          .join(""),
+        '<div class="mandates">' +
+          rights
+            .map(
+              (v, k) =>
+                '<label class="check"><input type="checkbox" id="right' +
+                k +
+                '" ' +
+                (mask & (1 << k) ? "checked" : "") +
+                "><span>" +
+                v +
+                "</span></label>",
+            )
+            .join("") +
+          "</div>",
       ) +
       choice("fund", "Anslag", ["Sparsamt", "Normalt", "Generöst"], b?.fund ?? 1) +
       choice(
@@ -360,7 +354,7 @@ function lawsView() {
   const g = current();
   modal(
     "Grundlagar",
-    "<p>Organ med lagstiftningsrätt röstar om ändringar. Utan sådana organ stiftar du själv lag. Varje ändring tar en beslutspunkt.</p>" +
+    "<p>1 beslut per lagändring.</p>" +
       row("Oberoende granskning", pct(g.court)) +
       lawNames
         .map((s, j) =>
@@ -404,18 +398,18 @@ function cultureView() {
   let g = current();
   modal(
     "Kultur och kompetens",
-    "<p>Det som många arbetar med under lång tid blir en vana. När en ny politik avviker från vanorna blir omställningen långsammare. Erfarenhet gör arbetet effektivare.</p>" +
-      topics
-        .slice(0, 5)
-        .map((j) =>
-          section(
-            domains[j],
-            row("Vana → arbete idag", pct(mine(85 + j)) + " → " + pct(mine(21 + j))) +
-              row("Kompetens", pct(mine(80 + j))) +
-              bar(mine(80 + j)),
-          ),
-        )
-        .join("") +
+
+    topics
+      .slice(0, 5)
+      .map((j) =>
+        section(
+          domains[j],
+          row("Vana → arbete idag", pct(mine(85 + j)) + " → " + pct(mine(21 + j))) +
+            row("Kompetens", pct(mine(80 + j))) +
+            bar(mine(80 + j)),
+        ),
+      )
+      .join("") +
       section(
         "Pågående satsningar",
         topics
@@ -440,7 +434,6 @@ function stability() {
       row("Sårbarhet utåt", severity(mine(76))) +
       row("Överbelastning", pct(mine(72))) +
       row("Utflyttade sedan grundandet", num(g.exiles)) +
-      "<p>För stora åtaganden, förlorad mark och matbrist driver på oro. Förtroendet återhämtar sig med försörjning, rättvisa och stöd hos fraktionerna.</p>" +
       section(
         "Handlingsalternativ",
         btn("policy", "Ändra politik", "wide") +
@@ -457,9 +450,7 @@ function stability() {
             "wide",
             !isHuman(me) || g.bluff > turn || mine(2) < 3 || g.attention < 1,
           ) +
-          tiny(
-            "Grannar kan överskatta din armé i sex säsonger. Nödhjälp dämpar oro och stärker samhörigheten.",
-          ) +
+          tiny("Styrkedemonstration · 6 säsonger. Nödhjälp dämpar oron.") +
           (g.patron >= 0
             ? btn(
                 "sever",
@@ -525,25 +516,22 @@ function offerView(z) {
       (o.end - turn) +
       " säsonger kvar</div>" +
       (o.kind
-        ? "<p>De erbjuder militärt beskydd mot " +
+        ? "<p>Beskydd mot " +
           num(mine(0) * 0.007, 2) +
-          " trä per säsong vid dagens folkmängd. Vi förlorar rätten att inleda krig. Om staten faller kan de ta över vårt territorium.</p>"
+          " trä per säsong nu. Ingen egen krigsrätt. Risk för annektering vid kollaps.</p>"
         : terms(o, me) +
-          "<p>En utebliven leverans skadar relationen. Efter två missar upphör avtalet.</p>" +
+          "<p>Två missade leveranser avslutar avtalet.</p>" +
           panelNote(
-            "Köpmännen vill stärka handeln. " +
-              (o.y === 1
-                ? "Odlarna varnar för minskade matlager."
-                : o.y === 3
-                  ? "Officerarna vill behålla malmen."
-                  : "Förvaltningen behöver trä för sin drift."),
+            o.y === 1
+              ? "Odlarna varnar för minskade matlager."
+              : o.y === 3
+                ? "Officerarna vill behålla malmen."
+                : "Förvaltningen behöver trä för sin drift.",
           )) +
       btn("answer:" + z + ":1", "Acceptera", "wide gold", !can) +
       (o.kind ? "" : btn("answer:" + z + ":2", "Motbud · lämna 20 % mindre", "wide", !can)) +
       btn("answer:" + z + ":0", "Avvisa", "wide", !can) +
-      tiny(
-        "Ett svar tar ett beslut. " + (o.kind ? "Avslag skärper konflikten." : "Ett motbud kan nekas."),
-      ),
+      tiny("1 beslut. " + (o.kind ? "Avslag skärper konflikten." : "Ett motbud kan nekas.")),
   );
 }
 function foreignActions(i) {
@@ -553,7 +541,7 @@ function foreignActions(i) {
     "Förhandling",
     btn(
       "negotiate:" + i,
-      "Föreslå ett fyra säsonger långt avtal",
+      "Föreslå avtal · 4 säsonger",
       "wide",
       linked(me, i) || g.attention < 1 || !isHuman(me),
     ) +
@@ -566,15 +554,13 @@ function foreignActions(i) {
       (g.patron < 0 && states[i].patron < 0
         ? btn("demand:" + i, "Kräv tribut mot beskydd", "wide", g.attention < 1 || !isHuman(me))
         : "") +
-      tiny(
-        "Spaning ger en militär uppskattning i åtta säsonger. Avvisade tributkrav skadar relationerna.",
-      ),
+      tiny("Spaning · 8 säsonger. Nekad tribut skadar relationen."),
   );
 }
 function propose(i) {
   modal(
     "Förhandla med " + names[i],
-    "<p>Föreslå ett varubyte i fyra säsonger. Första leveransen sker efter nästa skörd. Båda länderna kan bryta avtalet.</p>" +
+    "<p>Första leverans efter nästa skörd.</p>" +
       choice("give", "Vi erbjuder", goods.slice(1), 0) +
       choice("take", "I utbyte mot", goods.slice(1), 2) +
       '<label>Mängd att lämna per säsong<input id="amount" type="number" min="1" max="500" step="1" value="4"></label>' +
@@ -599,39 +585,6 @@ function preview(i) {
   $("preview").innerHTML = o.x === o.y ? "<p>Välj två olika varor.</p>" : terms(o, me);
   return o;
 }
-function guide() {
-  modal(
-    "Så leder du riket",
-    [
-      [
-        "Välj vad som förtjänar din tid",
-        "Fraktioner driver sina intressen. Ett eget svar, avtal eller en organisationsändring tar ett beslut. Beslutstiden fylls på varje säsong. Låt tiden gå när du är klar.",
-      ],
-      [
-        "Fördela makten",
-        "Under Statsapparat väljer du organ, anslag och mandat. Analys ger mer beslutsutrymme. Beslutsrätt låter ett organ avgöra egna motioner. Ett starkt oberoende granskningsorgan kan stoppa lagbrott.",
-      ],
-      [
-        "Styr långsiktigt",
-        "Centralstyrning når snabbt fram i små riken. Delat och delegerat styre ger mer plats åt lokala grupper. Deras inflytande och kompetens förändras genom arbetet. Kulturen förändras långsammare.",
-      ],
-      [
-        "Förhandla",
-        "Klicka på ett rike eller välj Omvärld. Byt varor, använd sändebud eller erbjud beskydd. Handelsavtal löper i fyra säsonger. I Ekonomi väljer du valuta för enskilda affärer.",
-      ],
-      [
-        "Överlev",
-        "När kostnaderna växer kan invånare emigrera, provinser bryta sig loss och ledningen avsättas. Nödhjälp, mindre administration eller fredlig delning kan hjälpa. Under Rikets tillstånd ser du hoten.",
-      ],
-      [
-        "Styr tiden",
-        "Välj en säsong, ett eller tre år. Mellanslag går vidare från kartvyn. Automatiken pausar vid hot. Krönikan redovisar utfall och vädereffekt. Observatörsläget visar hela världen.",
-      ],
-    ]
-      .map(([h, p]) => "<h3>" + h + "</h3><p>" + p + "</p><br>")
-      .join(""),
-  );
-}
 function spent(text, cost = 1) {
   const g = current();
   g.attention = Math.max(0, g.attention - cost);
@@ -651,7 +604,7 @@ function handlePolitics(op, i, u) {
           Math.floor(g.attention) +
           " av " +
           g.limit +
-          " beslut kvar. Varje säsong återfår du en fjärdedel av din kapacitet. En stor förvaltning behöver finansiering och samordning.</p>" +
+          " beslut kvar.</p>" +
           row("Belastning", num(g.load, 1)) +
           row("Kapacitet", num(g.staff, 1)) +
           btn("council", "Fördela ansvar", "wide"),
@@ -664,7 +617,7 @@ function handlePolitics(op, i, u) {
       modal(
         "Beslut och följder",
         g.history.map(([n, s]) => '<p class="record">' + date(n) + " · " + esc(s) + "</p>").join("") ||
-          "<p>Här visas viktiga beslut, leveranser och förändringar i riket.</p>",
+          "<p>Inga händelser ännu.</p>",
       );
       return true;
     case "motion":

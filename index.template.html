@@ -1,24 +1,32 @@
 <!doctype html>
 <html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Mamduh Halawa">
 <title>Origo · Makt och ansvar</title><style>__STYLE__</style></head>
-<body>
-<header><strong class="logo"><i>☀</i> ORIGO</strong><nav><button data-a="council">Statsapparat</button><button data-a="journal">Krönika</button><button data-a="files">Spara</button><button data-a="world">Ny värld</button></nav>
-<div class="time"><span id="date"></span><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="1">En säsong</option><option value="4" selected>Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Nästa år →</button></div></header>
+<body data-view="both">
+<header>
+<strong class="logo"><i>☀</i> ORIGO</strong>
+<div class="views" role="group" aria-label="Spelvy">
+<button data-a="view:map" aria-keyshortcuts="1" title="Karta (1)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5l5-3 6 3 5-3v13l-5 3-6-3-5 3z M7 2v13m6-10v13"/></svg>Karta</button>
+<button data-a="view:both" aria-keyshortcuts="2" title="Översikt (2)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M12 3v14"/></svg>Översikt</button>
+<button data-a="view:politics" aria-keyshortcuts="3" title="Politik (3)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7l8-5 8 5H2zm3 3v5m5-5v5m5-5v5M2 18h16"/></svg>Politik</button>
+</div>
+<nav aria-label="Spel"><button data-a="journal">Krönika</button><button data-a="help" aria-keyshortcuts="R">Regelbok</button><button data-a="files">Spara</button><button data-a="world">Ny värld</button></nav>
+<div class="time"><span id="date"></span><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="1">En säsong</option><option value="4" selected>Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></header>
 <main>
 <section class="overview" id="overview"></section>
 <div class="grid">
 <div class="west">
 <section class="mapbox"><canvas id="map" width="1600" height="960" aria-label="Rikskarta. Dra för att flytta, klicka för att undersöka."></canvas>
 <div class="tools"><button data-a="home" title="Centrera på ditt rike">⌖ Hem</button><select id="layer" aria-label="Kartlager"><option>Riken</option><option>Föda</option><option>Skog</option><option>Malm</option><option>Vilt</option></select></div>
+<button class="fold" id="mapFold" data-a="fold:map"></button>
 <div class="zoom"><button data-a="in" aria-label="Zooma in">+</button><button data-a="out" aria-label="Zooma ut">−</button></div>
-<div id="tip" hidden></div><div id="legend"></div></section>
+<div id="tip" hidden></div><div id="legend"></div><div id="mapNotice" aria-live="polite"></div></section>
 <section class="paper" id="story" aria-live="polite"></section>
 </div>
 <aside id="panel"></aside>
 </div>
-<footer>ORIGO 0.4 · Mamduh Halawa <button data-a="help">Spelguide</button><span id="seedInfo"></span></footer>
+<footer>ORIGO 0.4.1 · Mamduh Halawa <span id="seedInfo"></span></footer>
 </main>
-<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
 <script>const binary="__WASM_BASE64__";
 __CLIENT__
 </script>

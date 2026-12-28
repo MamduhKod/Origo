@@ -120,28 +120,37 @@ function paint() {
   }
   return page;
 }
+// Clamp the displayed centre without losing the target across layout changes.
+let visibleX, visibleY;
 function draw() {
-  const vw = 1600 / zoom,
-    vh = 960 / zoom;
-  cx = clamp(cx, vw / 2, W - vw / 2);
-  cy = clamp(cy, vh / 2, H - vh / 2);
+  if (!terrain || !map.clientWidth || !map.clientHeight) return;
+  // Keep the projection isotropic, even when the map fills a portrait window.
+  const scale = Math.min(1600 / map.clientWidth, 960 / map.clientHeight);
+  const width = Math.round(map.clientWidth * scale),
+    height = Math.round(map.clientHeight * scale);
+  if (map.width !== width) map.width = width;
+  if (map.height !== height) map.height = height;
+  const vw = width / zoom,
+    vh = height / zoom;
+  visibleX = clamp(cx, vw / 2, W - vw / 2);
+  visibleY = clamp(cy, vh / 2, H - vh / 2);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = "#15343a";
-  ctx.fillRect(0, 0, 1600, 960);
+  ctx.fillRect(0, 0, width, height);
   ctx.drawImage(
     terrain,
     0,
     0,
     terrain.width,
     terrain.height,
-    800 - cx * zoom,
-    480 - cy * zoom,
+    width / 2 - visibleX * zoom,
+    height / 2 - visibleY * zoom,
     W * zoom,
     H * zoom,
   );
   function pos(p) {
     let [x, y] = xy(p);
-    return [800 + (x - cx) * zoom, 480 + (y - cy) * zoom];
+    return [width / 2 + (x - visibleX) * zoom, height / 2 + (y - visibleY) * zoom];
   }
   let q = zoom / 2;
   function mark(p, color, symbol) {
@@ -155,7 +164,7 @@ function draw() {
   }
   for (let p = 0; p < N; p++) {
     let [x, y] = pos(p);
-    if (x < -q || y < -q || x > 1600 + q || y > 960 + q) continue;
+    if (x < -q || y < -q || x > width + q || y > height + q) continue;
     let i = owner(p),
       vis = sight[p];
     if (!vis) {
@@ -225,7 +234,7 @@ function draw() {
     if (!alive(i)) continue;
     const p = capital(i);
     let [x, y] = pos(p);
-    if (x < 0 || x > 1600 || y < 0 || y > 960) continue;
+    if (x < 0 || x > width || y < 0 || y > height) continue;
     const size = i === me ? 24 : 17;
     ctx.fillStyle = "#142629";
     ctx.strokeStyle = colors[i];
@@ -240,7 +249,7 @@ function draw() {
     ctx.fillText(i === me ? "♛" : "◆", x, y + (i === me ? 10 : 7));
     ctx.font = (i === me ? "bold 36" : "bold 28") + "px Georgia";
     let ly = y < 80 ? y + size + 32 : y - size - 16,
-      lx = clamp(x, 74, 1526);
+      lx = clamp(x, 74, width - 74);
     ctx.strokeStyle = "#172626";
     ctx.lineWidth = 8;
     ctx.lineJoin = "round";
@@ -256,7 +265,7 @@ function draw() {
         ? "Grön linje · handel   /   Korall · tribut"
         : changes.length
           ? "＋ vunnen mark   − förlorad mark"
-          : "♛ Ditt rike · skuggat land saknar rapporter";
+          : "♛ Ditt rike · okänd mark i skugga";
 }
 function zoomMap(mult) {
   zoom = clamp(zoom * mult, 1600 / W, 90);
@@ -265,8 +274,17 @@ function zoomMap(mult) {
 function locate(x) {
   let z = map.getBoundingClientRect();
   return (
-    clamp(Math.floor(cx + (((x.clientX - z.left) / z.width - 0.5) * 1600) / zoom), 0, W - 1) +
-    W * clamp(Math.floor(cy + (((x.clientY - z.top) / z.height - 0.5) * 960) / zoom), 0, H - 1)
+    clamp(
+      Math.floor(visibleX + (((x.clientX - z.left) / z.width - 0.5) * map.width) / zoom),
+      0,
+      W - 1,
+    ) +
+    W *
+      clamp(
+        Math.floor(visibleY + (((x.clientY - z.top) / z.height - 0.5) * map.height) / zoom),
+        0,
+        H - 1,
+      )
   );
 }
 function seen(p) {
@@ -275,7 +293,7 @@ function seen(p) {
 }
 let drag = null;
 map.onpointerdown = (x) => {
-  drag = { x: x.clientX, y: x.clientY, cx, cy, move: false };
+  drag = { x: x.clientX, y: x.clientY, cx: visibleX, cy: visibleY, move: false };
   map.setPointerCapture(x.pointerId);
   $("tip").hidden = true;
 };
@@ -287,9 +305,11 @@ map.onpointermove = (x) => {
       dy = x.clientY - drag.y;
     drag.move = drag.move || Math.hypot(dx, dy) > 4;
     if (drag.move) {
-      cx = drag.cx - (dx * 1600) / rect.width / zoom;
-      cy = drag.cy - (dy * 960) / rect.height / zoom;
+      cx = drag.cx - (dx * map.width) / rect.width / zoom;
+      cy = drag.cy - (dy * map.height) / rect.height / zoom;
       draw();
+      cx = visibleX;
+      cy = visibleY;
     }
     return;
   }

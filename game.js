@@ -627,23 +627,24 @@ function economy() {
     .join("");
   modal(
     "Valuta och handel",
-    '<p>Rikets valuta är <b class="accent">' +
-      money +
-      "</b>. Export stärker efterfrågan. Nya pengar ger kortsiktigt fler arbetstimmar men kan höja priserna och försvaga förtroendet.</p>" +
+    row("Valuta", money) +
       row("Valutakurs mot varukorgen", num(x[33], 3)) +
       row("Priser senaste säsongen", sign(x[34] * 100, 2) + " %") +
       '<label>Pengautgivning<select id="issue">' +
-      options(issues, policy.issue) +
-      '</select></label><p class="tiny">Ingen, 0,6 % eller 3,5 % av penningmängden per säsong.</p>' +
+      options(
+        issues.map((v, k) => v + ["", " · 0,6 % / säsong", " · 3,5 % / säsong · inflationsrisk"][k]),
+        policy.issue,
+      ) +
+      "</select></label>" +
       '<label>Betalning vid handel<select id="coin">' +
       options(modes, policy.coin) +
-      '</select></label><p class="tiny">Om köparen saknar vald valuta betalas återstoden med köparens pengar. Vid byteshandel används föda eller malm.</p>' +
+      "</select></label>" +
       '<label>Uttag av skog och malm<select id="protect">' +
       options(reserves, policy.protect) +
-      '</select></label><p class="tiny">Skydd minskar uttaget direkt och bevarar mer till kommande år.</p>' +
+      "</select></label>" +
       '<label><input id="open" type="checkbox" style="width:auto" ' +
       (policy.open ? "checked" : "") +
-      "> Ta emot handelsförslag från andra riken</label>" +
+      "> Tillåt enskilda handelsförslag</label>" +
       btn("finance", "Använd politiken", "gold wide", watch) +
       '<div class="section"><h3>Reserver</h3>' +
       row("Egna " + money, num(x[48 + me], 1)) +
@@ -653,16 +654,11 @@ function economy() {
       row("Malm i lager", num(x[3])) +
       row("Skog på egen mark", num(forest, 2)) +
       row("Malm i marken", num(mineral, 2)) +
-      '<p class="tiny">Skogen kan återhämta sig. Malmen är ändlig. Tillgångarna anges i resursindex för hela riket.</p>' +
       "</div>",
   );
 }
 function inspect(p) {
-  if (sight[p] !== 2)
-    return modal(
-      "Utanför vår insyn",
-      "<p>Du ser landskapets huvuddrag. För tillförlitliga uppgifter behöver vi komma närmare eller skaffa en allierad.</p>",
-    );
+  if (sight[p] !== 2) return modal("Utanför vår insyn", "<p>Inga lokala rapporter.</p>");
   let free = owner(p) < 0 && adjacent(p) && t[p * 8] !== 0;
   modal(
     biomes[t[p * 8]] + " · " + position(p),
@@ -682,7 +678,7 @@ function inspect(p) {
             .join("") +
           (free
             ? btn("settle:" + p, "Grunda här · 8 trä och 5 föda", "wide gold", watch) +
-              '<p class="tiny">Betalas även om försöket misslyckas. Närliggande riken kan reagera negativt.</p>'
+              '<p class="tiny">Kostnaden kvarstår vid misslyckande. Risk för gränstvist.</p>'
             : ""),
   );
 }
@@ -690,19 +686,14 @@ function neighbors() {
   let list = known.filter((i) => i !== me);
   modal(
     "Omvärlden",
-    "<p>Du har kontakt med " +
-      list.length +
-      " riken. Sändebud och handel kan öppna för närmare samarbete. Underrättelser om fiender gäller främst deras styrkor.</p>" +
-      treatyList() +
+    treatyList() +
       list.map((i) => item("nation:" + i, tag(i), intel(i))).join("") +
-      (!list.length
-        ? "<p>Utvidga ditt territorium eller utveckla tekniken för att nå längre.</p>"
-        : "") +
+      (!list.length ? "<p>Inga kända grannar.</p>" : "") +
       '<div class="section">' +
       btn("peace", "Håll gränsen", "", watch) +
       " " +
       btn("auto", "Fredlig expansion", "", watch) +
-      '<p class="tiny">Rådet kan grunda bosättningar och söka handel under fredlig expansion. Bara du kan beordra ett anfall.</p></div>',
+      "</div>",
   );
 }
 function intel(i) {
@@ -767,7 +758,7 @@ function nation(i) {
         "wide",
         watch || !touch,
       ) +
-      '<p class="tiny">Ordern gäller första säsongen. Handel kan avvisas och anfall kan kosta liv och försämra relationer.</p></div>' +
+      '<p class="tiny">Gäller nästa säsong. Risk för avslag eller stridsförluster.</p></div>' +
       btn("center:" + i, "Visa på kartan", "wide") +
       (watch ? btn("adopt:" + i, "Led detta rike", "wide") : ""),
   );
@@ -787,24 +778,23 @@ function facts() {
       row("Utbildning", pct(x[8])) +
       row("Teknik", num(x[6], 3)) +
       row("Förvaltning", administration(x[20])) +
-      "<p>En säsongs mat motsvarar vad befolkningen behöver utan ny skörd. Förråden rymmer ungefär tio säsonger.</p>" +
       btn("financeView", "Valuta och reserver", "wide"),
   );
 }
 function policyView() {
   modal(
     "Välj politisk inriktning",
-    "<p>Politiken ligger kvar tills du ändrar den. Omställningen tar tid. Avstånd till invanda arbetssätt bromsar förändring. Du kan ändra hur stort handlingsutrymme rådet får.</p>" +
-      policies
-        .map(([n, d], i) =>
-          btn(
-            "focus:" + i,
-            "<strong>" + n + "</strong><small>" + d + "</small>",
-            "wide " + (policy.focus === i ? "active" : ""),
-            watch,
-          ),
-        )
-        .join(""),
+
+    policies
+      .map(([n, d], i) =>
+        btn(
+          "focus:" + i,
+          "<strong>" + n + "</strong><small>" + d + "</small>",
+          "wide " + (policy.focus === i ? "active" : ""),
+          watch,
+        ),
+      )
+      .join(""),
   );
 }
 function ledger(q) {
@@ -813,8 +803,7 @@ function ledger(q) {
     q.mandate +
     "</p>" +
     q.ledger.map(([k, v]) => row(k, v)).join("") +
-    q.list.map((v) => '<p class="record">' + v + "</p>").join("") +
-    '<p class="tiny">Jämförelsen räknar om varje säsongs inhemska ekonomi med samma väder och startläge. Utrikesbeslut och långsiktiga följdeffekter ingår inte i jämförelsen.</p>'
+    q.list.map((v) => '<p class="record">' + v + "</p>").join("")
   );
 }
 function logBook() {
@@ -837,7 +826,7 @@ function logBook() {
               "</details>",
           )
           .join("")
-      : "<p>Din första rapport kommer när du låter tiden gå.</p>",
+      : "<p>Inga rapporter ännu.</p>",
   );
 }
 function render() {
@@ -867,17 +856,16 @@ function render() {
   let [future, ev] = counter([t, c, r], 7, policy, turn + 1);
   let j = focus[3],
     goal = focus[2][j],
-    look = "Arbetskraften sprids mellan fem behov.";
+    look = "";
   let impact =
     ev[9] < mine(1) - 1
-      ? "Vid normal skörd krymper matlagret."
+      ? "Prognos · minskat matlager"
       : ev[9] > mine(1) + 1
-        ? "En normal skörd fyller på matlagret."
-        : "Matlagret väntas hålla sig stabilt.";
+        ? "Prognos · ökat matlager"
+        : "Prognos · stabilt matlager";
   let orderTxt = decisionName();
-  if (policy.focus !== 5)
-    look = "Mål för " + jobs[j] + ": " + goal + " %. Nästa säsong väntas " + pct(future[21 + j]) + ".";
-  $("panel").innerHTML = leadership(focus, look + " " + impact, orderTxt);
+  if (policy.focus !== 5) look = jobs[j] + " " + pct(future[21 + j]) + " (mål " + goal + " %)";
+  $("panel").innerHTML = leadership(focus, impact + (look ? " · " + look : ""), orderTxt);
   $("story").innerHTML = summary
     ? '<div class="row"><div class="eyebrow m0">' +
       summary.period +
@@ -888,22 +876,15 @@ function render() {
       "</h2><p>" +
       summary.text +
       "</p>"
-    : '<div class="eyebrow">Ditt första beslut</div><h2>Vad behöver ' +
-      names[me] +
-      " mest?</h2><p>Börja med ett ärende i beslutsrummet. Du kan styra själv eller ge ett organ mandat. Låt tiden gå när du är klar.</p>";
-  if (watch && !summary)
-    $("story").innerHTML =
-      '<div class="eyebrow">Alla riken styr sig själva</div><h2>Följ världen</h2><p>Välj ett rike för att se styrelseskick och försörjning. Linjerna visar handel och tribut.</p>';
-  else if (!summary && flash)
-    $("story").innerHTML =
-      '<div class="eyebrow">Senaste beslut</div><h2>' +
-      esc(flash) +
-      "</h2><p>Låt tiden gå när du är klar. Följ utvecklingen i krönikan.</p>";
-  else if (flash || lastReport)
+    : "";
+  if (!summary && flash)
+    $("story").innerHTML = '<div class="eyebrow">Senaste beslut</div><h2>' + esc(flash) + "</h2>";
+  else if (summary && (flash || lastReport))
     $("story").insertAdjacentHTML(
       "beforeend",
       '<p class="dispatch">' + esc(flash || lastReport) + "</p>",
     );
+  viewNotice();
   draw();
 }
 
@@ -998,6 +979,12 @@ document.addEventListener("click", (x) => {
   if (!key) return;
   let [op, v, u] = key.split(":"),
     i = +v;
+  if (op === "view" || op === "fold") {
+    setView(op === "fold" && document.body.dataset.view === v ? "both" : v);
+    if (op === "fold")
+      document.querySelector('.views [aria-pressed="true"]').focus({ preventScroll: true });
+    return;
+  }
   if (running && !["loop", "go", "home", "in", "out"].includes(op)) {
     pause();
     render();
@@ -1025,7 +1012,7 @@ document.addEventListener("click", (x) => {
       else
         modal(
           "Observera världen",
-          "<p>Alla riken tar egna beslut, även ditt. Du ser hela världen och kan sedan välja vilket rike du vill leda. Din krönika nollställs när du byter läge.</p>" +
+          "<p>Ditt rike får självstyre. Krönikan nollställs.</p>" +
             btn("observe", "Börja observera", "wide gold"),
         );
       break;
@@ -1036,6 +1023,7 @@ document.addEventListener("click", (x) => {
       control(i, false);
       break;
     case "center":
+      if (document.body.dataset.view === "politics") setView("map");
       [cx, cy] = xy(capital(i));
       closeDialog();
       break;
@@ -1052,16 +1040,12 @@ document.addEventListener("click", (x) => {
       policyView();
       break;
     case "focus":
-      flash = policies[i][1];
+      flash = "Ny inriktning · " + policies[i][0];
       policy.focus = i;
       closeDialog();
       break;
     case "rule":
-      flash = [
-        "Centralstyrning ger direkt kontroll. I stora riken tar omställningen längre tid.",
-        "Delat styre väger dina mål mot lokala behov och rådets inflytande.",
-        "Delegering ger lokala intressen större inflytande, särskilt i stora riken.",
-      ][i];
+      flash = "Arbetsfördelning · " + forms[i].toLowerCase();
       policy.rule = i;
       render();
       break;
@@ -1119,7 +1103,7 @@ document.addEventListener("click", (x) => {
     case "files":
       modal(
         "Spara eller läs in",
-        "<p>En sparplats i den här appen eller webbläsaren. Finns inget spel från 0.4 söker vi efter ett lokalt spel från 0.3. När du sparar ersätts föregående spel. Krönikan följer inte med.</p>" +
+        "<p>Ersätter tidigare sparning. Krönikan sparas inte.</p>" +
           btn("save", "Spara " + names[me] + " · " + date(turn), "wide gold", watch) +
           btn("restore", "Ersätt pågående spel med sparat spel", "wide"),
       );
@@ -1133,7 +1117,7 @@ document.addEventListener("click", (x) => {
     case "world":
       modal(
         "Skapa en värld",
-        '<p>Detta ersätter pågående spel. Samma frö ger samma geografi och utgångsläge.</p><label>Ditt rike<select id="choose">' +
+        '<p>Ersätter pågående spel.</p><label>Ditt rike<select id="choose">' +
           options(
             names
               .slice(0, 16)
@@ -1165,6 +1149,28 @@ $("modal").oncancel = () => {
   render();
 };
 document.onkeydown = (x) => {
+  if (
+    !$("modal").open &&
+    !x.repeat &&
+    !x.ctrlKey &&
+    !x.altKey &&
+    !x.metaKey &&
+    !x.shiftKey &&
+    !["SELECT", "INPUT", "TEXTAREA"].includes(x.target.tagName)
+  ) {
+    if (x.key === "Escape" && document.body.dataset.view !== "both") {
+      setView("both");
+      return;
+    }
+    if (["1", "2", "3"].includes(x.key)) {
+      setView(layouts[Number(x.key) - 1]);
+      return;
+    }
+    if (x.key.toLowerCase() === "r") {
+      guide();
+      return;
+    }
+  }
   if (
     x.code === "Space" &&
     !$("modal").open &&

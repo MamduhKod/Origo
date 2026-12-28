@@ -777,3 +777,380 @@ dialog h3 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Navigation and focus layouts */
+:focus-visible {
+  outline: 2px solid #ffe6aa;
+  outline-offset: 3px;
+}
+header {
+  gap: 18px;
+  padding-block: 13px;
+  background: #102124;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.views,
+.views button,
+.decisionTools,
+.fold {
+  display: flex;
+  align-items: center;
+}
+.views {
+  padding: 3px;
+  background: #0b1c1e;
+  gap: 2px;
+  border-radius: 11px;
+  border: 1px solid #34484a;
+}
+.views button {
+  border: 1px solid transparent;
+  gap: 7px;
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--dim);
+  background: transparent;
+}
+.views button:hover {
+  color: var(--fg);
+}
+.views button[aria-pressed="true"] {
+  background: #2c4140;
+  border-color: #63736a;
+  color: #ffdea0;
+}
+.views svg,
+.fold svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fold {
+  height: 34px;
+  width: 34px;
+  justify-content: center;
+  padding: 0;
+  float: right;
+}
+#mapFold {
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  background: #102225ed;
+  border-color: #c6d8bc40;
+}
+#mapFold:hover {
+  border-color: var(--gold);
+}
+.decisionTools {
+  gap: 8px;
+}
+.paper:empty,
+#mapNotice:empty {
+  display: none;
+}
+.mandates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+.rulebook input {
+  cursor: text;
+  padding: 11px 13px;
+  margin: 6px 0 15px;
+}
+.rulebook details {
+  border-top: 1px solid var(--line);
+}
+.rulebook summary {
+  margin: 0;
+  padding: 14px 0;
+}
+.rulebook article {
+  padding: 6px 5px 14px;
+}
+.rulebook article p {
+  line-height: 1.6;
+}
+.rulebook article b {
+  font-size: 14px;
+}
+#modal:has(.rulebook) > .row {
+  position: sticky;
+  top: -21px;
+  background: #192b2e;
+  padding-block: 10px;
+  z-index: 1;
+}
+body[data-view="map"] {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+body[data-view="map"] header {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+body[data-view="map"] main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+body[data-view="map"] :is(#panel, .overview, .paper, footer),
+body[data-view="politics"] .mapbox {
+  display: none;
+}
+body[data-view="map"] :is(.grid, .west) {
+  display: contents;
+}
+body[data-view="map"] .mapbox {
+  height: 100%;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+body[data-view="map"] canvas {
+  height: 100%;
+  aspect-ratio: auto;
+}
+#mapNotice {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: 80%;
+  font-size: 14px;
+}
+#mapNotice button {
+  box-shadow: 0 2px 6px #0005;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  overflow: hidden;
+}
+body[data-view="politics"] main {
+  max-width: 1250px;
+}
+body[data-view="politics"] .west {
+  display: contents;
+}
+body[data-view="politics"] .grid {
+  grid-template-columns: minmax(0, 1.3fr) minmax(355px, 1fr);
+  grid-template-areas: "cases policy" "organs policy" "organs report";
+  grid-template-rows: auto auto 1fr;
+}
+body[data-view="politics"] #panel:has(.inbox) {
+  display: contents;
+}
+body[data-view="politics"] #panel:not(:has(.inbox)) {
+  grid-area: cases;
+}
+body[data-view="politics"] :is(.inbox, .direction, .organs) {
+  padding: 22px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #192b2e;
+  min-width: 0;
+}
+body[data-view="politics"] .inbox {
+  grid-area: cases;
+}
+body[data-view="politics"] .direction {
+  grid-area: policy;
+}
+body[data-view="politics"] .organs {
+  grid-area: organs;
+}
+body[data-view="politics"] .paper {
+  grid-area: report;
+}
+body[data-view="politics"] #panel .direction > .section:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+body[data-view="politics"] .cases .menu {
+  padding: 13px 4px;
+}
+body[data-view="politics"] .cases .menu b {
+  font:
+    normal 21px/1.3 Georgia,
+    serif;
+}
+body[data-view="politics"] .cases .menu small {
+  margin-top: 4px;
+  font-size: 13px;
+}
+body[data-view="politics"] .direction h2 {
+  margin-top: 8px;
+}
+body[data-view="politics"] #panel .controls {
+  gap: 14px;
+}
+.officeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: none;
+  border-radius: 0;
+  text-align: left;
+}
+.officeRow:first-of-type {
+  margin-top: 13px;
+}
+.officeRow small {
+  display: block;
+}
+.officeRow b {
+  font-weight: 550;
+}
+.officeRow span + span {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--gold);
+}
+@media (max-width: 1250px) {
+  header {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .time {
+    margin-left: auto;
+    gap: 6px;
+  }
+  .logo i {
+    display: none;
+  }
+  nav button {
+    padding-inline: 6px;
+  }
+  .views button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 1100px) {
+  nav {
+    order: 3;
+    justify-content: center;
+    width: 100%;
+    margin: 0;
+  }
+  header {
+    gap: 6px;
+    padding-block: 8px;
+  }
+  nav button {
+    padding: 3px 11px;
+  }
+}
+@media (max-width: 890px) {
+  .views button {
+    font-size: 12px;
+  }
+  .views svg {
+    display: none;
+  }
+  #mapFold {
+    right: 7px;
+    top: 7px;
+    height: 27px;
+    width: 30px;
+  }
+  body[data-view="politics"] .grid {
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-view="politics"] .grid section,
+  body[data-view="politics"] #panel {
+    width: 100%;
+  }
+  body[data-view="politics"] :is(.inbox, .direction, .organs) {
+    padding: 15px;
+  }
+  body[data-view="politics"] .organs {
+    order: 4;
+  }
+  body[data-view="politics"] #panel:has(.inbox) {
+    order: 0;
+  }
+  #mapNotice {
+    bottom: 51px;
+    max-width: 70%;
+    font-size: 12px;
+  }
+}
+@media (max-width: 780px) {
+  header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 7px 8px;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  .views {
+    justify-self: end;
+  }
+  nav {
+    order: 0;
+    grid-column: 1/3;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 2px 5px;
+  }
+  .time {
+    grid-column: 1/3;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .time button,
+  .time select {
+    padding: 6px 9px;
+  }
+  .views button {
+    padding: 5px 8px;
+  }
+  #panel .seg button {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 420px) {
+  .mandates {
+    grid-template-columns: 1fr;
+  }
+  .views button {
+    padding: 5px 6px;
+  }
+  .time #date {
+    font-size: 14px;
+  }
+  .time select,
+  .time button {
+    padding: 7px 5px;
+  }
+  .time button.gold {
+    min-width: 93px;
+  }
+}

@@ -21,6 +21,39 @@ const { pathToFileURL } = require("node:url");
         JSON.stringify([turn, Array.from(t), Array.from(c), Array.from(r), policy, order, aim]),
       );
     const before = await state();
+    const view = () => page.evaluate(() => document.body.dataset.view);
+    const camera = () => page.evaluate(() => [cx, cy, zoom, layer]);
+    await click("fold:map");
+    assert.equal(await view(), "map");
+    assert(!(await page.locator("#panel").isVisible()));
+    await click("in");
+    await page.selectOption("#layer", { index: 2 });
+    const savedCamera = await camera();
+    await click("fold:map");
+    assert.equal(await view(), "both");
+    await click("fold:politics");
+    assert.equal(await view(), "politics");
+    assert(!(await page.locator("#map").isVisible()));
+    await click("office:1");
+    await click("close");
+    await page.keyboard.press("Escape");
+    assert.equal(await view(), "both");
+    await page.keyboard.press("1");
+    assert.equal(await view(), "map");
+    await page.keyboard.press("r");
+    await page.fill("#ruleSearch", "grundlag");
+    assert((await page.locator(".rulebook details[open] article:visible").count()) > 0);
+    await page.fill("#ruleSearch", "zzzz123");
+    assert(await page.locator("#noMatch").isVisible());
+    await click("close");
+    await page.keyboard.press("3");
+    assert.equal(await view(), "politics");
+    await page.keyboard.press("2");
+    assert.equal(await view(), "both");
+    assert.deepEqual(await camera(), savedCamera);
+    assert.equal(await state(), before);
+    await click("home");
+    await page.selectOption("#layer", { index: 0 });
     await click("council");
     await click("close");
     assert.equal(before, await state());
@@ -47,6 +80,10 @@ const { pathToFileURL } = require("node:url");
     assert.doesNotMatch(await page.innerText("#body"), /Invånare/);
     await click("order:1:" + target);
     const saved = await state();
+    await click("view:map");
+    await click("view:politics");
+    await click("view:both");
+    assert.equal(await state(), saved, "pending order preserved");
     await click("files");
     await click("save");
     await click("close");
@@ -64,7 +101,7 @@ const { pathToFileURL } = require("node:url");
         (p) => owner(p) < 0 && adjacent(p) && t[p * 8],
       );
       let [x, y] = xy(p);
-      return [0.5 + ((x - cx) * zoom) / 1600, 0.5 + ((y - cy) * zoom) / 960];
+      return [0.5 + ((x - visibleX) * zoom) / map.width, 0.5 + ((y - visibleY) * zoom) / map.height];
     });
     const rect = await page.locator("#map").boundingBox();
     await page.mouse.click(rect.x + x * rect.width, rect.y + y * rect.height);
@@ -223,12 +260,28 @@ const { pathToFileURL } = require("node:url");
       await page.evaluate(() => mine(0) === 222 && turn === 5 && !!localStorage.getItem("origo-3")),
     );
     await click("go");
-    for (let width of [390, 800, 1024, 1360]) {
+    for (let width of [320, 390, 800, 1024, 1360]) {
       await page.setViewportSize({ width, height: 820 });
-      assert(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        "layout " + width,
-      );
+      for (const layout of ["map", "politics", "both"]) {
+        await click("view:" + layout);
+        if (layout === "map") {
+          const box = await page.locator("#map").boundingBox();
+          assert(Math.abs(box.y + box.height - 820) < 2);
+          assert(
+            await page.evaluate(
+              () => Math.abs(map.clientWidth / map.clientHeight - map.width / map.height) < 0.004,
+            ),
+          );
+          const center = await page.evaluate(() => Math.floor(visibleX) + Math.floor(visibleY) * W);
+          await page.mouse.click(box.x + box.width / 2 + 0.25, box.y + box.height / 2 + 0.25);
+          assert.equal(await page.evaluate(() => picked), center);
+          await click("close");
+        }
+        assert(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          "layout " + width + " " + layout,
+        );
+      }
     }
     assert.deepEqual(errors, []);
     console.log("Offline UI OK");

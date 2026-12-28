@@ -8,10 +8,14 @@ Du leder ett av sexton riken på en slumpgenererad planet. Grupper i samhället 
 
 Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
 
+### Vyer i 0.4.1
+
+Välj **Karta** (1), **Översikt** (2) eller **Politik** (3). Hörnknappen växlar mellan en enskild vy och översikten. Esc stänger en dialog eller återgår till översikten. R öppnar den sökbara **regelboken**. Kameran och kartlagret följer med vid byten. Spelregler och sparformat är oförändrade sedan 0.4.0.
+
 ### Din första mandatperiod
 
 - I **Beslutsrum** får du motioner och förslag från grannarna. Öppna en motion för att se vem som driver den, kostnaden och vilka som kan förlora på den. Du kan avvakta tills tidsfristen löper ut.
-- I **Statsapparat** kan du själv skapa organ med egna mandat. Ge Akademin utredningsrätt och se hur den bedömer en motion. Med beslutanderätt kan den också avgöra sina egna ärenden. Läs om kompetens, kultur och grundlagar här.
+- I **Statsapparat** kan du själv skapa organ med egna mandat. Ge Akademin utredningsrätt och se hur den bedömer en motion. Med beslutanderätt kan den också avgöra sina egna ärenden.
 - Välj politiskt fokus och hur mycket av arbetsfördelningen du vill styra centralt. Prova **Led vidare** ett år i taget. Beslutstiden återhämtas varje säsong. **Krönika** visar utfallet och **Beslut och följder** bevarar de senaste politiska händelserna.
 - I **Omvärld** kan du förhandla, skicka spanare, erbjuda skydd mot tribut eller anfalla över en gemensam gräns. Gröna linjer på kartan visar avtal och korallfärgade visar tribut. Under **Ekonomi** finns egna valutor, reserver och uttag av råvaror.
 - **Rikets tillstånd** visar förtroende, överbelastning och risken för sönderfall. Du kan dela ut nödhjälp, demonstrera styrka eller låta en provins gå sin egen väg. Utropstecken visar hotade områden.
@@ -36,6 +40,7 @@ Bygget använder en lokal ad hoc-signatur. Det är inte notariserat av Apple. We
 - [state.js](state.js) hanterar organ, inre och yttre tryck, avtal, utbrytningar och sönderfall.
 - [leadership.js](leadership.js) innehåller beslutsrummet och de politiska verktygen.
 - [game.js](game.js) hanterar kontroller, krönika och jämförelser av simulerade utfall.
+- [views.js](views.js) styr vyerna och [rules.js](rules.js) innehåller regelboken.
 - [map.js](map.js) ritar terräng, gränser och resurslager.
 - [index.template.html](index.template.html) och [style.css](style.css) beskriver gränssnittet.
 - [mac](mac) innehåller källkod och byggskript för skrivbordsappen.
@@ -53,4 +58,4 @@ node test-ui.cjs
 node test-world.cjs
 ```
 
-För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.4.0 använder sju fördefinierade områden för fraktioner och organ. Deras mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
+För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.4.1 använder sju fördefinierade områden för fraktioner och organ. Deras mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
