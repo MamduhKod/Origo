@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="assets/origo-cover.png">
+    <img src="assets/origo-cover.png" width="320" alt="ORIGO av Mamduh Halawa – en planet med lysande städer och handelsvägar">
+  </a>
+</p>
+
 # ORIGO
 
 Ett turbaserat civilisationsspel av **[Mamduh Halawa](https://github.com/MamduhKod)** · [MIT](LICENSE)
