@@ -15,7 +15,7 @@ function refreshBudget(i) {
 }
 const yields = [
   ["Skörd", "föda", "arbetare"],
-  ["Uttag", "trä + malm", "arbetare"],
+  ["Uttag", "trä + malm + sten", "arbetare"],
   ["Teknikvinst", "teknik", "arbetare"],
   ["Utdelad välfärd", "föda", "arbetare"],
   ["Rekryter", "soldater", "arbetare"],
@@ -25,19 +25,20 @@ const yields = [
 function trackProduction(e) {
   const g = current(),
     workers = e[46],
-    out = [e[3], e[27] + e[28], e[15] - production.before[me * 96 + 6], e[5], e[6]];
+    out = [e[3], e[27] + e[28] + e[16], e[15] - production.before[me * 96 + 6], e[5], e[6]];
   g.result = out.map((x, j) => [x, workers * mine(21 + j), turn]);
 }
 function trackOutside(e, prior) {
   const g = current();
   g.result ??= [];
   const trades = accounts.pending.filter(
-    ([h, v, s]) => h <= 3 && v < 0 && (s === "Export" || s.startsWith("Avtal med ")),
+    ([h, v, s]) => materials.includes(h) && v < 0 && (s === "Export" || s.startsWith("Avtal med ")),
   ).length;
   g.result[5] = [mine(35) - prior[me * 96 + 35], trades, turn - 1];
-  const b = g.bodies[6],
+  const a = delegate(me, 6, 4),
+    b = g.bodies[a],
     cost = b ? price(me, 6, b.mask, b.fund) * g.paid : 0;
-  g.result[6] = [active(me, 6, 4) ? quality(me, 6) * b.free : 0, cost, turn - 1];
+  g.result[6] = [a >= 0 ? quality(me, a) * b.free : 0, cost, turn - 1];
 }
 function groupCard(j) {
   const g = current(),
@@ -67,8 +68,8 @@ function groupsRoom() {
          ? num(r[0], 5) + " " + unit + " / " + num(r[1], 2) + " " + input + " · " + date(r[2])
          : "Ingen mätbar insats";
      return btn(
-       "office:" + j,
-       `<span><b>${factions[j]}</b> · ${metric}<small>${info}</small></span><strong>${r && r[1] > 0 ? num(r[0] / r[1], 6) : "–"}<small>per ${input}</small></strong>`,
+       "office:" + (league(me, j)?.members[0] ?? j),
+       `<span><b>${factionName(me, j)}</b> · ${metric}<small>${info}</small></span><strong>${r && r[1] > 0 ? num(r[0] / r[1], 6) : "–"}<small>per ${input}</small></strong>`,
        "groupLine",
      );
    })
@@ -77,13 +78,14 @@ function groupsRoom() {
  ${row("Kapacitet / belastning", num(g.staff, 2) + " / " + num(g.load, 2))}
  ${row("Nästa ram · prognos", g.limit + " beslut")}
  ${topics
+   .filter((j) => !league(me, j) || league(me, j).members[0] === j)
    .map((j) => {
      const b = g.bodies[j],
        prep = preparation(me, j),
        cost = b ? price(me, j, b.mask, b.fund) * g.paid : 0;
      return btn(
-       "office:" + j,
-       `<span><b>${b ? offices[j] : factions[j]}</b><small>${b ? num(prep, 2) + " poäng · " + num(cost, 2) + " " + coins[me] + " i drift" : "Utan organ"}</small></span><strong>${b ? (cost ? num(prep / cost, 2) : "–") : "Inrätta +"}<small>${b ? "poäng / " + coins[me] : ""}</small></strong>`,
+       "office:" + (league(me, j)?.members[0] ?? j),
+       `<span><b>${b ? orgName(me, j) : factionName(me, j)}</b><small>${b ? num(prep, 2) + " poäng · " + num(cost, 2) + " " + coins[me] + " i drift" : "Utan organ"}</small></span><strong>${b ? (cost ? num(prep / cost, 2) : "–") : "Inrätta +"}<small>${b ? "poäng / " + coins[me] : ""}</small></strong>`,
        "groupLine",
      );
    })

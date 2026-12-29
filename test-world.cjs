@@ -3,7 +3,7 @@ const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
 const read = (name) => fs.readFileSync(__dirname + "/" + name);
-const code = ["game.js", "state.js", "accounts.js", "clock.js", "groups.js", "signals.js"]
+const code = ["game.js", "state.js", "society.js", "accounts.js", "clock.js", "groups.js", "signals.js"]
   .map((x) => read(x).toString())
   .join("\n")
   .replace("launch();", "");
@@ -31,7 +31,7 @@ function scenario() {
       assert(ids.every((j) => rel(i, j) === rel(j, i)));
       if (!alive(i)) continue;
       assert(at(i, 14) >= -1e-8 && at(i, 14) <= at(i, 48 + i) + 1e-7, "public + private money");
-      for (let h of [1, 2, 3, 7]) assert(at(i, h) >= 0);
+      for (let h of [...materials, 7]) assert(at(i, h) >= 0);
       assert(Math.abs(sum(topics.slice(0, 5).map((j) => at(i, 21 + j))) - 1) < 1e-7);
     }
   }
@@ -79,6 +79,9 @@ function scenario() {
   current().laws[2] = true;
   field(me, 1, 0.38 * mine(0));
   assert(!feasible(exchange(me, 4, 1, 2, 1)));
+  let mandates = new Set(),
+    coalitions = 0,
+    orgs = 0;
   let secession = 0,
     deals = 0,
     attacks = 0,
@@ -95,6 +98,16 @@ function scenario() {
       turn++;
       finishSeason(a);
       check();
+      if (step === 39)
+        for (const g of states)
+          for (const l of g.leagues) {
+            const body = g.bodies[l.members[0]];
+            if (body) {
+              orgs++;
+              mandates.add(body.mask);
+              if (l.members.length > 1) coalitions++;
+            }
+          }
       deals += accords.length;
       for (let i of ids.filter(alive)) {
         tribute += states[i].patron >= 0;
@@ -112,6 +125,8 @@ function scenario() {
       states.filter((g) => g.parent >= 0).length,
     );
   }
+  console.log("After ten years", { orgs, coalitions, mandates: [...mandates] });
+  assert(coalitions > 0 && mandates.size >= 4);
   assert(secession && deals && attacks && tribute && petitions);
   console.log("660 seasons OK", {
     secession,

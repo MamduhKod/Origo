@@ -1,8 +1,8 @@
 // The simulation settles a season in three ordered accounting months.
 // Record only the selected realm. Forecasts run in a separate buffer.
 let accounts;
-const ledgerKeys = [1, 2, 3, 14, ...ids.map((i) => 48 + i)];
-const stockKey = (k) => k === 14 || (k >= 1 && k <= 3) || (k >= 48 && k < 72);
+const ledgerKeys = [...materials, 14, ...ids.map((i) => 48 + i)];
+const stockKey = (k) => k === 14 || materials.includes(k) || (k >= 48 && k < 72);
 const observed = [
   0,
   1,
@@ -16,6 +16,8 @@ const observed = [
   11,
   14,
   17,
+  18,
+  19,
   20,
   21,
   22,
@@ -78,7 +80,7 @@ function domesticAccounts(e) {
   post(14, -e[43], "Offentliga löner");
   post("use", e[29] * e[45], "Hushållens mat");
   post("use", e[5] * e[45], "Välfärd");
-  post("use", e[7] * 2.2 * e[45], "Forskning");
+  post("use", e[7] * 2.7 * e[45], "Forskning");
   post("use", e[6] * 4.5 * e[45], "Försvar");
   post(1, e[3], "Skörd");
   post(2, e[27], "Avverkning");
@@ -90,6 +92,10 @@ function domesticAccounts(e) {
   post(2, -e[7] * 0.6, "Forskning");
   post(3, -e[7] * 0.5, "Forskning");
   for (let k = 1; k <= 3; k++) post(k, -e[29 + k], "Över lagertaket");
+  post(18, e[16], "Stenbrott");
+  for (const k of [2, 3]) post(k, -e[18], "Smide");
+  post(19, e[18], "Smide");
+  recordWork(e);
   trackProduction(e);
   closeMonth(snapshot());
 }

@@ -8,24 +8,6 @@ const domains = [
     "Handel",
     "Rättskipning",
   ],
-  factions = [
-    "Odlarnas förbund",
-    "Gruvägarna",
-    "Lärarkåren",
-    "Byalagen",
-    "Officerskåren",
-    "Köpmännen",
-    "Lagmännen",
-  ],
-  offices = [
-    "Spannmålsrådet",
-    "Bergskollegiet",
-    "Akademin",
-    "Folktinget",
-    "Krigsrådet",
-    "Handelskammaren",
-    "Högsta domstolen",
-  ],
   rights = [
     "Utreda",
     "Lägga motioner",
@@ -94,6 +76,13 @@ function note(i, text, urgent = false) {
 }
 function polity(i) {
   return {
+    goal: 0,
+    since: turn,
+    target: 0,
+    initial: 0,
+    leagues: [],
+    momentum: topics.map(() => 0),
+    ties: topics.map(() => topics.map(() => 0)),
     bodies: topics.map(() => null),
     loyal: topics.map(() => 0.52),
     strength: topics.map((j) => 0.08 + 0.14 * roll(i, j, 0)),
@@ -141,6 +130,8 @@ function setupPolities() {
   states = ids.map(polity);
   for (const i of ids.filter(alive)) {
     assess(i);
+    if (isHuman(i)) setGoal(i, 0);
+    else chooseCourse(i, true);
     refreshBudget(i);
     compose(i);
   }
@@ -194,7 +185,7 @@ function majority(i, law) {
   if (!votes.length) return true;
   return (
     votes.filter((j) =>
-      law === 0 ? j !== 4 : law === 1 ? j !== 3 : law === 2 ? j !== 5 : g.bodies[j].free > 0.32,
+      law === 3 ? g.bodies[j].free > 0.32 : !league(i, j)?.members.includes([4, 3, 5][law]),
     ).length >
     votes.length / 2
   );
@@ -204,7 +195,9 @@ function canAttack(i, j) {
   if (!states[i].laws[0]) return true;
   const voters = topics.filter((x) => active(i, x, 3));
   return (
-    rel(i, j) < -0.2 && voters.filter((x) => x === 4 || rel(i, j) < -0.55).length > voters.length / 2
+    rel(i, j) < -0.2 &&
+    voters.filter((x) => league(i, x)?.members.includes(4) || rel(i, j) < -0.55).length >
+      voters.length / 2
   );
 }
 function assess(i) {
@@ -275,9 +268,10 @@ function assess(i) {
   field(i, 78, g.patron + 1);
   field(i, 79, g.bluff > turn ? 0.55 : 0);
   for (let j = 0; j < 5; j++) {
-    const b = g.bodies[j];
+    const a = league(i, j)?.members[0] ?? j,
+      b = g.bodies[a];
     let mandate = b
-      ? quality(i, j) * (0.1 + 0.35 * active(i, j, 2) + 0.68 * active(i, j, 3)) * b.free
+      ? quality(i, a) * (0.1 + 0.35 * active(i, a, 2) + 0.68 * active(i, a, 3)) * b.free
       : 0;
     field(i, 90 + j, unit(mandate + (g.programs[j] > turn ? 0.48 : 0)));
   }
@@ -305,6 +299,8 @@ function appoint(i, j, mask, fund, free) {
   let g = states[i],
     old = g.bodies[j],
     practice = j < 5 ? at(i, 80 + j) : j === 5 ? g.trade : at(i, 20);
+  if (mask) charter(i, j);
+  const previousName = orgName(i, j);
   if (!mask) {
     g.bodies[j] = null;
     g.loyal[j] = unit(g.loyal[j] - 0.15);
@@ -318,12 +314,16 @@ function appoint(i, j, mask, fund, free) {
       capture: old?.capture ?? 0.1,
     };
   if (old) g.confidence = unit(g.confidence - Math.abs(old.free - free) * g.tradition * 0.14);
-  note(i, offices[j] + (!mask ? " upplöstes." : old ? " fick nytt mandat." : " inrättades."));
+  note(
+    i,
+    (!mask ? previousName : orgName(i, j)) +
+      (!mask ? " upplöstes." : old ? " fick nytt mandat." : " inrättades."),
+  );
   assess(i);
 }
 function tendency(i, j) {
   const g = states[i],
-    b = g.bodies[j];
+    b = g.bodies[league(i, j)?.members[0] ?? j];
   return unit(0.14 + g.strength[j] * 0.75 + (b?.capture || 0) * 0.42 + needs(i)[j] * 0.56);
 }
 function projectCost(i, j) {
@@ -360,7 +360,13 @@ function compose(i) {
     )
     .map((j) => ({
       j,
-      w: v[j] * 0.65 + g.strength[j] * 0.46 + 0.11 * roll(i, j + 48) + 0.17 * active(i, j, 1),
+      w:
+        v[j] * 0.65 +
+        g.strength[j] * 0.46 +
+        0.11 * roll(i, j + 48) +
+        0.17 * (delegate(i, j, 1) >= 0) +
+        0.22 * g.momentum[j] +
+        0.13 * (g.goal !== 0 && plans[g.goal][2] === j),
     }))
     .sort((a, b) => b.w - a.w);
   if (!scores.length || g.motions.length >= 2) return;
@@ -370,19 +376,22 @@ function compose(i) {
   const body = g.bodies[j];
   const petition =
     j !== 6 &&
-    g.strength[j] > 0.24 &&
+    league(i, j)?.members[0] === j &&
+    g.strength[j] + g.momentum[j] * 0.5 > 0.29 &&
     turn > 0 &&
     (!body || (!did(body, 3) && g.strength[j] > 0.35)) &&
     g.loyal[j] > 0.31 &&
     v[j] < 0.83;
   const m = { j, born: turn, end: turn + 8, read: false, weight: w, need: v[j], petition };
+  if (!petition) m.course = lobby(i, j);
   g.motions.push(m);
 }
 function motionTitle(i, m) {
+  if (m.course != null) return "Nytt mål · " + plans[m.course][0];
   return m.petition
     ? states[i].bodies[m.j]
-      ? "Ge " + offices[m.j] + " beslutanderätt"
-      : "Inrätta " + offices[m.j]
+      ? "Ge " + orgName(i, m.j) + " beslutanderätt"
+      : "Inrätta " + orgName(i, m.j)
     : titles[m.j];
 }
 const measures = [
@@ -412,6 +421,15 @@ function resolve(i, m, mode) {
     j = m.j,
     k = 14;
   if (!g.motions.includes(m)) return false;
+  if (m.course != null) {
+    if (mode && (at(i, 14) < 3 || mode !== 1)) return false;
+    g.motions.splice(g.motions.indexOf(m), 1);
+    g.cooldown[j] = turn + 8;
+    for (const h of league(i, j)?.members ?? [j]) g.loyal[h] = unit(g.loyal[h] + (mode ? 0.1 : -0.07));
+    if (mode) changeCourse(i, m.course);
+    else note(i, factionName(i, j) + " fick avslag på förslaget att byta mål.");
+    return true;
+  }
   if (mode === 3) {
     if (!topics.some((k) => active(i, k, 0)) || m.read || at(i, 14) < 1) return false;
     add(i, 14, -1, "Utredning");
@@ -421,7 +439,7 @@ function resolve(i, m, mode) {
     return true;
   }
   if (mode === 4) {
-    if (!active(i, j, 3)) return false;
+    if (delegate(i, j, 3) < 0 || m.petition) return false;
     mode = tendency(i, j) > 0.6 && at(i, k) > projectCost(i, j) * 1.5 ? 1 : 0;
   }
   const half = mode === 2,
@@ -432,7 +450,7 @@ function resolve(i, m, mode) {
   if (!mode) {
     g.loyal[j] = unit(g.loyal[j] - 0.09);
     g.confidence = unit(g.confidence - 0.025 * g.strength[j]);
-    note(i, factions[j] + " fick avslag. Deras stöd minskade.");
+    note(i, factionName(i, j) + " fick avslag. Deras stöd minskade.");
     return true;
   }
   const duration = half ? 4 : 8,
@@ -448,7 +466,7 @@ function resolve(i, m, mode) {
     appoint(
       i,
       j,
-      (old?.mask || 0) | (half ? 3 : 15),
+      (old?.mask || 0) | (half ? 3 : isHuman(i) ? 15 : proposedRights(i, j) | (old ? 8 : 0)),
       old?.fund ?? 1,
       Math.max(old?.free || 0, half ? 0.25 : 0.75),
     );
@@ -471,15 +489,16 @@ function resolve(i, m, mode) {
     for (let q of g.contacts) bond(i, q, 0.055 * amount);
     g.trade = unit(g.trade + 0.25 * amount);
   } else {
-    if (!g.bodies[6]) appoint(i, 6, 17, 1, 0.85);
+    const seat = league(i, 6)?.members[0] ?? 6;
+    if (!g.bodies[seat]) appoint(i, seat, 17, 1, 0.85);
     else {
-      g.bodies[6].mask |= 16;
-      g.bodies[6].free = Math.max(0.85, g.bodies[6].free);
+      g.bodies[seat].mask |= 16;
+      g.bodies[seat].free = Math.max(0.85, g.bodies[seat].free);
     }
     if (majority(i, 2)) g.laws[2] = true;
     g.confidence = unit(g.confidence + 0.04 * amount);
   }
-  note(i, titles[j] + " · " + cost + " " + coins[i] + ". " + factions[j] + " stärktes.");
+  note(i, titles[j] + " · " + cost + " " + coins[i] + ". " + factionName(i, j) + " stärktes.");
   assess(i);
   return true;
 }
@@ -499,17 +518,26 @@ function administer(i) {
   if (g.laws[1] && isHuman(i) && policy.issue === 2) policy.issue = 1;
   for (const m of [...g.motions]) {
     if (m.end <= turn) resolve(i, m, 0);
-    else if (!isHuman(i) || (active(i, m.j, 3) && turn >= m.born + 2)) {
+    else if (
+      !isHuman(i) ||
+      (m.course == null && !m.petition && delegate(i, m.j, 3) >= 0 && turn >= m.born + 2)
+    ) {
       let vote = tendency(i, m.j),
         money = at(i, 14),
         cost = m.petition ? 3 : projectCost(i, m.j);
+      if (m.course != null) {
+        resolve(i, m, money > 9 && vote + g.momentum[m.j] > 0.95 ? 1 : 0);
+        continue;
+      }
+      if (isHuman(i))
+        note(i, orgName(i, m.j) + " avgjorde frågan om " + reformNames[m.j].toLowerCase() + ".");
       resolve(i, m, vote > 0.54 && money > cost * 1.35 ? 1 : vote > 0.45 && money > cost ? 2 : 0);
     }
   }
   if (!isHuman(i) && g.laws[0] && g.damage > 0.4 && majority(i, 0)) g.laws[0] = false;
   if (!isHuman(i) && turn % 4 === i % 4) {
     let v = needs(i);
-    let j = topics
+    let j = seats(i)
       .filter((j) => !g.bodies[j])
       .sort((a, b) => v[b] + g.strength[b] - v[a] - g.strength[a])[0];
     if (
@@ -519,7 +547,7 @@ function administer(i) {
       g.bodies.filter(Boolean).length < 1 + at(i, 11) / 23 + at(i, 20) * 2
     ) {
       add(i, 14, -3, "Inrättande av organ");
-      appoint(i, j, j === 6 ? 17 : at(i, 39) > 0.45 ? 15 : 7, 1, 0.25 + at(i, 39) * 0.65);
+      appoint(i, j, proposedRights(i, j), 1, 0.25 + at(i, 39) * 0.65);
     }
     if (g.debts > 2) {
       let b = g.bodies.findIndex(Boolean);
@@ -542,7 +570,7 @@ function administer(i) {
 }
 
 // Treaties are bilateral obligations. A supplies x to B, who supplies y to A.
-const priceOf = (x) => (x === 1 ? 1 : 2);
+
 function exchange(a, b, x, y, qty, ratio = 1) {
   return {
     a,
@@ -580,7 +608,7 @@ function wants(o, i) {
     take = i === a ? y : x,
     give = i === a ? qty : back,
     get = i === a ? back : qty;
-  let scarce = (h) => unit(1 - at(i, h) / (at(i, 0) * [0, 0.88, 0.42, 0.25][h]));
+  let scarce = (h) => scarcity(i, h);
   return (
     get * priceOf(take) * (1 + scarce(take) + rel(i, j) * 0.4 + quality(i, 5) * 0.24) >=
     give * priceOf(send) * (0.88 + scarce(send))
@@ -608,11 +636,15 @@ function approach(i) {
       break;
     }
     if (rel(i, j) < -0.45) continue;
-    for (let x = 1; x < 4; x++)
-      for (let y = 1; y < 4; y++) {
+    for (const x of materials)
+      for (const y of materials) {
         if (x === y) continue;
         const gap = (h) => priceOf(h) * (at(j, h) / at(j, 0) - at(i, h) / at(i, 0));
-        const score = gap(x) - gap(y) + 0.08 * rel(i, j);
+        const score =
+          gap(x) -
+          gap(y) +
+          0.35 * (scarcity(i, x) - scarcity(j, x) + scarcity(j, y) - scarcity(i, y)) +
+          0.08 * rel(i, j);
         const qty =
           Math.floor(
             Math.min(
@@ -623,7 +655,7 @@ function approach(i) {
           ) / 10;
         if (qty < 0.5 || score <= best) continue;
         const o = exchange(j, i, x, y, qty, at(i, 76) > 0.38 ? 1.35 : 1);
-        if (wants(o, j)) {
+        if (wants(o, j) && wants(o, i)) {
           best = score;
           offer = o;
         }
@@ -760,7 +792,7 @@ function split(i, peace) {
     const share = land.length / at(i, 11);
     for (const p of land) t[p * 8 + 5] = ally == null ? 0 : ally + 1;
     add(i, 11, -land.length);
-    for (let h of [0, 1, 2, 3, 7]) {
+    for (let h of [0, ...materials, 7]) {
       let n = at(i, h) * share;
       add(i, h, -n);
       if (ally != null) add(ally, h, n);
@@ -783,7 +815,7 @@ function split(i, peace) {
   const share = land.length / at(i, 11);
   for (let p of land) t[p * 8 + 5] = j + 1;
   c.set(c.slice(i * 96, i * 96 + 48), j * 96);
-  for (let h of [0, 1, 2, 3, 7, 40]) {
+  for (let h of [0, ...materials, 7, 40]) {
     field(j, h, at(i, h) * share);
     add(i, h, -at(j, h));
   }
@@ -811,6 +843,10 @@ function split(i, peace) {
   for (let k = 80; k < 90; k++) field(j, k, at(i, k));
   states[j] = polity(j);
   states[j].parent = i;
+  states[j].leagues = g.leagues
+    .filter((l) => g.bodies[l.members[0]])
+    .map((l) => ({ ...l, members: l.members.slice() }));
+  setGoal(j, g.goal);
   states[j].bodies = g.bodies.map((b) => b && { ...b, skill: b.skill * 0.8, capture: b.capture * 0.6 });
   states[j].laws = g.laws.slice();
   states[j].tradition = g.tradition;
@@ -839,7 +875,7 @@ function disband(i) {
     for (let h of [0, 1, 2, 3, 11]) add(j, h, at(i, h), "Införlivande");
     note(j, names[i] + " införlivades i vårt rike.", true);
   }
-  for (let h of [0, 1, 2, 3, 7, 11]) add(i, h, -at(i, h), "Sammanbrott");
+  for (let h of [0, ...materials, 7, 11]) add(i, h, -at(i, h), "Sammanbrott");
   note(
     i,
     annex
@@ -885,7 +921,7 @@ function aftermath(i, prior) {
       let law = j === 5 ? 1 : j === 6 ? 3 : j === 3 ? 2 : 0;
       if (!g.laws[law] && majority(i, law) && j !== 4) {
         g.laws[law] = true;
-        note(i, offices[j] + " fick igenom en grundlag. " + lawNames[law] + ".", true);
+        note(i, orgName(i, j) + " fick igenom en grundlag. " + lawNames[law] + ".", true);
       }
     }
   }
@@ -961,7 +997,7 @@ function aftermath(i, prior) {
     note(
       i,
       "Uppföljning av " +
-        (n === 7 ? offices[f.j] : reformNames[f.j].toLowerCase()) +
+        (n === 7 ? orgName(i, f.j) : reformNames[f.j].toLowerCase()) +
         " · " +
         measures[n] +
         " " +
@@ -972,6 +1008,7 @@ function aftermath(i, prior) {
     );
   }
   g.follow = g.follow.filter((f) => f.end > turn);
+  organize(i);
   if (turn % 4 === 0) compose(i);
   if (turn % 4 === 0 || at(i, 76) > 0.55) approach(i);
 }
@@ -984,7 +1021,8 @@ function prepareSeason() {
         continue;
       }
       if (!alive(o.a) || o.end <= turn) accept(o, false);
-      else if (!isHuman(i) || (!o.kind && active(i, 5, 3) && turn + 6 >= o.end)) accept(o, wants(o, i));
+      else if (!isHuman(i) || (!o.kind && delegate(i, 5, 3) >= 0 && turn + 6 >= o.end))
+        accept(o, wants(o, i));
     }
     administer(i);
   }

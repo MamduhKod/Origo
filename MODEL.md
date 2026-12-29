@@ -1,4 +1,4 @@
-# ORIGO 0.5 · spelmodell
+# ORIGO 0.6 · spelmodell
 
 ## En säsong
 
@@ -6,7 +6,7 @@
 2. Fraktioner bygger inflytande genom arbete, behov, satsningar och formell organisering. De kan begära ett eget organ och senare större befogenheter. Ledaren skapar även organ på eget initiativ. Ett formellt organ har en löpande kostnad i egen valuta.
 3. Delegering låter rådets prioriteringar och lokala behov väga mer. Centralstyrning håller politiken nära målet men ställer högre krav på förvaltning i stora riken. Omställningstakten beror på förvaltning, samhörighet, utbildning, territorium och delegation. Arbetsfördelningen närmar sig målet stegvis.
 4. Tillgänglig arbetskraft, väder och mark bestämmer produktionen. Skog kan återhämta sig och malm är ändlig. Rekrytering, utbildning och välfärd konkurrerar om resurser. Brist, fördelning och inflation påverkar sammanhållningen som i sin tur påverkar tillväxt, mobilisering och styrets förmåga.
-5. Initiativet roterar. Riken jämför nyttan av att vänta, expandera, handla eller anfalla. En direkt order ersätter spelarens automatiska val första säsongen. Håll gränsen fortsätter tills en annan order väljs. Statskassan betalar 4 för sändebud, 2 per part för handelsförsök, 13 för bosättning och 8 för anfall. Ett anfall kräver minst fyra soldater. Försvarare får hjälp av nära vänner. Handel och aggression kan påverka tredje part.
+5. Initiativet roterar. Riken jämför nyttan av att vänta, expandera, handla eller anfalla. Spelaren börjar med Håll gränsen. Ett stående uppdrag medger handel och expansion. Efter en direkt order återgår riket till Håll gränsen. Statskassan betalar 4 för sändebud, 2 per part för handelsförsök, 13 för bosättning och 8 för anfall. Ett anfall kräver minst fyra soldater. Försvarare får hjälp av nära vänner. Handel och aggression kan påverka tredje part.
 6. Handel jämför skillnader i tillgång per invånare. Köparen betalar i önskad valuta så långt saldot räcker och sedan i sin egen. Byteshandel använder föda eller malm. Reservläget använder först den största tillgängliga utländska reserven räknad i varukorgar. Pengar flyttas mellan saldon. Utgivning ökar både penningmängden och utgivarens saldo.
 7. Efterfrågan påverkas av export och faktureringsvaluta. Priserna närmar sig ett mål baserat på penningmängd, produktion och efterfrågan. Växelkursen beror även på samhörigheten. Modellen saknar privata banker och orderbok. Nyutgivning kan tillfälligt öka arbetsinsatsen. Inflation kan senare försvaga styret.
 8. Splittrade riken kan förlora mark. Riken utan land eller med färre än två invånare upplöses. Relationer avtar gradvis. Det finns inget manus eller förutbestämt slutår.
@@ -15,7 +15,11 @@
 
 Varje stat startar med en ledare. Belastningen kommer från folkmängd, yta, diplomatiska kontakter, avtal, antal organ och obetalda kostnader. Förvaltning och kompetenta organ ger kapacitet. Överbelastning saktar ner genomförandet, sänker produktiviteten och ökar oron. Ledarens tid för ärenden är en separat budget som sätts om var tredje månad. Förvaltning, beredning och överbelastning avgör utrymmet på 1–8 beslut.
 
-Sju grupper har skilda intressen. Vid varje årsskifte vägs aktuella behov, inflytande och initiativrätt ihop. Högst två interna motioner kan ligga öppna samtidigt. Möjliga åtgärder och texter har fasta mallar. Vem som lägger ett förslag och när det dyker upp avgörs av spelvärlden. Ett hel- eller halvprogram följs upp efter åtta respektive fyra säsonger. Uppföljningen mäter hela förändringen under perioden, inklusive andra beslut och omvärlden.
+Sju verksamhetsområden kan ge upphov till organiserade intressen. Produktionen, brister, inflytande och finansierade program ger varje sektor en mobiliseringsnivå med 79 procent minne från förra säsongen. Gemensamt arbete, handel och påfrestningar bygger band mellan sektorer. En ensam grupp behöver 0,39 i mobilisering. Vid band över 0,29 kan två områden förenas med mobilisering på minst 0,265 respektive över 0,17. En sektor tillhör högst en grupp. Informella samarbeten bryts vid band under 0,12. Sex säsonger med mobilisering under 0,24 upplöser en informell grupp.
+
+Ett formellt mandat bevarar gruppens sammansättning. Samma kompetens påverkar båda verksamheterna, medan anslag, beredning och röster räknas en gång. Grupper kan begära att material styrs om till ett mål som gynnar deras medlemmar. Förslagets stöd beror på behov, inflytande och tillgängliga insatsvaror. Spelaren behåller beslutet om rikets mål.
+
+Vid varje årsskifte vägs aktuella behov, inflytande och initiativrätt ihop. Högst två interna motioner kan ligga öppna samtidigt. Möjliga åtgärder och texter har fasta mallar. Vem som lägger ett förslag och när det dyker upp avgörs av spelvärlden. Ett hel- eller halvprogram följs upp efter åtta respektive fyra säsonger. Uppföljningen mäter hela förändringen under perioden, inklusive andra beslut och omvärlden.
 
 Varje organ kan utreda, lägga motioner, verkställa, fatta beslut, granska och stifta lag. Självständighet och anslag väljs separat. Utredare kan överskatta behov utifrån särintressen. Beslutsrätt medger egna avgöranden efter två säsonger. Organ med lagstiftningsrätt kan rösta om grundlagar och ta egna initiativ. En granskningsstyrka över 0,32 kan hindra ett ensidigt åsidosättande av lagen. Ett svagare skydd gör lagbrott möjliga till priset av förtroende och sammanhållning. Styrelseskickets namn beskriver den faktiska fördelningen av mandat.
 
@@ -39,18 +43,34 @@ Prognosen simulerar en kopia med normalt väder. Efter ett steg simuleras varje 
 
 Varje säsong ger tre bokföringsmånader. Spelåret börjar i mars. Månaderna motsvarar verkliga faser av samma säsongsberäkning. Första månaden betalas förvaltningen. Andra månaden genomförs produktion, löner, penningutgivning, inhemsk förbrukning och skatt. Tredje månaden görs externa handlingar och politisk uppföljning. Indikatorer behåller sin senaste nivå fram till nästa uppdatering. Beslut mellan två säsonger syns i en öppen period. Senaste 720 månader sparas för det valda riket.
 
-Blood rapporterar produktion av trä och malm i fält 27–28, faktisk hushållsförbrukning i 29 och förluster över lagertaket i 30–32. Fält 33–38 summerar varuflöden i vardera riktningen, 39 handelsavgifter och 40–41 krigsbyte och förluster. Fält 42–46 visar skatteintäkter, offentliga löner, inhemsk omsättning, effektivt enhetspris och arbetare. Fält 47 i den första raden sparar slumptillståndet mellan produktionsfasen och omvärldsfasen. Fält 48–71 och 72–95 summerar mottagna respektive utbetalda valutor. Klienten lägger till bland annat beslut, organens drift, avtal och tribut. Prognoser går via en separat buffert och bokförs aldrig.
+Händelsefält 16 och 18 anger utvunnen sten och smidda verktyg. Blood rapporterar produktion av trä och malm i fält 27–28, faktisk hushållsförbrukning i 29 och förluster över lagertaket i 30–32. Fält 33–38 summerar varuflöden i vardera riktningen, 39 handelsavgifter och 40–41 krigsbyte och förluster. Fält 42–46 visar skatteintäkter, offentliga löner, inhemsk omsättning, effektivt enhetspris och arbetare. Fält 47 i den första raden sparar slumptillståndet mellan produktionsfasen och omvärldsfasen. Fält 48–71 och 72–95 summerar mottagna respektive utbetalda valutor. Klienten lägger till bland annat beslut, organens drift, avtal och tribut. Prognoser går via en separat buffert och bokförs aldrig.
 
 Ingående saldo plus inflöden minus utflöden ska motsvara utgående saldo för varje enskild vara och valuta. Årsflöden summeras före avrundning. Nivåer gäller periodens slut. Jämförelse med föregående år avser samma månader.
 
-Statskassan i fält 14 är en del av rikets innehav av egen valuta. Offentliga utgifter flyttar pengar till privata saldon. Skatt flyttar pengar åt andra hållet. Utgivning ökar både penningmängd och statskassa. Fält 15 visar värdet av inhemsk användning till lokala priser, begränsat av privata saldon. Skattesatsen i fält 17 gäller omsättningen. En högre skatt ger mindre arbetsinsats. Handelsbalans beräknas i varukorgar med vikterna 1, 2 och 2 för föda, trä respektive malm.
+Statskassan i fält 14 är en del av rikets innehav av egen valuta. Offentliga utgifter flyttar pengar till privata saldon. Skatt flyttar pengar åt andra hållet. Utgivning ökar både penningmängd och statskassa. Fält 15 visar värdet av inhemsk användning till lokala priser, begränsat av privata saldon. Skattesatsen i fält 17 gäller omsättningen. En högre skatt ger mindre arbetsinsats. Handelsbalans beräknas i varukorgar med vikterna 1 för föda, 2 för trä, 3 för malm, 1,5 för sten och 6 för verktyg. Enskilda handelsförsök gäller de första tre varorna. Fyra säsongers avtal omfattar alla fem. Vid förhandling väger varje rike även in sin brist och sitt eget mål.
+
+## Prioritering av material
+
+Stenuttaget beror på arbete och höjd. Smedjor förbrukar ett trä och en malm per verktyg. Nyproduktion av sten respektive verktyg stannar vid 24 respektive 10 per 100 invånare. Import kan överskrida gränsen. Material till rikets mål tas efter smide och före vanlig forskning och rekrytering. Slutanvändningen ingår i inhemsk omsättning. Mellanledet smide bokförs bara i varukontona.
+
+Varje säsong används högst 1,4 satser per 100 invånare. Det knappaste materialet begränsar satsningen.
+
+| Mål | Insats per sats | Direkt tillskott |
+| --- | --- | --- |
+| Bygg reserver | Ingen särskild förbrukning | Överskott sparas |
+| Säkra maten | 2 trä och 1 verktyg | 3 föda |
+| Bygg bostäder | 1 trä och 2 sten | 0,55 invånare gånger andelen täckt matbehov |
+| Utveckla tekniken | 1 malm och 1 verktyg | 2 gånger utbildningsnivån delat med befolkningen |
+| Stärk försvaret | 2 sten och 1 verktyg | 0,42 soldater upp till armétaket |
+
+Prognosen simulerar varje mål med normalt väder på en kopia av spelvärlden. Målkortet redovisar det direkta bidraget. Ändringar i nettolager och andra följder kan granskas i datarummet. Ett byte kostar 3 i egen valuta. Självstyrande riken omprövar målet årligen efter minst åtta säsonger. Skillnaden i vikt måste överstiga 0,12 för att motivera en egen omläggning. Grupper kan också få ett förslag godkänt.
 
 ## Data mellan Blood och klienten
 
 Två exporter använder Float64Array med pekare och antal element. init_world tar frö, terräng, riken och relationer. advance_world tar dessutom säsong, spelarindex, mål, kommando, inställningar och en händelsebuffert. Spelare 24 ger självstyre åt alla.
 
 - Terrängen har 112 × 72 rutor med åtta fält vardera. Biotop, föda, skog, malm, vilt, ägare plus ett, höjd och fukt.
-- Riken har 24 rader à 96 fält. 0–11 är befolkning, föda, trä, malm, samhörighet, rättvisa, teknik, armé, utbildning, aggression, huvudort och yta. 20 är förvaltning. 21–25 är arbete, 26–30 inflytande. 31–35 är penningmängd, prisindex, växelkurs, inflation och total export. 36–42 är delegering, överensstämmelse, omställningstakt, autonomipreferens, produktionsindex, skydd och utgivning. 43–47 är markresurser, skörd och efterfrågan. 48–71 är saldon per valuta. 72–79 beskriver belastning, beredning, förtroende, lagkrav, sårbarhet, politiskt fokus, beskyddare och styrkedemonstration. 80–84 är kompetens, 85–89 vanor och 90–94 organisatoriskt inflytande. 95 är motstånd mot omställning.
+- Riken har 24 rader à 96 fält. 0–11 är befolkning, föda, trä, malm, samhörighet, rättvisa, teknik, armé, utbildning, aggression, huvudort och yta. 12 är materialmål, 13 antal genomförda satser, 18 sten och 19 verktyg. 20 är förvaltning. 21–25 är arbete, 26–30 inflytande. 31–35 är penningmängd, prisindex, växelkurs, inflation och total export. 36–42 är delegering, överensstämmelse, omställningstakt, autonomipreferens, produktionsindex, skydd och utgivning. 43–47 är markresurser, skörd och efterfrågan. 48–71 är saldon per valuta. 72–79 beskriver belastning, beredning, förtroende, lagkrav, sårbarhet, politiskt fokus, beskyddare och styrkedemonstration. 80–84 är kompetens, 85–89 vanor och 90–94 organisatoriskt inflytande. 95 är motstånd mot omställning.
 - Relationerna är en symmetrisk matris på 24 × 24. Händelsebufferten har 24 rader à 96 värden. Varje rad innehåller aktörens handling, mål och utfall samt uppgifter för rapporten.
 - Inställning 0–4 är politiska vikter. 5–11 styr aggressivitet, öppna handelsförslag, delegering, utgivning, skydd, betalningssätt och automatiska anfall. Negativa värden i fält 11 väljer månadsfas. −1 kör produktion och −2 återupptar utrikesfasen med händelsebufferten bevarad. I kommando 9 används plats 6 för observerat väder.
 - Kommando 0 är automatiskt val, 1 handel, 2 angrepp, 3 sändebud, 4 bosättning och 5 avvakta. 6–9 kör enbart den inhemska fasen på klientens kopia vid svagt, normalt, gynnsamt eller angivet väder.

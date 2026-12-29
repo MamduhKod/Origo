@@ -107,7 +107,7 @@ const policies = [
   ["Balans", "Fördela arbetet mellan försörjning, utveckling och trygghet.", [32, 20, 15, 21, 12], 0],
 ];
 const jobs = ["odling", "utvinning", "forskning", "välfärd", "försvar"],
-  goods = ["", "föda", "trä", "malm"],
+  goods = { 1: "föda", 2: "trä", 3: "malm", 18: "sten", 19: "verktyg" },
   modes = ["Egen valuta", "Motpartens valuta", "Byteshandel", "Använd valutareserver först"];
 const forms = ["Centralstyrt", "Delat", "Delegerat"],
   issues = ["Inga nya pengar", "Försiktig utgivning", "Snabb utgivning"],
@@ -222,7 +222,7 @@ function newWorld(s, i = 0) {
   summary = null;
   changes = [];
   picked = null;
-  order = 0;
+  order = 5;
   aim = M;
   layer = 0;
   $("layer").selectedIndex = 0;
@@ -366,7 +366,6 @@ function happened(before) {
     if (id === 12) list.push("Ingen vara bytte ägare. Köpkraft eller användbart överskott saknades.");
     if (ours && list.length > count) result = list.at(-1);
   }
-  if (events[own + 18]) stop = "Bristande sammanhållning kostade oss mark.";
   if (events[own + 8] > 0.001) stop = "Skörden och lagren räckte inte. Folket fick för lite mat.";
   if (mine(34) > 0.018 && before[34] <= 0.018)
     stop = "Priserna stiger snabbt. Se över utgivningen av pengar.";
@@ -440,17 +439,22 @@ function simulate() {
     }
     const prior = production.before,
       b = prior.slice(me * 96, me * 96 + 96);
-    const cmd = n === 0 ? order : order === 5 ? 5 : 0;
+    const cmd = n === 0 ? order : order === 0 ? 0 : 5;
     if (production.realm === me) production.differences.forEach((value, j) => (impact[j] += value));
     const tBefore = t.slice();
     act(world, cmd, aim, policy, turn + 1, 1, watch, -2);
     sync();
     const ev = events.slice(me * 96, me * 96 + 96);
     outsideAccounts(ev);
+    if (!watch && cmd === 0 && [1, 2, 5, 6, 12].includes(ev[0]))
+      note(
+        me,
+        "Uppdrag · " + ([1, 5].includes(ev[0]) ? "bosättning −13 " : "handel −2 ") + coins[me] + ".",
+      );
     if (!watch && n === 0 && order > 0 && order < 5) tracePolicy("Order · " + firstOrder);
     harvest += ev[3];
     used += ev[29] + ev[5] + ev[6] * 0.5;
-    weather += ev[3] - ev[3] / (ev[12] || 1);
+    weather += (ev[3] - (production.goal === 1 ? mine(13) * 3 : 0)) * (1 - 1 / (ev[12] || 1));
     net += mine(1) - ev[9];
     exported += mine(35) - b[35];
     newCash += ev[20];
@@ -538,7 +542,7 @@ function simulate() {
         : d(1) < -5
           ? "Matlagret minskade"
           : d(4) > 0.015
-            ? "Folkets förtroende stärktes"
+            ? "Samhörigheten stärktes"
             : d(0) > 0
               ? "Fler invånare i " + names[me]
               : "Riket håller ställningarna");
@@ -604,7 +608,7 @@ function simulate() {
   book.length = Math.min(60, book.length);
   previous = production?.realm === me ? production.policy : { ...policy };
   production = null;
-  if (order !== 5) order = 0;
+  if (order !== 0) order = 5;
   aim = M;
   picked = null;
   if (stop || !alive(me)) pause();
@@ -679,12 +683,14 @@ function economy() {
       '<label>Betalning vid handel<select id="coin">' +
       options(modes, policy.coin) +
       "</select></label>" +
-      '<label>Uttag av skog och malm<select id="protect">' +
+      '<label>Råvaruuttag<select id="protect">' +
       options(reserves, policy.protect) +
       "</select></label>" +
       '<label><input id="open" type="checkbox" style="width:auto" ' +
       (policy.open ? "checked" : "") +
-      "> Tillåt enskilda handelsförslag</label>" +
+      "> Tillåt handel på andras initiativ · 2 " +
+      money +
+      " per försök</label>" +
       btn("finance", "Använd politiken", "gold wide", watch) +
       '<div class="section"><h3>Reserver</h3>' +
       row("Egna " + money, num(x[48 + me], 1)) +
@@ -693,6 +699,8 @@ function economy() {
       row("Föda i lager", num(x[1])) +
       row("Trä i lager", num(x[2])) +
       row("Malm i lager", num(x[3])) +
+      row("Sten", num(x[18])) +
+      row("Verktyg", num(x[19])) +
       row("Skog på egen mark", num(forest, 2)) +
       row("Malm i marken", num(mineral, 2)) +
       "</div>",
@@ -712,8 +720,8 @@ function inspect(p) {
               ? "Tillgängligt för bosättning."
               : "Utanför din gräns.") +
           "</p>" +
-          ["Föda", "Skog", "Malm", "Vilt"]
-            .map((name, j) => row(name, num(t[p * 8 + j + 1] * 100) + " / 100"))
+          ["Föda", "Skog", "Malm", "Vilt", "Sten"]
+            .map((name, j) => row(name, num((j === 4 ? rockAt(p) : t[p * 8 + j + 1]) * 100) + " / 100"))
             .join("") +
           (free
             ? btn("settle:" + p, "Grunda här · 13 " + coins[me], "wide gold", watch || mine(14) < 13) +
@@ -732,7 +740,12 @@ function neighbors() {
       '<div class="section">' +
       btn("peace", "Håll gränsen", "", watch) +
       " " +
-      btn("auto", "Fredlig expansion", "", watch) +
+      btn(
+        "auto",
+        "Delegera handel och expansion · 2 eller 13 " + coins[me] + " / säs.",
+        "wide",
+        watch,
+      ) +
       "</div>",
   );
 }
@@ -757,7 +770,7 @@ function nation(i) {
     }
   let army = at(i, 7) * (level === 1 && current().scouts[i] <= turn ? 1 + at(i, 79) : 1),
     pop = at(i, 0);
-  let seenBorder = 0;
+  let seenBorder = 5;
   for (let p = 0; p < N; p++) if (owner(p) === i && sight[p] === 2) seenBorder++;
   modal(
     names[i],
@@ -766,6 +779,7 @@ function nation(i) {
       "</p>" +
       row("Relation (−100 till +100)", sign(relation(i) * 100, 0)) +
       row("Gemensam gräns", touch ? "Ja" : "Nej") +
+      foreignClues(i, level) +
       (level >= 2
         ? row("Invånare", num(pop)) +
           row("Soldater", num(army)) +
@@ -781,7 +795,7 @@ function nation(i) {
       foreignActions(i) +
       '<div class="section"><h3>Ge en order</h3>' +
       btn("order:3:" + i, "Skicka sändebud · 4 " + coins[me], "wide", watch || mine(14) < 4) +
-      tiny("I lager · " + [1, 2, 3].map((h) => num(mine(h), 1) + " " + goods[h]).join(" · ")) +
+      tiny("I lager · " + materials.map((h) => num(mine(h), 1) + " " + goods[h]).join(" · ")) +
       btn("order:1:" + i, "Föreslå handel · 2 " + coins[me], "wide", watch || mine(14) < 2) +
       btn(
         "order:2:" + i,
@@ -804,6 +818,8 @@ function facts() {
       row("Matlager", num(x[1]) + " · " + num(seasons(x), 1) + " säsonger") +
       row("Trä", num(x[2])) +
       row("Malm", num(x[3])) +
+      row("Sten", num(x[18])) +
+      row("Verktyg", num(x[19])) +
       row("Soldater", num(x[7])) +
       row("Samhörighet", pct(x[4])) +
       row("Rättvisa", pct(x[5])) +
@@ -1001,6 +1017,7 @@ function restore() {
         states[i].budget = states[i].limit;
         states[i].attention = Math.floor(states[i].attention);
       }
+    upgradeSociety(s);
     phase = s.phase ?? 0;
     fraction = s.fraction ?? 0;
     production = s.production ?? null;
@@ -1033,7 +1050,7 @@ function control(i, observe) {
   summary = null;
   changes = [];
   book = [];
-  order = 0;
+  order = 5;
   aim = M;
   survey();
   home();
@@ -1060,7 +1077,7 @@ document.addEventListener("click", (x) => {
   }
   if (!isHuman(me) && ["order", "focus", "finance", "rule", "settle", "peace", "auto"].includes(op))
     return;
-  if (handlePolitics(op, i, +u)) return;
+  if (handlePlan(op, i) || handlePolitics(op, i, +u)) return;
   switch (op) {
     case "go":
       go();

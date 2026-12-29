@@ -18,7 +18,7 @@
 <div class="grid">
 <div class="west">
 <section class="mapbox"><canvas id="map" width="1600" height="960" aria-label="Rikskarta. Dra för att flytta, klicka för att undersöka."></canvas>
-<div class="tools"><button data-a="home" title="Centrera på ditt rike">⌖ Hem</button><select id="layer" aria-label="Kartlager"><option>Riken</option><option>Föda</option><option>Skog</option><option>Malm</option><option>Vilt</option></select></div>
+<div class="tools"><button data-a="home" title="Centrera på ditt rike">⌖ Hem</button><select id="layer" aria-label="Kartlager"><option>Riken</option><option>Föda</option><option>Skog</option><option>Malm</option><option>Vilt</option><option>Sten</option></select></div>
 <button class="fold" id="mapFold" data-a="fold:map"></button>
 <div class="zoom"><button data-a="in" aria-label="Zooma in">+</button><button data-a="out" aria-label="Zooma ut">−</button></div>
 <svg id="eventMap" aria-hidden="true"></svg><div id="signals" aria-live="polite"></div><div id="tip" hidden></div><div id="legend"></div><div id="mapNotice" aria-live="polite"></div></section>
@@ -26,7 +26,7 @@
 </div>
 <aside id="panel"></aside>
 </div>
-<footer>ORIGO 0.5.0 · Mamduh Halawa <span id="seedInfo"></span></footer>
+<footer>ORIGO 0.6.0 · Mamduh Halawa <span id="seedInfo"></span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
 <script>const binary="__WASM_BASE64__";

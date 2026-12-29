@@ -46,7 +46,7 @@ function viewNotice() {
   let problem =
     !alive(me) || (current().ousted && !watch) ? "Styret har fallit" : summary?.stop || warning();
   if (problem) alert.innerHTML = btn("view:politics", esc(problem) + " ›", "alarm");
-  else if (order > 0 && order < 5) alert.innerHTML = btn("auto", esc(decisionName()) + " · Ångra");
+  else if (order > 0 && order < 5) alert.innerHTML = btn("peace", esc(decisionName()) + " · Ångra");
 }
 function organList() {
   let g = current();
@@ -54,15 +54,19 @@ function organList() {
     '<section class="organs"><div class="row"><div class="eyebrow m0">Organ och mandat</div>' +
     btn("laws", "Grundlagar", "compact") +
     "</div>" +
-    topics
+    politicalRows()
       .map((j) => {
         let b = g.bodies[j],
-          text = b ? rights.filter((v, k) => did(b, k)).join(" · ") : factions[j];
+          text = b
+            ? rights.filter((v, k) => did(b, k)).join(" · ")
+            : league(me, j)?.why
+              ? esc(league(me, j).why)
+              : "Direktstyre";
         return (
           '<button class="officeRow" data-a="office:' +
           j +
           '"><span><b>' +
-          (b ? offices[j] : domains[j]) +
+          (b ? orgName(me, j) : league(me, j) ? factionName(me, j) : domains[j]) +
           "</b><small>" +
           text +
           '</small></span><span class="' +

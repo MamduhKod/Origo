@@ -4,7 +4,7 @@ const programHelp = [
   "Bättre verktyg ökar utvinningen och tömmer fyndigheterna snabbare. Odlarna protesterar.",
   "Nya lärare stärker forskningen. Officerarna vill ha resurserna till försvaret.",
   "Hushållen får stöd direkt. Samhörighet och rättvisa ökar, men armén får mindre stöd.",
-  "Nya soldater mobiliseras. Byalagen oroar sig för minskad arbetskraft.",
+  "Nya soldater mobiliseras. Byborna oroar sig för minskad arbetskraft.",
   "Sänd köpmän till alla kända grannar. Relationerna förbättras och handelsaktiviteten stiger.",
   "Inrätta oberoende granskning och försök freda matlagren i grundlag. Domstolen kräver löpande finansiering.",
 ];
@@ -29,7 +29,7 @@ function regime(i) {
   if (!count) return "Personligt styre";
   if (g.court > 0.25 && g.laws.some(Boolean) && v.length) return "Konstitutionellt rådsstyre";
   if (g.court > 0.25 && g.laws.some(Boolean)) return "Lagbundet styre";
-  if (v.length === 1) return "Maktcentrum · " + offices[v[0]];
+  if (v.length === 1) return "Maktcentrum · " + orgName(i, v[0]);
   return v.length ? "Rådsstyre" : "Rådgivande förvaltning";
 }
 function warning() {
@@ -44,7 +44,7 @@ function warning() {
   return "";
 }
 function sourceName(i, j) {
-  return active(i, j, 1) ? offices[j] : factions[j];
+  return delegate(i, j, 1) >= 0 ? orgName(i, j) : factionName(i, j);
 }
 function leadership(focus, look, orderTxt) {
   const fold = foldButton("politics");
@@ -96,11 +96,12 @@ function leadership(focus, look, orderTxt) {
     ]),
   ].sort((a, b) => a[0] - b[0]);
   return (
-    '<section class="inbox"><div class="row"><div class="eyebrow m0">Beslutsrum</div><div class="decisionTools">' +
+    '<section class="inbox"><div class="row"><div class="eyebrow m0">Mitt beslutsbord</div><div class="decisionTools">' +
     btn("attention", "Beslut " + free + " / " + (g.budget ?? g.limit), "compact") +
     fold +
     "</div></div>" +
     (warning() ? btn("stability", "⚠ " + warning() + "  ›", "alarm wide") : "") +
+    goalCard() +
     '<div class="cases">' +
     (cases.map((x) => x[1]).join("") || "<p>Inga öppna ärenden.</p>") +
     "</div></section>" +
@@ -116,7 +117,7 @@ function leadership(focus, look, orderTxt) {
     look +
     "</p>" +
     (order > 0 && order < 5
-      ? '<p class="notice">' + orderTxt + " " + btn("auto", "Ångra", "link") + "</p>"
+      ? '<p class="notice">' + orderTxt + " " + btn("peace", "Ångra", "link") + "</p>"
       : "") +
     "</div>" +
     '<div class="section controls">' +
@@ -171,6 +172,7 @@ function motionView(index) {
   const g = current(),
     m = g.motions[index];
   if (!m) return;
+  if (m.course != null) return courseMotion(m, index);
   const j = m.j,
     fee = m.petition ? 3 : projectCost(me, j),
     good = 14,
@@ -195,9 +197,9 @@ function motionView(index) {
       panelNote(
         "<h3>Förslaget</h3><p>" +
           (m.petition
-            ? factions[j] +
+            ? factionName(me, j) +
               " begär att " +
-              offices[j] +
+              orgName(me, j) +
               " får utreda, föreslå, genomföra och fatta egna beslut."
             : programHelp[j]) +
           "</p>" +
@@ -213,7 +215,7 @@ function motionView(index) {
       ) +
       (m.read
         ? '<p class="notice">' +
-          offices[analyst] +
+          orgName(me, analyst) +
           " bedömer behovet som " +
           severity(estimate).toLowerCase() +
           ". " +
@@ -221,7 +223,7 @@ function motionView(index) {
           " Tillförlitlighet " +
           pct(q) +
           ".</p>"
-        : tiny("Avslag eller passivitet minskar stödet hos " + factions[j] + ".")) +
+        : tiny("Avslag eller passivitet minskar stödet hos " + factionName(me, j) + ".")) +
       (!can ? tiny("Beslutstiden är slut.") : "") +
       btn(
         "resolve:" + index + ":1",
@@ -250,10 +252,13 @@ function motionView(index) {
               !can || mine(14) < 1,
             )
           : btn("office:" + j, "Skapa organ för utredning", "wide")) +
-      (active(me, j, 3)
-        ? btn("resolve:" + index + ":4", "Låt " + offices[j] + " avgöra", "wide")
+      (delegate(me, j, 3) >= 0 && !m.petition
+        ? btn("resolve:" + index + ":4", "Låt " + orgName(me, j) + " avgöra", "wide")
         : btn("office:" + j, "Fördela mandat", "link")) +
-      tiny("1 beslut. " + (active(me, j, 3) ? "Organet får avgöra efter två säsonger." : "")),
+      tiny(
+        "1 beslut. " +
+          (delegate(me, j, 3) >= 0 && !m.petition ? "Organet får avgöra efter två säsonger." : ""),
+      ),
   );
 }
 function councilView() {
@@ -269,15 +274,17 @@ function councilView() {
       btn("laws", "Grundlagar · " + g.laws.filter(Boolean).length + " i kraft", "wide") +
       section(
         "Organ och fraktioner",
-        topics
+        politicalRows()
           .map((j) => {
             let b = g.bodies[j];
             return item(
               "office:" + j,
-              b ? offices[j] : factions[j],
+              b ? orgName(me, j) : factionName(me, j),
               b
                 ? rights.filter((v, k) => did(b, k)).join(" · ")
-                : "Utan mandat · " + domains[j].toLowerCase(),
+                : league(me, j)
+                  ? "Utan mandat · " + esc(league(me, j).why)
+                  : "Direktstyre · bilda organ",
             );
           })
           .join(""),
@@ -290,15 +297,14 @@ function councilView() {
 function officeView(j) {
   let g = current(),
     b = g.bodies[j],
-    mask = b?.mask ?? (j === 6 ? 17 : 7);
+    mask = b?.mask ?? (j === 6 ? 17 : proposedRights(me, j));
   modal(
-    offices[j],
+    orgName(me, j),
     '<div class="eyebrow">' +
-      domains[j] +
-      " · " +
-      factions[j] +
+      (league(me, j) ? factionName(me, j) : "Direktstyre · " + domains[j]) +
       "</div>" +
-      groupCard(j) +
+      formationDetail(j) +
+      (league(me, j)?.members ?? [j]).map((k) => groupCard(k)).join("") +
       row("Fraktionens styrka", pct(g.strength[j])) +
       row("Stöd för styret", pct(g.loyal[j])) +
       (b
@@ -530,11 +536,10 @@ function offerView(z) {
           (tradeCheck(o) ? '<p class="red">' + tradeCheck(o) + "</p>" : "") +
           "<p>Två missade leveranser avslutar avtalet.</p>" +
           panelNote(
-            o.y === 1
-              ? "Odlarna varnar för minskade matlager."
-              : o.y === 3
-                ? "Officerarna vill behålla malmen."
-                : "Trä behövs för forskning och rekrytering.",
+            material[o.y][0] +
+              " · " +
+              material[o.y][3] +
+              (plans[current().goal][1][o.y] ? " · Behövs för ditt mål." : ""),
           )) +
       btn("answer:" + z + ":1", "Acceptera", "wide gold", !can || (!o.kind && mine(o.y) < o.back)) +
       (o.kind
@@ -576,8 +581,18 @@ function propose(i) {
   modal(
     "Förhandla med " + names[i],
     '<div id="stockPreview" aria-live="polite"></div><div class="tradeFields">' +
-      choice("give", "Vi erbjuder", goods.slice(1), 0) +
-      choice("take", "I utbyte mot", goods.slice(1), 2) +
+      choice(
+        "give",
+        "Vi erbjuder",
+        materials.map((k) => material[k][0]),
+        0,
+      ) +
+      choice(
+        "take",
+        "I utbyte mot",
+        materials.map((k) => material[k][0]),
+        2,
+      ) +
       '<label>Mängd att lämna per säsong<input id="amount" type="number" min="1" max="500" step="1" value="4"></label>' +
       choice("bargain", "Förhandlingslinje", ["Erbjud rabatt", "Jämnt byte", "Kräv mer"], 1) +
       '</div><div id="preview"></div>' +
@@ -592,8 +607,8 @@ function preview(i) {
   const o = exchange(
     me,
     i,
-    1 + +$("give").value,
-    1 + +$("take").value,
+    materials[+$("give").value],
+    materials[+$("take").value],
     clamp(Math.round(+$("amount").value), 1, 500),
     [0.75, 1, 1.3][+$("bargain").value],
   );
@@ -658,7 +673,7 @@ function handlePolitics(op, i, u) {
       motionView(i);
       return true;
     case "office":
-      officeView(i);
+      officeView(league(me, i)?.members[0] ?? i);
       return true;
     case "culture":
       cultureView();
@@ -737,7 +752,7 @@ function handlePolitics(op, i, u) {
       g.laws[i] = op === "violate" ? false : !g.laws[i];
       if (g.laws[1] && policy.issue === 2) policy.issue = 1;
       if (g.laws[0] && order === 2) {
-        order = 0;
+        order = 5;
         aim = M;
       }
       spent(
@@ -866,7 +881,21 @@ function loadSnapshot() {
     Number.isFinite(x) ||
     (typeof x === "object" && Object.values(x).every(numeric));
   for (let g of s.states) {
-    const { history, ...data } = g;
+    const { history, leagues, ...data } = g;
+    if (
+      leagues &&
+      (!Array.isArray(leagues) ||
+        !leagues.every(
+          (l) =>
+            Array.isArray(l.members) &&
+            l.members.length >= 1 &&
+            l.members.every((j) => topics.includes(j)) &&
+            typeof l.why === "string" &&
+            Number.isFinite(l.born) &&
+            Number.isFinite(l.quiet),
+        ))
+    )
+      throw Error();
     if (
       !numeric(data) ||
       !Array.isArray(history) ||

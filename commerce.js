@@ -24,13 +24,13 @@ function stockPanel(offer = null) {
   const line = (name, v, out, inc, left, cls = "") =>
     `<div class="supplyLine ${cls}"><span>${name}</span><span>${v}</span><span>${out}</span><span>${inc}</span><b>${left}</b></div>`;
   let body = line("Vara", "I lager", "Lämna", "Få", "Kvar", "tableLabel");
-  for (let k = 1; k <= 3; k++) {
+  for (const k of materials) {
     let { outgoing, incoming } = scheduled(k);
     if (side?.out === k) outgoing += side.pay;
     if (side?.in === k) incoming += side.receive;
     const balance = mine(k) - outgoing + incoming;
     body += line(
-      ["", "Föda", "Trä", "Malm"][k],
+      material[k][0],
       num(mine(k), 2),
       outgoing ? num(outgoing, 2) : "–",
       incoming ? num(incoming, 2) : "–",
@@ -95,14 +95,17 @@ function tradeRoom() {
     );
   const log = season
     .map(([k, v, x]) =>
-      row(esc(x), sign(v, 2) + " " + (k < 4 ? goods[k] : k === 14 ? coins[me] : coins[k - 48])),
+      row(
+        esc(x),
+        sign(v, 2) + " " + (materials.includes(k) ? goods[k] : k === 14 ? coins[me] : coins[k - 48]),
+      ),
     )
     .join("");
   return `<div class="roomTitle"><div><div class="eyebrow">${names[me]} · ${date(turn)}</div><h1>Handel</h1></div>
  <div>${btn("financeView", modes[policy.coin] + " · Byt betalning", "compact", watch)} ${btn("report:group:finance", "Finans ›", "link")}</div></div>
  ${summary?.stop ? btn("view:politics", esc(summary.stop) + " ›", "alarm wide reportWarning") : ""}
  <div class="roomGrid"><div class="reportLeft">
- ${stockPanel()}
+ ${stockPanel()} ${btn("plans", "Användning och värde ›", "wide")}
  ${row("Mat utan ny skörd", num(seasons(c.slice(me * 96, me * 96 + 96)), 1) + " säsonger")}
  ${row("Statskassa", num(mine(14), 2) + " " + coins[me])}
  ${section("Pågående avtal", agreements || "<p>Inga aktiva varuavtal.</p>")}
@@ -152,15 +155,18 @@ function quoteSummary(d, now) {
 function economyDetails(period) {
   const cash = coins[me],
     use = new Map(),
-    imports = [0, 0, 0, 0],
-    exports = [0, 0, 0, 0];
+    imports = Array(20).fill(0),
+    exports = Array(20).fill(0);
   let taxes = 0,
     mint = 0;
   for (const [k, v, label] of period.flows) {
     if (k === "use") use.set(label, (use.get(label) || 0) + v);
     if (k === 14 && label === "Skatter") taxes += v;
     if (k === 14 && label === "Penningutgivning") mint += v;
-    if (k >= 1 && k <= 3 && (["Import", "Export"].includes(label) || label.startsWith("Avtal med "))) {
+    if (
+      materials.includes(k) &&
+      (["Import", "Export"].includes(label) || label.startsWith("Avtal med "))
+    ) {
       (v > 0 ? imports : exports)[k] += Math.abs(v);
     }
   }
@@ -180,6 +186,6 @@ function economyDetails(period) {
  ${row("Export", num(x, 2))}${row("Import", num(m, 2))}${row("Handelsbalans", sign(x - m, 2))}
  <div class="section"><h3>Handlade mängder</h3>
  <div class="fxLine tableLabel"><span>Vara</span><span>Ut</span><span>In</span><span>Netto in</span></div>
- ${[1, 2, 3].map((k) => `<div class="fxLine"><span>${goods[k]}</span><span>${num(exports[k], 2)}</span><span>${num(imports[k], 2)}</span><span>${sign(imports[k] - exports[k], 2)}</span></div>`).join("")}</div>
+ ${materials.map((k) => `<div class="fxLine"><span>${goods[k]}</span><span>${num(exports[k], 2)}</span><span>${num(imports[k], 2)}</span><span>${sign(imports[k] - exports[k], 2)}</span></div>`).join("")}</div>
  ${btn("report:group:trade", "Handel och avtal ›", "link")}</section></div>`;
 }

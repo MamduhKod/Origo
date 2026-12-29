@@ -79,6 +79,8 @@ function resourceSeries(periods) {
     [1, "Föda"],
     [2, "Trä"],
     [3, "Malm"],
+    [18, "Sten"],
+    [19, "Verktyg"],
     [14, "Statskassa · " + coins[me]],
     [48 + me, coins[me] + " · totalt"],
     ...ids

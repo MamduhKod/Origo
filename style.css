@@ -2112,3 +2112,112 @@ body[data-view="data"] main {
 .localAccounts h3 {
   margin: 10px 0;
 }
+
+.course,
+.planChoice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+}
+.course {
+  background: #162b2b;
+  border: 1px solid #496158;
+  padding: 10px 12px;
+  color: var(--fg);
+  font-size: 13px;
+}
+.course b,
+.planChoice b {
+  display: block;
+  color: var(--gold);
+  font-size: 16px;
+}
+.course .row {
+  font-size: 12px;
+  color: var(--gold);
+  margin: 0 0 2px;
+}
+.course small,
+.matRow small,
+.planChoice small {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.35;
+}
+.course .row small {
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  font-size: 10px;
+}
+.planChoice.current:disabled {
+  opacity: 1;
+  border-color: var(--gold);
+  cursor: default;
+}
+.planChoice.current b:after {
+  content: " ✓";
+}
+.matRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 54px);
+  align-items: center;
+  font-size: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.matRow span:first-child {
+  text-align: left;
+}
+.matRow.used b,
+.matRow.used span:nth-child(3):not(.red) {
+  color: var(--gold);
+}
+.matHead {
+  font-size: 12px;
+  color: var(--dim);
+}
+@media (max-width: 480px) {
+  .matRow {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 45px);
+    font-size: 12px;
+  }
+}
+
+#modal:has(.planList) {
+  width: min(92vw, 710px);
+}
+.matRow {
+  grid-template-columns: minmax(0, 1fr) repeat(3, 12%);
+  padding: 5px 0;
+}
+.planChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 10px;
+}
+.planChoice strong {
+  font-weight: 500;
+  font-size: 14px;
+  text-align: right;
+  color: var(--green);
+}
+.planList .row > span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.planChoice b {
+  font-size: 14px;
+}
+@media (max-width: 480px) {
+  .matRow {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 45px);
+  }
+  .planList .row {
+    flex-wrap: wrap;
+  }
+}

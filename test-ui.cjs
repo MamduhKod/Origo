@@ -231,7 +231,7 @@ const { pathToFileURL } = require("node:url");
     await page.evaluate(() => newWorld(144));
     const cash = await page.evaluate(() => [mine(14), mine(2)]);
     await click("motion:0");
-    assert.match(await page.innerText("#body"), /Lärarkåren/i);
+    assert.match(await page.innerText("#body"), /Utbildning/i);
     await click("resolve:0:1");
     assert.equal(await page.evaluate(() => current().programs[2]), 8);
     assert.deepEqual(await page.evaluate(() => [mine(14), mine(2)]), [cash[0] - 10, cash[1]]);
@@ -397,6 +397,46 @@ const { pathToFileURL } = require("node:url");
     await page.selectOption("#duration", "1");
     await click("go");
     assert(await page.evaluate(() => current().attention === current().budget));
+    await page.evaluate(() => newWorld(144));
+    const pristine = await state();
+    await click("plans");
+    assert.equal(await state(), pristine);
+    assert.equal(await page.locator(".matRow.used").count(), 0);
+    assert.match(await page.innerText('[data-a="plan:1"]'), /7,56 föda/);
+    await click("plan:1");
+    assert(
+      await page.evaluate(
+        () => current().goal === 1 && current().attention === 2 && Math.abs(mine(14) - 54.6) < 1e-8,
+      ),
+    );
+    await click("go");
+    assert.match(await page.innerText(".course"), /7,56 föda/);
+    assert(await page.evaluate(() => !summary.stop && order === 5));
+    await click("plans");
+    assert.equal(await page.locator(".matRow.used").count(), 2);
+    await click("desk:trade");
+    await page.locator('.tradePartner button[data-a^="negotiate:"]:enabled').first().click();
+    await page.selectOption("#give", "4");
+    await page.selectOption("#take", "3");
+    await page.fill("#amount", "1");
+    assert.match(await page.innerText("#preview"), /sten/);
+    await click("close");
+    await click("view:both");
+    await page.evaluate(() => {
+      for (let n = 0; n < 3; n++) simulate();
+    });
+    await click("council");
+    await click("office:0");
+    assert.match(await page.innerText("#body"), /odlare och hantverkare/i);
+    await click("appoint:0");
+    await click("files");
+    await click("save");
+    await click("close");
+    const coalitionSave = await fullState();
+    await click("go");
+    await click("files");
+    await click("restore");
+    assert.equal(coalitionSave === (await fullState()), true, "coalition and goal reload");
     assert.deepEqual(errors, []);
     console.log("Offline UI OK");
   } finally {

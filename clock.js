@@ -68,6 +68,7 @@ function spendDecision(required = true) {
   return true;
 }
 function productionStep(changed) {
+  for (const g of states) g.productionGoal = g.goal;
   const before = [t.slice(), c.slice(), r.slice()];
   act(world, 0, M, policy, turn + 1, 1, watch, -1);
   sync();
@@ -83,7 +84,13 @@ function productionStep(changed) {
       ev[14] - altE[14],
     ];
   }
-  production = { before: Array.from(before[1]), differences, policy: { ...policy }, realm: me };
+  production = {
+    goal: current().goal,
+    before: Array.from(before[1]),
+    differences,
+    policy: { ...policy },
+    realm: me,
+  };
   domesticAccounts(ev);
   phase = 2;
 }

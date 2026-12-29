@@ -172,7 +172,7 @@ function draw() {
       ctx.fillRect(Math.floor(x - q), Math.floor(y - q), Math.ceil(zoom), Math.ceil(zoom));
     }
     if (layer && vis === 2 && t[p * 8]) {
-      let value = t[p * 8 + layer];
+      let value = layer === 5 ? rockAt(p) : t[p * 8 + layer];
       ctx.fillStyle =
         "rgba(" + Math.floor(70 + 175 * value) + "," + Math.floor(78 + 141 * value) + ",95,.88)";
       ctx.fillRect(x - q, y - q, zoom + 0.4, zoom + 0.4);

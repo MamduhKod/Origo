@@ -7,5 +7,5 @@ fi
 python3 - <<'PY'
 from pathlib import Path
 import base64
-Path('ORIGO.html').write_text(Path('index.template.html').read_text().replace('__STYLE__',Path('style.css').read_text()).replace('__CLIENT__',chr(10).join(Path(f).read_text() for f in ['game.js','map.js','state.js','leadership.js','views.js','rules.js','accounts.js','reports.js','commerce.js','clock.js','groups.js','signals.js'])).replace('__WASM_BASE64__',base64.b64encode(Path('engine.wasm').read_bytes()).decode()))
+Path('ORIGO.html').write_text(Path('index.template.html').read_text().replace('__STYLE__',Path('style.css').read_text()).replace('__CLIENT__',chr(10).join(Path(f).read_text() for f in ['game.js','map.js','state.js','society.js','leadership.js','views.js','rules.js','accounts.js','reports.js','commerce.js','clock.js','groups.js','signals.js'])).replace('__WASM_BASE64__',base64.b64encode(Path('engine.wasm').read_bytes()).decode()))
 PY

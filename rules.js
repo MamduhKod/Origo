@@ -95,11 +95,36 @@ const chapters = [
       ],
       [
         "Verkställa och besluta",
-        "Verkställighet stärker kapaciteten och påverkar arbetsfördelningen. Beslutsrätt låter organet avgöra egna motioner efter två säsonger. Handelskammaren kan även ingå varuavtal.",
+        "Verkställighet stärker kapaciteten och påverkar arbetsfördelningen. Beslutsrätt låter organet avgöra egna motioner efter två säsonger. Organ med beslutsrätt inom handel kan även ingå varuavtal. Bara du kan byta ditt rikes materialmål.",
       ],
       [
         "Granska och stifta lag",
         "Granskare kan stoppa grundlagsbrott. Kompetens, anslag och självständighet påverkar deras styrka. Lagstiftande organ röstar om ändringar och kan driva egna lagförslag. Utan sådana organ stiftar ledaren själv lag.",
+      ],
+    ],
+  ],
+  [
+    "Rikets mål och material",
+    [
+      [
+        "Prioritering",
+        "Rikets mål styr hur material används. Bytet kostar ett beslut och 3 i egen valuta. Målet gäller tills du byter. Stapeln visar aktuellt utfall mot ett riktvärde som sätts vid bytet. Fokus styr hur många som arbetar inom varje område.",
+      ],
+      [
+        "Prognos och utfall",
+        "Prognosen räknar på nuvarande lager och normalt väder. Nästa produktionsmånad visar kortet vad satsningen tillförde, före annan förbrukning och förluster. Högst 1,4 satser per 100 invånare används varje säsong. Brist på ett material minskar hela insatsen.",
+      ],
+      [
+        "Från mark till verktyg",
+        "Sten bryts främst i höglänt mark. Smedjor förädlar ett trä och en malm till ett verktyg. Vid 24 sten eller 10 verktyg per 100 invånare pausas respektive produktion. Verktyg kan sparas eller användas direkt.",
+      ],
+      [
+        "Recept",
+        "Två trä och ett verktyg ger tre föda. Ett trä och två sten ger upp till 0,55 nya invånare beroende på hunger. En malm och ett verktyg ger teknik i proportion till utbildningen och omvänt till folkmängden. Två sten och ett verktyg ger upp till 0,42 soldater. Armén begränsas till en fjärdedel av befolkningen.",
+      ],
+      [
+        "Material och makt",
+        "Återkommande arbete och gemensamma behov kan förena grupper. Ett organ med två medlemsgrupper får mandat över båda områdena, en gemensam driftkostnad och en röst. Utan formellt mandat kan samarbetet upplösas. Grupper kan också begära att du byter mål.",
       ],
     ],
   ],
@@ -112,7 +137,7 @@ const chapters = [
       ],
       [
         "Skatt och efterfrågan",
-        "Du kan beskatta inhemsk omsättning med 12, 18 eller 26 %. Högre skatt minskar arbetsinsatsen. Inhemsk användning och export ökar efterfrågan på valutan. Utrikeshandel värderas i varukorgar. Föda räknas som en varukorg per enhet, trä och malm som två.",
+        "Du kan beskatta inhemsk omsättning med 12, 18 eller 26 %. Högre skatt minskar arbetsinsatsen. Inhemsk användning och export ökar efterfrågan på valutan. Utrikeshandel värderas i varukorgar. Föda värderas till 1, sten till 1,5, trä till 2, malm till 3 och verktyg till 6. Andra rikens intresse för ett avtal beror också på vad de har i lager och vad de prioriterar.",
       ],
       [
         "Finans",
@@ -132,7 +157,7 @@ const chapters = [
       ],
       [
         "Betalning",
-        "Enskild handel använder vald valuta. När köparen saknar den betalas återstoden med köparens pengar. Reservläget använder först den största utländska reserven. Byteshandel använder föda eller malm.",
+        "Enskild handel omfattar föda, trä och malm och använder vald valuta. I avtal kan du byta alla fem varorna. När köparen saknar den betalas återstoden med köparens pengar. Reservläget använder först den största utländska reserven. Byteshandel använder föda eller malm.",
       ],
     ],
   ],
@@ -149,7 +174,7 @@ const chapters = [
       ],
       [
         "Order",
-        "En order genomförs första säsongen. Vid fredlig expansion söker riket handel och ledig mark. Håll gränsen stoppar egna initiativ. Du måste själv beordra anfall när du styr.",
+        "Du börjar med Håll gränsen. En direkt order gäller en säsong, sedan återgår riket till Håll gränsen. Delegerad expansion söker handel och ledig mark tills du ändrar ordern. Du måste själv beordra anfall när du styr.",
       ],
       [
         "Konflikt",
