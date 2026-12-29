@@ -2456,3 +2456,117 @@ body[data-view="data"] main {
 #effects .line {
   margin: 2px 0;
 }
+#modal:has(.charter) {
+  width: min(96vw, 915px);
+}
+.charter {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 22px;
+  margin-top: 12px;
+  align-items: start;
+}
+.charter > div {
+  min-width: 0;
+}
+.charter .mandates {
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.charter label.check {
+  font-size: 14px;
+  line-height: 1.34;
+  padding: 10px 8px;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0;
+}
+.charter label.check:has(input:checked) {
+  background: #29403c;
+  border-color: #759a87;
+}
+.charter label.check small {
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.charter .rightGain {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.charter .settings8 {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}
+.charter select {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+}
+.charter .line {
+  font-size: 13px;
+  padding: 6px 0;
+  gap: 6px;
+}
+.charter .line b {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.projection {
+  padding: 14px 16px 10px;
+  background: #223536;
+  border-radius: 12px;
+  border: 1px solid #45594e;
+}
+.charter #effects {
+  border: 0;
+}
+.projectionLines {
+  padding-bottom: 4px;
+  color: #edcc93;
+}
+.charter .eyebrow {
+  font-size: 11px;
+  margin: 13px 0 3px;
+}
+.charter .toNext {
+  color: #b6c8c1;
+  font-size: 12px;
+  text-align: right;
+}
+.charter .dossier {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 12px;
+}
+.charter .tiny {
+  margin: 6px 0;
+  font-size: 12px;
+}
+#expense {
+  font-size: 13px;
+  color: var(--red);
+}
+#expense:empty {
+  display: none;
+}
+@media (max-width: 780px) {
+  .charter {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .charter > div:first-child {
+    display: contents;
+  }
+  .charter .dossier {
+    order: 3;
+  }
+  .charter label.check {
+    font-size: 13px;
+  }
+  #modal:has(.charter) {
+    padding: 14px;
+  }
+}

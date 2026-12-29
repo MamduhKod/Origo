@@ -115,6 +115,7 @@ function leadership(focus, look, orderTxt) {
     "<p>" +
     look +
     "</p>" +
+    btn("outlook:0", "Försörjning · se underlag ›", "link") +
     (order > 0 && order < 5
       ? '<p class="notice">' + orderTxt + " " + btn("peace", "Ångra", "link") + "</p>"
       : "") +
@@ -148,11 +149,17 @@ function describeNeed(j) {
   const g = current();
   return [
     "Maten räcker i " + num(seasons(c.slice(me * 96, me * 96 + 96)), 1) + " säsonger utan skörd.",
-    "Vi har " + num(mine(2)) + " trä och " + num(mine(3)) + " malm för " + num(mine(0)) + " invånare.",
+    "Vi har " +
+      num(mine(2)) +
+      " trä och " +
+      num(mine(3)) +
+      " malm för " +
+      num(mine(0)) +
+      " invånare.",
     "Utbildningsnivån är " + pct(mine(8)) + ".",
     "Rättvisan ligger på " + pct(mine(5)) + " och samhörigheten på " + pct(mine(4)) + ".",
     "Gränstrycket bedöms som " +
-      severity(needs(me)[4]).toLowerCase() +
+      observation(needs(me)[4], insight(me, 4)).toLowerCase() +
       ". Vi har " +
       num(mine(7)) +
       " soldater.",
@@ -204,6 +211,8 @@ function motionView(index) {
           "</p>" +
           row("Kostnad nu", fee + " " + coins[me]) +
           row("Statskassa", num(mine(good), 2) + " " + coins[me]) +
+          row("Bedömt behov", observation(needs(me)[j], insight(me, j))) +
+          (m.petition ? petitionPreview(j) : "") +
           (j < 5 && !m.petition
             ? ""
             : tiny(
@@ -216,9 +225,13 @@ function motionView(index) {
         ? '<p class="notice">' +
           orgName(me, analyst) +
           " bedömer behovet som " +
-          severity(estimate).toLowerCase() +
+          observation(estimate, q) +
           ". " +
-          (estimate > 0.52 ? "Prioritera förslaget." : "Avvakta eller begränsa insatsen.") +
+          (q < 0.15
+            ? "Underlaget räcker inte."
+            : estimate > 0.52
+              ? "Prioritera förslaget."
+              : "Avvakta eller begränsa insatsen.") +
           " Tillförlitlighet " +
           pct(q) +
           ".</p>"
@@ -268,8 +281,11 @@ function councilView() {
       regime(me) +
       "</div>" +
       powerMap() +
-      row("Ärenden · kapacitet / belastning", num(g.staff, 1) + " / " + num(g.load, 1)) +
+      row("Ärenden · kapacitet / belastning", casesText(g.staff) + " / " + casesText(g.load)) +
       bar(g.load / g.staff, g.load > g.staff) +
+      row("Ledningen · egen kapacitet", casesText(cabinet(me).central)) +
+      row("I kö från förra säsongen", casesText(g.queue || 0)) +
+      row("Beslut nästa säsong", g.limit) +
       row("Drift per säsong", num(g.drain, 2) + " " + coins[me]) +
       btn("laws", "Grundlagar · " + g.laws.filter(Boolean).length + " i kraft", "wide") +
       section(
@@ -295,44 +311,43 @@ function councilView() {
   );
 }
 function officeView(j) {
-  let g = current(),
+  const g = current(),
     b = g.bodies[j],
-    mask = b?.mask ?? (j === 6 ? 17 : proposedRights(me, j));
+    mask = b?.mask ?? (j === 6 ? 17 : 1);
+  const members = league(me, j)?.members ?? [j];
+  const labels = [
+    "Bedömer lokala behov",
+    "Prioriterar egna förslag",
+    "Genomför politik",
+    members.includes(5) ? "Avgör även varuavtal" : "Avgör egna motioner",
+    "Kan stoppa lagbrott",
+    "Röstar om lagar",
+  ];
   modal(
     orgName(me, j),
     '<div class="eyebrow">' +
       (league(me, j) ? factionName(me, j) : "Direktstyre · " + domains[j]) +
       "</div>" +
-      relationsOf(j) +
-      '<details class="officeDetails"><summary>Bakgrund, stöd och resultat</summary>' +
-      formationDetail(j) +
-      (league(me, j)?.members ?? [j]).map((k) => groupCard(k)).join("") +
-      row("Fraktionens styrka", pct(g.strength[j])) +
-      row("Stöd för styret", pct(g.loyal[j])) +
-      (b
-        ? row("Kompetens", pct(b.skill)) +
-          row("Risk för särintressen", pct(b.capture)) +
-          row("Legitimitet", pct(legitimacy(me, j)))
-        : "") +
-      "</details>" +
-      section(
-        "Mandat",
-        '<div class="mandates">' +
-          rights
-            .map(
-              (v, k) =>
-                '<label class="check"><input type="checkbox" id="right' +
-                k +
-                '" ' +
-                (mask & (1 << k) ? "checked" : "") +
-                "><span>" +
-                v +
-                "</span></label>",
-            )
-            .join("") +
-          "</div>",
-      ) +
+      '<div class="charter"><div><h3>Mandat</h3><div class="mandates">' +
+      rights
+        .map(
+          (v, k) =>
+            '<label class="check"><input type="checkbox" id="right' +
+            k +
+            '" ' +
+            (mask & (1 << k) ? "checked" : "") +
+            "><span>" +
+            v +
+            "<small>" +
+            labels[k] +
+            '</small><small class="rightGain" id="gain' +
+            k +
+            '"></small></span></label>',
+        )
+        .join("") +
+      "</div>" +
       reviewChoice(j) +
+      '<div class="settings8">' +
       choice("fund", "Anslag", ["50 %", "100 %", "150 %"], b?.fund ?? 1) +
       choice(
         "free",
@@ -343,7 +358,11 @@ function officeView(j) {
         ),
         b ? Math.round(b.free * 20) : 10,
       ) +
-      '<div id="effects" class="block"></div><p id="expense"></p>' +
+      "</div>" +
+      '<div class="dossier"><h3>Lägesbild idag</h3>' +
+      members.map((k) => fieldReport(k) + visitButton(k)).join("") +
+      "</div></div>" +
+      '<div class="projection"><div id="effects" aria-live="polite"></div><p id="expense"></p>' +
       btn(
         "appoint:" + j,
         b ? "Ändra mandat · ett beslut" : "Inrätta · 3 " + coins[me] + " och ett beslut",
@@ -351,21 +370,20 @@ function officeView(j) {
         !isHuman(me) || g.attention < 1 || (!b && mine(14) < 3),
       ) +
       (b ? btn("remove:" + j, "Upplös organet", "wide", !isHuman(me) || g.attention < 1) : "") +
-      btn("council", "‹ Statsapparaten", "link"),
+      btn("council", "‹ Statsapparaten", "link") +
+      "</div></div>" +
+      relationsOf(j) +
+      '<details class="officeDetails"><summary>Bakgrund, stöd och resultat</summary>' +
+      formationDetail(j) +
+      members.map((k) => groupCard(k)).join("") +
+      row("Fraktionens styrka", pct(g.strength[j])) +
+      (b ? row("Legitimitet", observation(legitimacy(me, j), insight(me, j))) : "") +
+      "</details>",
   );
-  const expense = () => {
-    updateAuthorityPreview(j);
-    $("expense").textContent =
-      "Drift per säsong · " +
-      num(price(me, j, readMask(), +$("fund").value), 2) +
-      " " +
-      coins[me] +
-      ".";
-  };
   $("body")
     .querySelectorAll("input,select")
-    .forEach((x) => (x.onchange = expense));
-  expense();
+    .forEach((x) => (x.onchange = () => updateAuthorityPreview(j)));
+  updateAuthorityPreview(j);
 }
 function readMask() {
   return sum(rights.map((_, j) => ($("right" + j).checked ? 1 << j : 0)));
@@ -631,7 +649,14 @@ function preview(i) {
       : terms(o, me) +
         row(
           "Totalt över fyra säsonger",
-          "−" + num(o.qty * 4, 1) + " " + goods[o.x] + " · +" + num(o.back * 4, 1) + " " + goods[o.y],
+          "−" +
+            num(o.qty * 4, 1) +
+            " " +
+            goods[o.x] +
+            " · +" +
+            num(o.back * 4, 1) +
+            " " +
+            goods[o.y],
         ) +
         (warning ? '<p class="red">' + warning + "</p>" : "") +
         tiny("Första leverans i nästa omvärldsfas.");
@@ -662,8 +687,10 @@ function handlePolitics(op, i, u) {
           row("Ny ram om", 3 - phase + " mån") +
           row("Nästa ram · prognos", g.limit + " beslut") +
           row("Beredning från organ", num(sum(topics.map((j) => preparation(me, j))), 2)) +
-          row("Belastning", num(g.load, 1)) +
-          row("Kapacitet", num(g.staff, 1)) +
+          row("Belastning", casesText(g.load)) +
+          row("Kapacitet", casesText(g.staff)) +
+          row("Varav ledningen", casesText(cabinet(me).central)) +
+          row("Varav organ", casesText(g.staff - cabinet(me).central)) +
           btn("council", "Fördela ansvar", "wide"),
       );
       return true;
@@ -673,13 +700,15 @@ function handlePolitics(op, i, u) {
     case "history":
       modal(
         "Beslut och följder",
-        g.history.map(([n, s]) => '<p class="record">' + date(n) + " · " + esc(s) + "</p>").join("") ||
-          "<p>Inga händelser ännu.</p>",
+        g.history
+          .map(([n, s]) => '<p class="record">' + date(n) + " · " + esc(s) + "</p>")
+          .join("") || "<p>Inga händelser ännu.</p>",
       );
       return true;
     case "motion":
       motionView(i);
       return true;
+    case "outlook":
     case "office":
       officeView(league(me, i)?.members[0] ?? i);
       return true;
@@ -708,6 +737,7 @@ function handlePolitics(op, i, u) {
   if (
     ![
       "liberate",
+      "inspect",
       "appoint",
       "remove",
       "law",
@@ -730,6 +760,24 @@ function handlePolitics(op, i, u) {
     return true;
   }
   switch (op) {
+    case "inspect": {
+      if (!topics.includes(i) || inspection(me, i) || mine(14) < 1) return true;
+      const draft = readMask(),
+        settings = ["free", "fund", "review"].map((k) => $(k).value);
+      add(me, 14, -1, "Egen inspektion");
+      g.visit = { j: i, until: turn + 2 };
+      spent(
+        "Du inspekterar " +
+          domains[i].toLowerCase() +
+          ". Insyn minst 85 / 100 och kapacitet för fem extra ärenden i två säsonger.",
+      );
+      const seat = league(me, i)?.members[0] ?? i;
+      officeView(seat);
+      rights.forEach((_, k) => ($("right" + k).checked = !!(draft & (1 << k))));
+      ["free", "fund", "review"].forEach((k, n) => ($(k).value = settings[n]));
+      updateAuthorityPreview(seat);
+      break;
+    }
     case "appoint":
     case "remove": {
       let b = g.bodies[i],
@@ -855,7 +903,11 @@ function handlePolitics(op, i, u) {
   return true;
 }
 function loadSnapshot() {
-  const s = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem("origo-4"));
+  const s = JSON.parse(
+    localStorage.getItem(storageKey) ||
+      localStorage.getItem("origo-7") ||
+      localStorage.getItem("origo-4"),
+  );
   if (!s) {
     const old = JSON.parse(localStorage.getItem("origo-3"));
     if (old && old.world[1].length === 1024 && old.world[2].length === 256 && old.me < 16) {

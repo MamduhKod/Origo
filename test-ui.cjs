@@ -149,7 +149,10 @@ const { pathToFileURL } = require("node:url");
         (p) => owner(p) < 0 && adjacent(p) && t[p * 8],
       );
       let [x, y] = xy(p);
-      return [0.5 + ((x - visibleX) * zoom) / map.width, 0.5 + ((y - visibleY) * zoom) / map.height];
+      return [
+        0.5 + ((x - visibleX) * zoom) / map.width,
+        0.5 + ((y - visibleY) * zoom) / map.height,
+      ];
     });
     const rect = await page.locator("#map").boundingBox();
     await page.mouse.click(rect.x + x * rect.width, rect.y + y * rect.height);
@@ -480,7 +483,9 @@ const { pathToFileURL } = require("node:url");
     await click("plans");
     await click("plan:2");
     await click("go");
-    assert(await page.evaluate(() => craft(me).last.eff > 0 && Number.isFinite(craft(me).last.net)));
+    assert(
+      await page.evaluate(() => craft(me).last.eff > 0 && Number.isFinite(craft(me).last.net)),
+    );
     await click("feed:3");
     assert.equal(await page.evaluate(() => layer), 9);
     await click("view:both");
@@ -492,7 +497,9 @@ const { pathToFileURL } = require("node:url");
     await page.evaluate(() => {
       for (let n = 0; n < 16; n++) simulate();
     });
-    assert(await page.evaluate(() => craft(me).lots.some((p) => p.learned) && craft(me).last.eff > 0));
+    assert(
+      await page.evaluate(() => craft(me).lots.some((p) => p.learned) && craft(me).last.eff > 0),
+    );
     await page.locator(".lotRow").first().click();
     await click("close");
     await click("files");
@@ -504,6 +511,46 @@ const { pathToFileURL } = require("node:url");
     await click("restore");
     assert.equal(newData === (await fullState()), true, "production chain replay");
 
+    await page.evaluate(() => newWorld(144));
+    await click("view:both");
+    await click("outlook:0");
+    assert.match(await page.innerText(".dossier"), /Okänt/);
+    await page.check("#right1");
+    await page.selectOption("#free", "0");
+    assert.match(await page.innerText("#effects"), /3 → 4/);
+    assert.match(await page.innerText("#gain0"), /1,3 ärenden/);
+    assert.match(await page.innerText(".dossier"), /Okänt/);
+    const prior = await page.evaluate(() => [mine(14), current().attention, current().staff]);
+    await click("inspect:0");
+    assert.equal(await page.inputValue("#free"), "0");
+    assert(await page.isChecked("#right1"));
+    assert.match(await page.innerText(".dossier"), /85 \/ 100/);
+    assert.doesNotMatch(await page.innerText(".dossier"), /Okänt/);
+    assert(
+      await page.evaluate(
+        ([money, n, staff]) =>
+          mine(14) === money - 1 &&
+          current().attention === n - 1 &&
+          Math.abs(current().staff - staff - 0.5) < 1e-8 &&
+          current().power.leader === 1,
+        prior,
+      ),
+    );
+    await click("close");
+    await page.selectOption("#duration", "1");
+    await click("go");
+    await click("go");
+    assert(await page.evaluate(() => !inspection(me, 0) && insight(me, 0) === 0));
+    await page.evaluate(() => newWorld(144));
+    await click("outlook:0");
+    await page.check("#right1");
+    await click("appoint:0");
+    assert(await page.evaluate(() => current().limit === 4 && !active(me, 0, 3)));
+    await click("outlook:0");
+    assert.match(await page.innerText(".dossier"), /40–79/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert(await page.evaluate(() => $("modal").scrollWidth <= $("modal").clientWidth + 1));
+    await click("close");
     assert.deepEqual(errors, []);
     console.log("Offline UI OK");
   } finally {

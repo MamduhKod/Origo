@@ -6,7 +6,11 @@ const collapseIcon =
   '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v5H3m14 0h-5V3M3 12h5v5m4 0v-5h5"/></svg>';
 function foldLabel(side) {
   const open = document.body.dataset.view === side;
-  return open ? "Återgå till översikten" : side === "map" ? "Visa bara kartan" : "Visa bara politik";
+  return open
+    ? "Återgå till översikten"
+    : side === "map"
+      ? "Visa bara kartan"
+      : "Visa bara politik";
 }
 function foldButton(side) {
   const label = foldLabel(side);
@@ -69,6 +73,10 @@ function organList() {
           '"><span><b>' +
           (b ? orgName(me, j) : league(me, j) ? factionName(me, j) : domains[j]) +
           "</b><small>" +
+          (b ? casesText(officeWork(me, j, b).capacity) + " ärenden · " : "") +
+          "Insyn " +
+          severity(insight(me, j)) +
+          " · " +
           text +
           '</small></span><span class="' +
           (b ? "accent" : "") +

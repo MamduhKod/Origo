@@ -88,3 +88,12 @@ Två exporter använder Float64Array med pekare och antal element. init_world ta
 - Relationerna är en symmetrisk matris på 24 × 24. Händelsebufferten har 24 rader à 96 värden. Varje rad innehåller aktörens handling, mål och utfall samt uppgifter för rapporten.
 - Inställning 0–4 är politiska vikter. 5–11 styr aggressivitet, öppna handelsförslag, delegering, utgivning, skydd, betalningssätt och automatiska anfall. Negativa värden i fält 11 väljer månadsfas. −1 kör produktion och −2 återupptar utrikesfasen med händelsebufferten bevarad. I kommando 9 används plats 6 för observerat väder.
 - Kommando 0 är automatiskt val, 1 handel, 2 angrepp, 3 sändebud, 4 bosättning och 5 avvakta. 6–9 kör enbart den inhemska fasen på klientens kopia vid svagt, normalt, gynnsamt eller angivet väder.
+
+
+## Kapacitet och insyn i 0.8.0
+
+`cabinet` räknar på både antagna och föreslagna mandat. Tio normala ärenden motsvarar en intern kapacitetsenhet. Ledningens kapacitet beror på förvaltning, utbildning, invanda arbetssätt och en eventuell inspektion. Organens arbetstakt beror på kompetens, tillit, lojalitet, särintressen och finansiering. Självständighet skalar arbetet med verkställighet och egna beslut. 35 % av det som överskrider kapaciteten följer med som arbetsbörda till nästa säsong. Överbelastning påverkar Blood-motorns genomförande och produktivitet samt oron i riket.
+
+`insight` beräknas per verksamhetsområde. Utredningsrätten ger information som blir mer precis vid högre effektivitet. Riktad granskning ger separat insyn i särintressen. Prognoser för produktion bygger på provkörningar med olika väder och avrundas i intervall. Bokföringen behåller de faktiska värdena. En egen inspektion täcker ett område i taget.
+
+`node test-cabinet.cjs` jämför samma startvärldar under 40 säsonger med oförändrad politik. Det är ett jämförande test av ekonomi och handlingsutrymme. Det avgör inte vilken strategi som ger högst sannolikhet för överlevnad när spelaren byter politik.

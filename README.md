@@ -6,9 +6,15 @@ Du leder ett av sexton riken på en slumpgenererad planet. Grupper i samhället 
 
 ## Spela utan installation
 
-Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
+Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/experiment/foradling/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
 
-### Experiment i 0.7.0
+### Statsapparaten i 0.8.0
+
+Öppna **Statsapparat → Försörjning**. Pröva Utreda och Lägga motioner. På varje mandat syns organets kapacitet. Hela rikets marginal visar också vad samordning och minskad direktstyrning kostar. Jämför med en egen inspektion som under två säsonger ger dig lokala uppgifter och extra kapacitet. Inspektionen kostar ett beslut och en valutaenhet.
+
+Lägesbilden visar vad du vet i dag. Utredarnas kompetens, anslag och arbetsbelastning styr precisionen. En myndighet kan utreda utan att själv avgöra några frågor. För att se dess särintressen kan du tillsätta en extern granskare eller göra en egen inspektion.
+
+### Makt och förädling
 
 Öppna **Politik** eller **Statsapparat**. Du börjar med hela styrningen. Ge ett organ egna befogenheter, ändra dess anslag eller självständighet och se hur din andel förändras. Ge en annan institution granskningsrätt och rikta tillsynen mot det första organet. Kartan visar samarbete, rivalitet och tillsyn. Datarummet följer ledningens makt över tid.
 
@@ -84,6 +90,7 @@ node smoke.cjs
 node test-ui.cjs
 node test-world.cjs
 node test-accounts.cjs
+node test-cabinet.cjs
 ```
 
-För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.7.0 har sju verksamhetsområden. Grupper kan växa fram kring ett eller två av dessa områden. Mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
+För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.8.0 har sju verksamhetsområden. Grupper kan växa fram kring ett eller två av dessa områden. Mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.

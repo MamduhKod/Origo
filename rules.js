@@ -95,7 +95,23 @@ const chapters = [
       ],
       [
         "Kapacitet",
-        "Befolkning, territorium, omvärldskontakter och avtal skapar arbete. Varje organ kostar pengar och tar tid att samordna. Kompetenta organ kan avlasta ledningen. Obetalda kostnader försvagar dem.",
+        "Kapacitet mäts i normala ärenden per säsong. Ledningen arbetar bättre när utbildningen och förvaltningen stärks och arbetet följer invanda rutiner. Varje organ kräver samordning och pengar. Vid överbelastning går genomförandet långsammare och 35 % av överskottet följer med till nästa säsong.",
+      ],
+      [
+        "Mandat och makt",
+        "Siffran på varje mandat är organets eget bidrag. Rikets lediga kapacitet tar även hänsyn till ledningens minskade inflytande och arbetet med att samordna organen. Mer självständighet underlättar verkställighet och lärande men ger särintressen större spelrum. Tillsyn och lagstiftning ger inga extra ärenden.",
+      ],
+      [
+        "Insyn och egna inspektioner",
+        "Utan underlag är lokala behov, lojalitet och produktionsprognoser okända. Utredare ger insyn inom sina områden. Under 15 av 100 saknas underlag. Från 90 visas aktuella index utan intervall. Vädret är alltid osäkert. Särintressen kräver riktad tillsyn eller egen inspektion. Redovisade lager och historiska utfall är kända.",
+      ],
+      [
+        "Direktstyre",
+        "En egen inspektion kostar ett beslut och en valutaenhet. I två säsonger får du minst 85 i insyn på ett område och ledningen hanterar fem extra ärenden per säsong. En ny inspektion ersätter den gamla. Riket kan också anlita utredare utan att ge dem beslutsrätt.",
+      ],
+      [
+        "Beredning och beslut",
+        "Utredare och initiativtagare ger beredningspoäng. De läggs till 2,7 och förvaltningens index delat med 100. Överbelastning kan kosta upp till två poäng. Summan avrundas till närmaste heltal och ger 1–8 beslut. Prognosen utgår från dagens läge. Den nya ramen sätts vid säsongsskiftet.",
       ],
       [
         "Utreda och lägga motioner",

@@ -103,8 +103,18 @@ const policies = [
     [29, 37, 11, 15, 8],
     1,
   ],
-  ["Försvar", "Rekrytera fler soldater. Det kostar trä, mat och arbetskraft.", [30, 19, 8, 13, 30], 4],
-  ["Balans", "Fördela arbetet mellan försörjning, utveckling och trygghet.", [32, 20, 15, 21, 12], 0],
+  [
+    "Försvar",
+    "Rekrytera fler soldater. Det kostar trä, mat och arbetskraft.",
+    [30, 19, 8, 13, 30],
+    4,
+  ],
+  [
+    "Balans",
+    "Fördela arbetet mellan försörjning, utveckling och trygghet.",
+    [32, 20, 15, 21, 12],
+    0,
+  ],
 ];
 const jobs = ["odling", "utvinning", "forskning", "välfärd", "försvar"],
   goods = { 1: "föda", 2: "trä", 3: "malm", 18: "sten", 19: "verktyg" },
@@ -346,11 +356,15 @@ function happened(before) {
     if (id === 2) list.push(tradeText(j, ours));
     if (id === 3 || id === 7) {
       let msg =
-        subject + (id === 3 ? " tog mark från " : " misslyckades med angreppet mot ") + target + ".";
+        subject +
+        (id === 3 ? " tog mark från " : " misslyckades med angreppet mot ") +
+        target +
+        ".";
       list.push(msg);
       if (!ours) stop = msg;
     }
-    if (id === 5) list.push("Bosättningen misslyckades. Expeditionen kostade 13 " + coins[me] + ".");
+    if (id === 5)
+      list.push("Bosättningen misslyckades. Expeditionen kostade 13 " + coins[me] + ".");
     if (id === 6)
       list.push(
         (ours ? target : "Vi") +
@@ -363,7 +377,8 @@ function happened(before) {
       list.push(
         "Ordern kunde inte genomföras. När det blev vår tur saknades resurser eller ett giltigt mål.",
       );
-    if (id === 12) list.push("Ingen vara bytte ägare. Köpkraft eller användbart överskott saknades.");
+    if (id === 12)
+      list.push("Ingen vara bytte ägare. Köpkraft eller användbart överskott saknades.");
     if (ours && list.length > count) result = list.at(-1);
   }
   if (events[own + 8] > 0.001) stop = "Skörden och lagren räckte inte. Folket fick för lite mat.";
@@ -381,7 +396,8 @@ function simulate() {
     signalIndex = 0;
   }
   const start = turn,
-    old = phase === 2 ? production.before.slice(me * 96, me * 96 + 96) : c.slice(me * 96, me * 96 + 96),
+    old =
+      phase === 2 ? production.before.slice(me * 96, me * 96 + 96) : c.slice(me * 96, me * 96 + 96),
     land = t.slice(),
     period = single ? 1 : +$("duration").value,
     firstOrder = decisionName(),
@@ -420,7 +436,11 @@ function simulate() {
       phase = 1;
       if (single)
         return monthReport(
-          "Förvaltning · " + num(current().drain * current().paid, 2) + " " + coins[me] + " i drift.",
+          "Förvaltning · " +
+            num(current().drain * current().paid, 2) +
+            " " +
+            coins[me] +
+            " i drift.",
         );
     }
     if (phase === 1) {
@@ -449,7 +469,10 @@ function simulate() {
     if (!watch && cmd === 0 && [1, 2, 5, 6, 12].includes(ev[0]))
       note(
         me,
-        "Uppdrag · " + ([1, 5].includes(ev[0]) ? "bosättning −13 " : "handel −2 ") + coins[me] + ".",
+        "Uppdrag · " +
+          ([1, 5].includes(ev[0]) ? "bosättning −13 " : "handel −2 ") +
+          coins[me] +
+          ".",
       );
     if (!watch && n === 0 && order > 0 && order < 5) tracePolicy("Order · " + firstOrder);
     harvest += ev[3];
@@ -501,11 +524,13 @@ function simulate() {
   survey();
   changes = [];
   for (let p = 0; p < N; p++)
-    if ((land[p * 8 + 5] === me + 1) !== (owner(p) === me)) changes.push({ p, gain: owner(p) === me });
+    if ((land[p * 8 + 5] === me + 1) !== (owner(p) === me))
+      changes.push({ p, gain: owner(p) === me });
   const reviews = dispatch.filter((s) => s.startsWith("Uppföljning"));
   lastReport = reviews.length ? reviews.join(" ") : dispatch.slice(-2).join(" ");
   dispatch = [];
-  for (const i of known) if (!historySet.has(i)) list.push("Vi har fått kontakt med " + names[i] + ".");
+  for (const i of known)
+    if (!historySet.has(i)) list.push("Vi har fått kontakt med " + names[i] + ".");
   let d = (j) => cur[j] - old[j],
     focus = policies[policy.focus],
     job = focus[3],
@@ -645,7 +670,9 @@ function closeDialog() {
 }
 const options = (a, n) =>
   a
-    .map((v, j) => '<option value="' + j + '" ' + (n === j ? "selected" : "") + ">" + v + "</option>")
+    .map(
+      (v, j) => '<option value="' + j + '" ' + (n === j ? "selected" : "") + ">" + v + "</option>",
+    )
     .join("");
 
 function economy() {
@@ -680,7 +707,9 @@ function economy() {
       row("Priser senaste säsongen", sign(x[34] * 100, 2) + " %") +
       '<label>Pengautgivning<select id="issue">' +
       options(
-        issues.map((v, k) => v + ["", " · 0,6 % / säsong", " · 3,5 % / säsong · inflationsrisk"][k]),
+        issues.map(
+          (v, k) => v + ["", " · 0,6 % / säsong", " · 3,5 % / säsong · inflationsrisk"][k],
+        ),
         policy.issue,
       ) +
       "</select></label>" +
@@ -728,14 +757,19 @@ function inspect(p) {
             .map((name, j) =>
               row(
                 name,
-                num((j > 4 ? localDeposit(p)[j - 5] : j === 4 ? rockAt(p) : t[p * 8 + j + 1]) * 100) +
-                  " / 100",
+                num(
+                  (j > 4 ? localDeposit(p)[j - 5] : j === 4 ? rockAt(p) : t[p * 8 + j + 1]) * 100,
+                ) + " / 100",
               ),
             )
             .join("") +
           (free
-            ? btn("settle:" + p, "Grunda här · 13 " + coins[me], "wide gold", watch || mine(14) < 13) +
-              '<p class="tiny">Kostnaden kvarstår vid misslyckande. Risk för gränstvist.</p>'
+            ? btn(
+                "settle:" + p,
+                "Grunda här · 13 " + coins[me],
+                "wide gold",
+                watch || mine(14) < 13,
+              ) + '<p class="tiny">Kostnaden kvarstår vid misslyckande. Risk för gränstvist.</p>'
             : ""),
   );
 }
@@ -780,7 +814,7 @@ function nation(i) {
     }
   let army = at(i, 7) * (level === 1 && current().scouts[i] <= turn ? 1 + at(i, 79) : 1),
     pop = at(i, 0);
-  let seenBorder = 5;
+  let seenBorder = 0;
   for (let p = 0; p < N; p++) if (owner(p) === i && sight[p] === 2) seenBorder++;
   modal(
     names[i],
@@ -797,7 +831,7 @@ function nation(i) {
           row("Styrelseskick", regime(i)) +
           row("Förvaltning", administration(at(i, 20)))
         : level === 1
-          ? row("Uppskattad armé", Math.floor(army * 0.75) + "–" + Math.ceil(army * 1.25)) +
+          ? row("Uppskattad armé", armyReport(army, i)) +
             "<p>Vi saknar säkra uppgifter om ekonomin.</p>"
           : row("Områden inom synhåll", seenBorder) +
             "<p>Vi saknar uppgifter om deras befolkning och armé.</p>") +
@@ -918,17 +952,21 @@ function render() {
       "Invånare",
       num(x[0]) +
         (delta
-          ? '<span class="' + (delta[0] < 0 ? "red" : "green") + '"> ' + sign(delta[0], 0) + "</span>"
+          ? '<span class="' +
+            (delta[0] < 0 ? "red" : "green") +
+            '"> ' +
+            sign(delta[0], 0) +
+            "</span>"
           : ""),
     ) +
     stat("Matlager", foodLabel(seasons(x))) +
     stat("Samhörighet", cohesion(x[4])) +
     stat("Förvaltning", administration(x[20]), "council");
-  let [future, ev] = counter([t, c, r], 7, policy, turn + 1);
+  let [future] = counter([t, c, r], 7, policy, turn + 1);
   let j = focus[3],
     goal = focus[2][j],
     look = "";
-  let impact = "Prognos · " + sign(ev[9] - mine(1), 1) + " föda";
+  let impact = foodOutlook();
   let orderTxt = decisionName();
   if (policy.focus !== 5) look = jobs[j] + " " + pct(future[21 + j]) + " (mål " + goal + " %)";
   $("panel").innerHTML = leadership(focus, impact + (look ? " · " + look : ""), orderTxt);
@@ -955,7 +993,7 @@ function render() {
   draw();
 }
 
-const storageKey = "origo-7";
+const storageKey = "origo-8";
 function save() {
   try {
     localStorage.setItem(
@@ -982,9 +1020,15 @@ function save() {
         aim,
       }),
     );
-    modal("Sparat", "<p>" + names[me] + " · " + monthName() + " har sparats på den här enheten.</p>");
+    modal(
+      "Sparat",
+      "<p>" + names[me] + " · " + monthName() + " har sparats på den här enheten.</p>",
+    );
   } catch {
-    modal("Kunde inte spara", "<p>Lokal lagring är inte tillgänglig. Spelet pågår fortfarande.</p>");
+    modal(
+      "Kunde inte spara",
+      "<p>Lokal lagring är inte tillgänglig. Spelet pågår fortfarande.</p>",
+    );
   }
 }
 function restore() {
@@ -1006,7 +1050,9 @@ function restore() {
       !int(s.order, 6) ||
       !int(s.aim, s.order === 4 ? N : M + 1) ||
       s.world.length !== 3 ||
-      !s.world.every((v, j) => Array.isArray(v) && v.length === sizes[j] && v.every(Number.isFinite))
+      !s.world.every(
+        (v, j) => Array.isArray(v) && v.length === sizes[j] && v.every(Number.isFinite),
+      )
     )
       throw Error();
     for (let p = 0; p < N; p++)
@@ -1027,6 +1073,11 @@ function restore() {
         states[i].attention = Math.floor(states[i].attention);
       }
     upgradeSociety(s);
+    for (const i of ids)
+      if (states[i].queue == null) {
+        states[i].queue = 0;
+        if (alive(i)) assess(i);
+      }
     phase = s.phase ?? 0;
     fraction = s.fraction ?? 0;
     production = s.production ?? null;
@@ -1270,7 +1321,9 @@ document.addEventListener("click", (x) => {
           options(
             names
               .slice(0, 16)
-              .map((n, j) => n + ([" · 180 invånare", " · 38 invånare", " · 960 invånare"][j] || "")),
+              .map(
+                (n, j) => n + ([" · 180 invånare", " · 38 invånare", " · 960 invånare"][j] || ""),
+              ),
             me,
           ) +
           '</select></label><label>Världsfrö<input type="number" id="seed" min="0" max="4294967295" step="1" value="' +

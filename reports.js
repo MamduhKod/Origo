@@ -62,14 +62,17 @@ const series = {
 };
 function periodTitle(p, u, short = false) {
   const year = 1 + Math.floor(p.start / 12);
-  const label = u === 1 ? monthsSv[p.start % 12] : u === 3 ? dates[Math.floor(p.start / 3) % 4] : "";
+  const label =
+    u === 1 ? monthsSv[p.start % 12] : u === 3 ? dates[Math.floor(p.start / 3) % 4] : "";
   return (label ? label + " " : "") + (label ? (short ? "· " : "år ") : "År ") + year;
 }
 function formatValue(d, x, delta = false) {
-  const value = x * (d[2] ? 100 : 1),
+  const value = x * (d[2] ? 100 : ["staff", "load"].includes(d[0]) ? 10 : 1),
     digits = d[3] ?? (d[2] ? 1 : 2);
   const rounded = Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value;
-  return (delta ? sign(rounded, digits) : num(rounded, digits)) + (d[2] ? (delta ? " pe" : " %") : "");
+  return (
+    (delta ? sign(rounded, digits) : num(rounded, digits)) + (d[2] ? (delta ? " pe" : " %") : "")
+  );
 }
 function reportValue(p, k, mode) {
   if (mode === "end") return p.last[k];
@@ -249,7 +252,11 @@ function renderReports() {
     economyTab = group === "market",
     fx = group === "finance",
     pairs = fx ? financeRows(now) : [],
-    rows = stock ? resourceSeries(periods) : fx ? [...pairs, [33, "Varukorg", 0, 4]] : series[group];
+    rows = stock
+      ? resourceSeries(periods)
+      : fx
+        ? [...pairs, [33, "Varukorg", 0, 4]]
+        : series[group];
   const d = rows.find((x) => x[0] === reportState.key) || rows[0],
     k = d[0];
   reportState.key = k;

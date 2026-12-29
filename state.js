@@ -97,6 +97,7 @@ function polity(i) {
     until: 0,
     attention: 3,
     limit: 3,
+    queue: 0,
     load: 0,
     staff: 0,
     drain: 0,
@@ -167,7 +168,7 @@ function quality(i, j) {
   const g = states[i],
     b = g.bodies[j];
   if (!b) return 0;
-  return unit(b.skill * (0.4 + 0.6 * g.paid) * (0.65 + 0.35 * b.trust) * (1 - 0.48 * b.capture));
+  return officeAbility(g, b);
 }
 function legitimacy(i, j) {
   const g = states[i],
@@ -176,10 +177,6 @@ function legitimacy(i, j) {
 }
 function active(i, j, right) {
   return did(states[i].bodies[j], right) && states[i].paid > 0.25;
-}
-function courtPower(i) {
-  let g = states[i];
-  return Math.max(0, ...topics.map((j) => (active(i, j, 4) ? quality(i, j) * g.bodies[j].free : 0)));
 }
 function majority(i, law) {
   const g = states[i],
@@ -215,40 +212,12 @@ function assess(i) {
   );
   g.power = balanceOfPower(i);
   field(i, 39, 1 - g.power.leader);
-  const count = g.bodies.filter(Boolean).length;
-  g.drain = sum(g.bodies.map((b, j) => (b ? price(i, j, b.mask, b.fund) : 0)));
-  g.staff =
-    1.65 +
-    at(i, 20) * 2 +
-    sum(
-      topics.map(
-        (j) =>
-          quality(i, j) *
-          (0.2 + 0.5 * active(i, j, 0) + 0.7 * active(i, j, 2) + 0.55 * active(i, j, 3)),
-      ),
-    );
-  g.load =
-    0.9 +
-    Math.sqrt(pop) * 0.044 +
-    at(i, 11) * 0.031 +
-    g.contacts.length * 0.115 +
-    0.28 * accords.filter((a) => a.a === i || a.b === i).length +
-    0.25 * count +
-    0.32 * g.debts;
-  const stress = unit((g.load - g.staff) / Math.max(1, g.staff));
-  g.limit = clamp(
-    Math.round(2.7 + at(i, 20) + sum(topics.map((j) => preparation(i, j))) - 2 * stress),
-    1,
-    8,
-  );
+  const model = cabinet(i);
+  const { stress } = model;
+  for (const key of ["staff", "load", "limit", "court", "drain"]) g[key] = model[key];
   g.budget ??= g.limit;
-  g.court = courtPower(i);
   field(i, 72, stress);
-  field(
-    i,
-    73,
-    unit(sum(topics.map((j) => quality(i, j) * (active(i, j, 0) + 0.4 * active(i, j, 2)))) * 0.5),
-  );
+  field(i, 73, unit(insight(i, 4, model) * 0.7 + insight(i, 5, model) * 0.3));
   field(i, 74, clamp(g.court + g.confidence - 0.62 - g.debts * 0.18, -1, 1));
   field(
     i,
@@ -310,6 +279,8 @@ function needs(i) {
 function appoint(i, j, mask, fund, free, review = states[i].bodies[j]?.review ?? -1) {
   const g = states[i],
     old = g.bodies[j],
+    previousSpace = g.staff - g.load,
+    previousLimit = g.limit,
     prior = g.power.leader;
   if (mask) charter(i, j);
   const previousName = orgName(i, j);
@@ -328,6 +299,14 @@ function appoint(i, j, mask, fund, free, review = states[i].bodies[j]?.review ??
       shareText(prior) +
       " → " +
       shareText(g.power.leader) +
+      ". Marginal " +
+      casesText(previousSpace) +
+      " → " +
+      casesText(g.staff - g.load) +
+      " ärenden. Beslutsprognos " +
+      previousLimit +
+      " → " +
+      g.limit +
       ".",
   );
 }
@@ -435,7 +414,8 @@ function resolve(i, m, mode) {
     if (mode && (at(i, 14) < 3 || mode !== 1)) return false;
     g.motions.splice(g.motions.indexOf(m), 1);
     g.cooldown[j] = turn + 8;
-    for (const h of league(i, j)?.members ?? [j]) g.loyal[h] = unit(g.loyal[h] + (mode ? 0.1 : -0.07));
+    for (const h of league(i, j)?.members ?? [j])
+      g.loyal[h] = unit(g.loyal[h] + (mode ? 0.1 : -0.07));
     if (mode) changeCourse(i, m.course);
     else note(i, factionName(i, j) + " fick avslag på förslaget att byta mål.");
     return true;
@@ -444,7 +424,9 @@ function resolve(i, m, mode) {
     if (!topics.some((k) => active(i, k, 0)) || m.read || at(i, 14) < 1) return false;
     add(i, 14, -1, "Utredning");
     m.read = true;
-    m.analyst = topics.filter((k) => active(i, k, 0)).sort((a, b) => quality(i, b) - quality(i, a))[0];
+    m.analyst = topics
+      .filter((k) => active(i, k, 0))
+      .sort((a, b) => quality(i, b) - quality(i, a))[0];
     m.end += 2;
     return true;
   }
@@ -472,14 +454,7 @@ function resolve(i, m, mode) {
   g.loyal[j] = unit(g.loyal[j] + 0.19 * amount);
   g.strength[j] = unit(g.strength[j] + 0.06 * amount);
   if (m.petition) {
-    const old = g.bodies[j];
-    appoint(
-      i,
-      j,
-      (old?.mask || 0) | (half ? 3 : isHuman(i) ? 15 : proposedRights(i, j) | (old ? 8 : 0)),
-      old?.fund ?? 1,
-      Math.max(old?.free || 0, half ? 0.25 : 0.75),
-    );
+    appoint(i, j, ...petitionTerms(i, j, half));
     return true;
   }
   if (j < 5) {
@@ -490,7 +465,8 @@ function resolve(i, m, mode) {
       adjust(i, 4, 0.065 * amount);
       adjust(i, 5, 0.075 * amount);
     }
-    if (j === 4) add(i, 7, Math.max(0, Math.min(at(i, 0) * 0.04 * amount, at(i, 0) * 0.24 - at(i, 7))));
+    if (j === 4)
+      add(i, 7, Math.max(0, Math.min(at(i, 0) * 0.04 * amount, at(i, 0) * 0.24 - at(i, 7))));
     if (!isHuman(i)) {
       g.focus = j;
       g.until = turn + duration;
@@ -630,7 +606,8 @@ function approach(i) {
   let best = 0.035,
     offer;
   for (const j of g.contacts) {
-    if (isHuman(j) || !alive(j) || linked(i, j) || states[j].offers.some((o) => o.a === i)) continue;
+    if (isHuman(j) || !alive(j) || linked(i, j) || states[j].offers.some((o) => o.a === i))
+      continue;
     const danger = estimate(i, j) / Math.max(0.5, power(i));
 
     if (
@@ -860,7 +837,9 @@ function split(i, peace) {
     .filter((l) => g.bodies[l.members[0]])
     .map((l) => ({ ...l, members: l.members.slice() }));
   setGoal(j, g.goal);
-  states[j].bodies = g.bodies.map((b) => b && { ...b, skill: b.skill * 0.8, capture: b.capture * 0.6 });
+  states[j].bodies = g.bodies.map(
+    (b) => b && { ...b, skill: b.skill * 0.8, capture: b.capture * 0.6 },
+  );
   states[j].laws = g.laws.slice();
   states[j].tradition = g.tradition;
   g.unrest *= 0.42;
@@ -924,14 +903,11 @@ function aftermath(i, prior) {
       g.loyal[j] + 0.035 * (0.65 - v[j] * 0.35 - g.loyal[j]) + (g.programs[j] > turn ? 0.009 : 0),
     );
     if (!b) continue;
-    b.skill = unit(
-      b.skill +
-        0.022 * (0.14 + 0.15 * b.fund + at(i, 8) * 0.21 + base * 0.45 - b.skill) -
-        0.024 * (1 - g.paid),
-    );
+    b.skill = skillStep(i, b, base);
     b.capture = unit(
       b.capture +
-        0.02 * (g.strength[j] * b.free * 1.6 - 0.42 * g.court - 0.75 * g.power.review[j] - b.capture),
+        0.02 *
+          (g.strength[j] * b.free * 1.6 - 0.42 * g.court - 0.75 * g.power.review[j] - b.capture),
     );
     b.trust = unit(b.trust + 0.03 * (g.paid * (1 - b.capture) * 0.8 - b.trust));
     if (active(i, j, 5) && b.free > 0.6 && roll(i, 250 + j) < 0.04 * b.skill) {
@@ -942,7 +918,8 @@ function aftermath(i, prior) {
       }
     }
   }
-  const support = sum(topics.map((j) => g.loyal[j] * g.strength[j])) / Math.max(0.01, sum(g.strength));
+  const support =
+    sum(topics.map((j) => g.loyal[j] * g.strength[j])) / Math.max(0.01, sum(g.strength));
   g.confidence = unit(
     g.confidence +
       0.065 * (at(i, 4) * 0.42 + at(i, 5) * 0.27 + support * 0.31 - g.confidence) +
@@ -952,6 +929,12 @@ function aftermath(i, prior) {
       0.009 * g.debts,
   );
   const overload = at(i, 72);
+  // Only unfinished cases which still require action carry over. Older ones expire.
+  const priorQueue = g.queue || 0;
+  g.queue = 0.35 * Math.max(0, g.load - g.staff);
+  if (g.queue >= 0.3 && priorQueue < 0.3)
+    note(i, "Ärenden väntar. " + casesText(g.queue) + " följer med till nästa säsong.");
+  if (g.queue === 0 && priorQueue >= 0.1) note(i, "Ärendekön är avklarad.");
   g.unrest = unit(
     g.unrest * 0.93 +
       0.074 * overload +
@@ -971,7 +954,8 @@ function aftermath(i, prior) {
       add(i, 0, -n);
       add(refuge, 0, n);
       g.exiles += n;
-      if (n >= 1 && turn % 4 === 0) note(i, num(n) + " invånare flyttade till " + names[refuge] + ".");
+      if (n >= 1 && turn % 4 === 0)
+        note(i, num(n) + " invånare flyttade till " + names[refuge] + ".");
     }
   }
   g.fracture = Math.max(
@@ -988,7 +972,8 @@ function aftermath(i, prior) {
   if (g.fracture >= 5 && at(i, 11) >= 5) split(i, false);
   const mutiny = g.confidence < 0.25 && at(i, 4) < 0.36 && support < 0.53;
   g.rebellion = mutiny ? g.rebellion + 1 : Math.max(0, g.rebellion - 1);
-  if (g.rebellion === 2) note(i, "Upproret växer. Folket och förvaltningen sviker ledningen.", true);
+  if (g.rebellion === 2)
+    note(i, "Upproret växer. Folket och förvaltningen sviker ledningen.", true);
   if (g.rebellion >= 5) {
     if (isHuman(i)) g.ousted = true;
     g.confidence = 0.43;
@@ -1010,7 +995,8 @@ function aftermath(i, prior) {
   assess(i);
   for (let f of g.follow.filter((f) => f.end <= turn)) {
     const n = f.indicator;
-    const fmt = (v) => num(v, 1) + ([2, 3, 6].includes(n) ? " %" : "");
+    const fmt = (v) =>
+      n === 7 ? casesText(v) + " ärenden" : num(v, 1) + ([2, 3, 6].includes(n) ? " %" : "");
     note(
       i,
       "Uppföljning av " +

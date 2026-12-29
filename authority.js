@@ -1,3 +1,153 @@
+// One calculation for active institutions, draft charters and individual toggles.
+// One internal unit corresponds to ten ordinary cases per quarter (legacy saves).
+const casesText = (x) => num(10 * x, 1);
+const capacityWeights = [0.65, 0.35, 1.05, 0.83, 0, 0];
+function officeAbility(g, b) {
+  return b
+    ? unit(b.skill * (0.4 + 0.6 * g.paid) * (0.65 + 0.35 * b.trust) * (1 - 0.48 * b.capture))
+    : 0;
+}
+function inspection(i, j) {
+  const visit = states[i].visit;
+  return visit?.j === j && visit.until > turn;
+}
+function officeWork(i, j, b, g = states[i]) {
+  const paid = g.paid > 0.25,
+    q = officeAbility(g, b);
+  const scope = b && paid ? q * (0.65 + 0.35 * g.loyal[j]) * (0.75 + 0.25 * b.fund) : 0;
+  const parts = capacityWeights.map((v, k) =>
+    did(b, k) ? scope * v * (k < 2 ? 1 : 0.36 + 0.95 * b.free) : 0,
+  );
+  const cost = b ? price(i, j, b.mask, b.fund) : 0;
+  const overhead = b ? 0.12 + 0.04 * (1 - b.free) + 0.045 * Number(did(b, 3)) : 0;
+  const research = did(b, 0) ? scope : 0;
+  return {
+    parts,
+    cost,
+    overhead,
+    capacity: sum(parts),
+    prep: 1.55 * research + (did(b, 1) ? 0.98 * scope : 0),
+    insight: unit(1.48 * research),
+    review: did(b, 4) && paid ? q * b.free : 0,
+  };
+}
+function cabinet(i, bodies = states[i].bodies, power = states[i].power, g = states[i]) {
+  const work = topics.map((j) => officeWork(i, j, bodies[j], g));
+  const routine = unit(
+    1 - sum(topics.slice(0, 5).map((j) => Math.abs(at(i, 21 + j) - at(i, 85 + j)))),
+  );
+  const visit = g.visit?.until > turn ? 0.5 : 0;
+  const central = 1.38 + 1.93 * at(i, 20) + 0.6 * at(i, 8) + 0.41 * routine * power.leader + visit;
+  const staff = central + sum(work.map((w) => w.capacity));
+  const overhead = sum(work.map((w) => w.overhead));
+  const incoming =
+    0.9 +
+    Math.sqrt(Math.max(0, at(i, 0))) * 0.044 +
+    at(i, 11) * 0.031 +
+    g.contacts.length * 0.115 +
+    0.28 * accords.filter((a) => a.a === i || a.b === i).length +
+    0.32 * g.debts +
+    overhead;
+  const load = incoming + (g.queue || 0),
+    share = Math.min(1, staff / load);
+  const stress = unit((load - staff) / Math.max(1, staff));
+  const prep = sum(work.map((w) => w.prep)) * share;
+  const points = 2.7 + at(i, 20) + prep - 2 * stress;
+  const limit = clamp(Math.round(points), 1, 8);
+  return {
+    work,
+    central,
+    staff,
+    load,
+    overhead,
+    incoming,
+    share,
+    stress,
+    prep,
+    points,
+    limit,
+    drain: sum(work.map((w) => w.cost)),
+    court: Math.max(...work.map((w) => w.review)),
+  };
+}
+function skillStep(i, b, activity) {
+  const practice = (Number(did(b, 2)) + Number(did(b, 3))) * 0.5;
+  const target = unit(
+    0.13 + 0.14 * b.fund + at(i, 8) * 0.21 + activity * 0.45 + 0.19 * practice * b.free,
+  );
+  return unit(b.skill + 0.044 * (target - b.skill) - 0.024 * (1 - states[i].paid));
+}
+function insight(i, j, model = cabinet(i)) {
+  const a = league(i, j)?.members[0] ?? j;
+  return Math.max(inspection(i, j) ? 0.85 : 0, model.work[a].insight * model.share);
+}
+// Quantised observations, so opening the same report cannot average away uncertainty.
+function observation(x, q) {
+  if (q < 0.15) return "Okänt";
+  const width = q >= 0.9 ? 1 : q >= 0.72 ? 5 : q >= 0.51 ? 10 : q >= 0.32 ? 20 : 40;
+  const value = Math.round(unit(x) * 100),
+    low = Math.floor(Math.min(99, value) / width) * width;
+  return (
+    (width === 1 ? value : low + "–" + (low + width >= 100 ? 100 : low + width - 1)) + " / 100"
+  );
+}
+function fieldReport(j) {
+  const g = current(),
+    model = cabinet(me),
+    q = insight(me, j, model);
+  const a = league(me, j)?.members[0] ?? j,
+    b = g.bodies[a];
+  const audit = Math.max(inspection(me, j) ? 0.85 : 0, g.power.review[a] * 1.6);
+  return (
+    row("Insyn · " + domains[j], severity(q)) +
+    row("Behov av åtgärd", observation(needs(me)[j], q)) +
+    row("Lojalitet", observation(g.loyal[j], q)) +
+    (j < 5 ? row(yields[j][0] + " · prognos", productionRange(j, q)) : "") +
+    (b ? row("Särintressen · extern tillsyn", observation(b.capture, audit)) : "")
+  );
+}
+function visitButton(j) {
+  const g = current();
+  return inspection(me, j)
+    ? tiny("Egen inspektion · " + (g.visit.until - turn) + " säs. kvar")
+    : btn(
+        "inspect:" + j,
+        (g.visit?.until > turn ? "Flytta inspektion" : "Inspektera själv") +
+          " · 1 beslut + 1 " +
+          coins[me],
+        "wide",
+        !isHuman(me) || g.attention < 1 || mine(14) < 1,
+      ) +
+        tiny(
+          "Insyn minst 85 / 100 · " +
+            (g.visit?.until > turn ? "ersätter pågående inspektion" : "+5 ärenden per säsong") +
+            " i två säsonger. Ett område åt gången.",
+        );
+}
+function productionRange(j, q) {
+  if (q < 0.15) return "Okänt";
+  const values = [6, 8].map((cmd) => {
+    const e = counter([t, c, r], cmd, policy, turn + 1)[1];
+    return [e[3], e[27] + e[28] + e[16], e[15] - mine(6), e[5], e[6]][j];
+  });
+  const digits = j === 2 ? 4 : 1;
+  const step = Math.max(10 ** -digits, mine(0) * [0.14, 0.07, 0.00005, 0.021, 0.01][j] * (1 - q));
+  const lo = Math.floor(Math.min(...values) / step) * step,
+    hi = Math.ceil(Math.max(...values) / step) * step;
+  return num(lo, digits) + "–" + num(hi, digits) + " " + yields[j][1];
+}
+function foodOutlook() {
+  if (!alive(me) || watch) return "";
+  const q = insight(me, 0);
+  if (q < 0.15) return "Matprognos saknas · insyn " + severity(q);
+  const change = (cmd) => counter([t, c, r], cmd, policy, turn + 1)[1][9] - mine(1);
+  const width = Math.max(1, Math.ceil(mine(0) * 0.105 * (1 - q)));
+  const low = Math.floor(change(6) / width) * width,
+    high = Math.ceil(change(8) / width) * width;
+  return (
+    "Matlager · prognos " + sign(low, 0) + " till " + sign(high, 0) + " · insyn " + severity(q)
+  );
+}
 // This is a projection of the charter and the polity, never a separate setting.
 function draftOffice(i, j, mask, fund, free, review = -1) {
   if (!mask) return null;
@@ -14,15 +164,18 @@ function draftOffice(i, j, mask, fund, free, review = -1) {
     capture: old?.capture ?? 0.1,
   };
 }
-function balanceOfPower(i, bodies = states[i].bodies, confidence = states[i].confidence) {
-  const g = states[i],
-    seated = topics.filter((j) => bodies[j]);
+function balanceOfPower(
+  i,
+  bodies = states[i].bodies,
+  confidence = states[i].confidence,
+  g = states[i],
+) {
+  const seated = topics.filter((j) => bodies[j]);
   const links = [],
     review = topics.map(() => 0),
     support = topics.map(() => 0);
   const regions = topics.map((j) => league(i, j)?.members ?? [j]);
-  const ability = (b) =>
-    unit(b.skill * (0.4 + 0.6 * g.paid) * (0.65 + 0.35 * b.trust) * (1 - 0.48 * b.capture));
+  const ability = (b) => officeAbility(g, b);
   for (const a of seated) {
     const b = bodies[a],
       z = b.review;
@@ -110,7 +263,13 @@ function powerMap() {
   };
   const spokes = rows
     .map((j) =>
-      line(-1, j, g.bodies[j] ? "#ac996f" : "#4d6260", 1 + a.shares[j] * 8, g.bodies[j] ? "" : "2 4"),
+      line(
+        -1,
+        j,
+        g.bodies[j] ? "#ac996f" : "#4d6260",
+        1 + a.shares[j] * 8,
+        g.bodies[j] ? "" : "2 4",
+      ),
     )
     .join("");
   const edges = a.links
@@ -144,34 +303,160 @@ function reviewChoice(j) {
     others = topics.filter((k) => j !== k && g.bodies[k]);
   return `<label id="reviewRow">Riktad tillsyn<select id="review"><option value="-1">Ingen</option>${others.map((k) => `<option value="${k}" ${g.bodies[j]?.review === k ? "selected" : ""}>${orgName(me, k)}</option>`).join("")}</select></label>`;
 }
+function charterPreview(i, j, mask, fund, free, review = -1, g = states[i]) {
+  const draft = g.bodies.slice(),
+    old = draft[j];
+  draft[j] = draftOffice(i, j, mask, fund, free, review);
+  const confidence = old
+    ? unit(g.confidence - Math.abs(old.free - free) * g.tradition * 0.14)
+    : g.confidence;
+  const power = balanceOfPower(i, draft, confidence, g);
+  return { power, confidence, b: draft[j], model: cabinet(i, draft, power, g) };
+}
 function updateAuthorityPreview(j) {
   const g = current(),
     mask = readMask(),
     free = +$("free").value / 20,
     fund = +$("fund").value;
   $("reviewRow").hidden = !(mask & 16);
-  const draft = g.bodies.slice();
-  draft[j] = draftOffice(me, j, mask, fund, free, +$("review").value);
-  const confidence = g.bodies[j]
-    ? unit(g.confidence - Math.abs(g.bodies[j].free - free) * g.tradition * 0.14)
-    : g.confidence;
-  const next = balanceOfPower(me, draft, confidence),
-    before = g.power;
-  const delta = (a, b) => shareText(a) + " → " + shareText(b);
-  const other =
-    draft[j]?.review >= 0
-      ? draft[j].review
-      : topics
-          .filter((k) => k !== j && g.bodies[k])
-          .sort(
-            (a, b) =>
-              Math.abs(next.shares[b] - before.shares[b]) - Math.abs(next.shares[a] - before.shares[a]),
-          )[0];
+  const target = +$("review").value;
+  const { power: next, confidence, b, model: m } = charterPreview(me, j, mask, fund, free, target);
+  const before = g.power,
+    old = g.bodies[j],
+    a = cabinet(me),
+    w = m.work[j],
+    was = a.work[j];
+  const compare = (x, y, fmt = casesText) => fmt(x) + " → " + fmt(y);
+  const delta = (x, y) => compare(x, y, shareText);
+  const score = (x) => num(100 * x);
+  const dec = (x) => num(x, 2);
+  const mgn = (x) => sign(10 * (x.staff - x.load), 1);
+  const audit = b?.review >= 0 ? b.review : null;
+  const activity = j < 5 ? mine(26 + j) : j === 5 ? g.trade : m.court;
+  let skilled = b?.skill ?? 0;
+  if (b) for (let k = 0; k < 4; k++) skilled = skillStep(me, { ...b, skill: skilled }, activity);
+  for (const k of rights.keys()) {
+    const wt =
+      mask & (1 << k)
+        ? w
+        : officeWork(me, j, draftOffice(me, j, mask | (1 << k), fund, free, target));
+    const label =
+      k < 4
+        ? "+" + casesText(wt.parts[k]) + " ärenden"
+        : k === 4
+          ? "Tillsyn " + severity(wt.review)
+          : g.paid > 0.25
+            ? "1 röst · +0 ärenden"
+            : "0 röster · obetalt";
+    $("gain" + k).textContent = label;
+  }
+  const law = g.laws[3] && old && ((mask & old.mask) !== old.mask || old.free > free);
+  const unchanged =
+    old &&
+    mask === old.mask &&
+    fund === old.fund &&
+    free === old.free &&
+    (b.review ?? -1) === (old.review ?? -1);
+  const apply = $("body").querySelector('[data-a^="appoint:"]');
+  apply.disabled =
+    !mask || !!law || !!unchanged || !isHuman(me) || g.attention < 1 || (!old && mine(14) < 3);
+  const isLow = mine(14) - (old ? 0 : 3) < m.drain;
+  const ending = g.visit?.until === turn + 1;
+  $("expense").textContent = law
+    ? "Grundlagen skyddar mandatet."
+    : !mask
+      ? old
+        ? "Välj Upplös organet för att dra in alla mandat."
+        : "Markera minst ett mandat."
+      : isLow
+        ? "Kassan täcker inte en säsongs drift."
+        : "";
+  const skills = b ? score(b.skill) + " → " + score(skilled) + " / 100" : "–";
+  const after = m.staff - m.load;
   $("effects").innerHTML =
+    '<div class="projectionLines">' +
     row("Din makt", delta(before.leader, next.leader)) +
     row("Organets makt", delta(before.shares[j], next.shares[j])) +
+    (audit != null
+      ? row(orgName(me, audit), delta(before.shares[audit], next.shares[audit]))
+      : "") +
     (g.confidence - confidence > 0.001 ? row("Förtroende", delta(g.confidence, confidence)) : "") +
-    (other != null && Math.abs(next.shares[other] - before.shares[other]) > 0.001
-      ? row(orgName(me, other), delta(before.shares[other], next.shares[other]))
-      : "");
+    '</div><div class="eyebrow">Organet · nu → förslag</div>' +
+    row("Ärenden / säsong", compare(was.capacity, w.capacity)) +
+    row("Samordningsbehov", compare(was.overhead, w.overhead)) +
+    row("Beredningspoäng", compare(was.prep * a.share, w.prep * m.share, dec)) +
+    row("Insyn / 100", compare(insight(me, j, a), insight(me, j, m), score)) +
+    row("Drift / säsong · " + coins[me], compare(was.cost, w.cost, dec)) +
+    (b ? row("Kompetens · nu → om 1 år*", skills) : "") +
+    '<div class="eyebrow">Hela riket · nu → förslag</div>' +
+    row("Kapacitet · ärenden / säsong", compare(a.staff, m.staff)) +
+    row("Arbetsbörda", compare(a.load, m.load)) +
+    row(
+      "Ledig kapacitet",
+      '<span class="' + (after < 0 ? "red" : "green") + '">' + mgn(a) + " → " + mgn(m) + "</span>",
+    ) +
+    row("Beslut · prognos", a.limit + " → " + m.limit) +
+    (m.limit < 8
+      ? '<div class="toNext">' +
+        num(m.limit + 0.5 - m.points, 2) +
+        " poäng till beslut " +
+        (m.limit + 1) +
+        "</div>"
+      : "") +
+    (b ? tiny("* Vid dagens aktivitet och betalningsgrad.") : "") +
+    (ending ? tiny("Inspektionen löper ut före nästa beslutsram.") : "");
+}
+function armyReport(army, i) {
+  const q = Math.max(insight(me, 4), current().scouts[i] > turn ? 0.76 : 0);
+  army = Math.round(army);
+  const size = q < 0.15 ? 25 : q < 0.4 ? 15 : q < 0.7 ? 8 : q < 0.9 ? 4 : 2;
+  const low = Math.floor(army / size) * size;
+  return low + "–" + (low + size - 1);
+}
+function petitionTerms(i, j, half) {
+  const old = states[i].bodies[j];
+  return [
+    (old?.mask || 0) | (half ? 3 : isHuman(i) ? 15 : proposedRights(i, j) | (old ? 8 : 0)),
+    old?.fund ?? 1,
+    Math.max(old?.free || 0, half ? 0.25 : 0.75),
+    old?.review ?? -1,
+  ];
+}
+function petitionProjection(j, half) {
+  const g = current();
+  const draft = {
+    ...g,
+    loyal: g.loyal.slice(),
+    strength: g.strength.slice(),
+    programs: g.programs.slice(),
+  };
+  draft.loyal[j] = unit(draft.loyal[j] + 0.19 * (half ? 0.5 : 1));
+  draft.strength[j] = unit(draft.strength[j] + 0.06 * (half ? 0.5 : 1));
+  draft.programs[j] = turn + (half ? 4 : 8);
+  return charterPreview(me, j, ...petitionTerms(me, j, half), draft);
+}
+function petitionPreview(j) {
+  const g = current();
+  return [false, true]
+    .map((half) => {
+      const { power, model: m } = petitionProjection(j, half);
+      return (
+        row(
+          half ? "Begränsat mandat" : "Hela förslaget",
+          sign(10 * (m.staff - g.staff), 1) + " ärenden · " + g.limit + " → " + m.limit + " beslut",
+        ) +
+        tiny(
+          "Din makt " +
+            shareText(g.power.leader) +
+            " → " +
+            shareText(power.leader) +
+            " · Drift " +
+            num(m.work[j].cost, 2) +
+            " " +
+            coins[me] +
+            " / säsong",
+        )
+      );
+    })
+    .join("");
 }

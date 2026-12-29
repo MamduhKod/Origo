@@ -1,11 +1,6 @@
 function preparation(i, j) {
-  const g = states[i],
-    b = g.bodies[j];
-  if (!b) return 0;
-  const share = Math.min(1, g.staff / Math.max(0.01, g.load));
-  return (
-    quality(i, j) * (Number(active(i, j, 0)) + 0.65 * active(i, j, 1)) * share * (0.75 + b.fund * 0.25)
-  );
+  const g = states[i];
+  return officeWork(i, j, g.bodies[j]).prep * Math.min(1, g.staff / Math.max(0.01, g.load));
 }
 function refreshBudget(i) {
   const g = states[i];
@@ -75,7 +70,7 @@ function groupsRoom() {
    })
    .join("")}</div><div class="reportRight">
  <h3>Beredning inför nästa säsong</h3>
- ${row("Kapacitet / belastning", num(g.staff, 2) + " / " + num(g.load, 2))}
+ ${row("Kapacitet / belastning", casesText(g.staff) + " / " + casesText(g.load))}
  ${row("Nästa ram · prognos", g.limit + " beslut")}
  ${topics
    .filter((j) => !league(me, j) || league(me, j).members[0] === j)
