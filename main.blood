@@ -241,7 +241,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         // A small personal government acts quickly. Delegation scales with volume.
         let strain=clamp(c[k+72],0.0,1.0)
         let speed=clamp(0.16+skill*0.66-autonomy*0.09-(1.0-autonomy)*reach*0.34-strain*0.32+c[k+73]*0.09,0.035,0.95)
-        let latitude=autonomy*min(0.68,0.10+power*0.40)
+        let latitude=autonomy
         let gap: f64=0.0
         let actual: f64=0.0
         let friction: f64=0.0
@@ -281,7 +281,13 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         ev[k+43]=budget
         let spend=budget/max(0.001,pop*0.018*c[k+32])
         // Public wages circulate domestically. A shortage of domestic liquidity limits execution.
-        let workers=(pop*(0.62+c[k+4]*0.32)-c[k+7]*0.35)*(0.81+0.28*skill-0.18*strain)*(0.8+0.20*spend)*(1.0-(c[k+17]-0.18)*0.45)*(1.0+min(0.14,minted/pop*2.0))
+        // The client chooses a recipe and debits its inputs before the harvest.
+        // A negative slot 43 marks a one-use batch. Production restores terrain data below.
+        let batch=c[k+43]<0.0
+        let made=if batch { clamp(-1.0-c[k+43],0.0,pop*0.014) } else {0.0}
+        let useful=if batch { clamp(c[k+44],0.0,made*3.0) } else {0.0}
+        let labour=if batch { clamp(c[k+45],0.0,0.12) } else {0.0}
+        let workers=(1.0-labour)*(pop*(0.62+c[k+4]*0.32)-c[k+7]*0.35)*(0.81+0.28*skill-0.18*strain)*(0.8+0.20*spend)*(1.0-(c[k+17]-0.18)*0.45)*(1.0+min(0.14,minted/pop*2.0))
         ev[k+46]=workers
         let farm=c[k+21]*(0.87+c[k+80]*0.36)
         let extraction=c[k+22]*(1.0-conservation)*(0.85+c[k+81]*0.45)
@@ -314,13 +320,13 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         ev[k+18]=forged
         // One priority competes for the same stocks as recruitment, research and exports.
         let goal=c[k+12]
-        let scale=pop*0.014
+        let scale=max(0.0,pop*0.014-made)
         let work: f64=0.0
         if goal==1.0 {
             work=min(scale,min(c[k+19],c[k+2]*0.5))
             c[k+2]-=2.0*work
             c[k+19]-=work
-            production+=work*3.0
+            production+=(work+useful)*3.0
         } else if goal==2.0 {
             work=min(scale,min(c[k+18]*0.5,c[k+2]))
             c[k+18]-=2.0*work
@@ -329,7 +335,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
             work=min(scale,min(c[k+19],c[k+3]))
             c[k+19]-=work
             c[k+3]-=work
-            c[k+6]+=work/pop*c[k+8]*2.0
+            c[k+6]+=(work+useful)/pop*c[k+8]*2.0
         } else if goal==4.0 {
             work=min(scale,min(c[k+18]*0.5,c[k+19]))
             c[k+18]-=2.0*work
@@ -360,7 +366,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let recruit = min(min(c[k+2]*0.5,c[k+1]*0.4),pop*defence*0.065*c[k+4])
         c[k+2] -= recruit*2.0
         c[k+1] -= recruit*0.5
-        c[k+7] = clamp(c[k+7]*0.96+recruit+(if goal==4.0 {work*0.42} else {0.0}),0.0,pop*0.25)
+        c[k+7] = clamp(c[k+7]*0.96+recruit+(if goal==4.0 {(work+useful)*0.42} else {0.0}),0.0,pop*0.25)
         let legitimacy=c[k+4]*0.38+c[k+8]*0.32+c[k+5]*0.20+0.10*min(power,1.0)
         let stress=0.035*shortage+0.024*strain+0.004*reach*(1.0-autonomy)+max(0.0,c[k+34])*0.15
         c[k+20]=clamp(c[k+20]+0.045*(legitimacy-c[k+20])+0.009*c[k+74]-stress,0.04,0.99)
@@ -372,7 +378,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         c[k+46]=0.0
         let capacity = max(1.0,tiles*(15.0+c[k+6]*2.3))
         let growth = 0.025*(c[k+4]+0.3)*(1.0-min(1.4,pop/capacity))-shortage*0.125
-        c[k] = max(0.0,pop*(1.0+growth)+(if goal==2.0 {work*0.55*(1.0-shortage)} else {0.0}))
+        c[k] = max(0.0,pop*(1.0+growth)+(if goal==2.0 {(work+useful)*0.55*(1.0-shortage)} else {0.0}))
 
         ev[k+30]=max(0.0,c[k+1]-c[k]*2.0)
         ev[k+31]=max(0.0,c[k+2]-c[k])
@@ -381,7 +387,7 @@ pub fn advance_world(seed: u32, turn: u32, player: u32, target: u32, command: u3
         let meals=ev[k+29]+welfare
         let research=investment*2.7
         let defence_use=recruit*4.5
-        let improvement=work*(if goal==1.0 {10.0} else if goal==2.0 {5.0} else if goal==3.0 {9.0} else {9.0})
+        let improvement=(work+useful)*(if goal==1.0 {10.0} else if goal==2.0 {5.0} else if goal==3.0 {9.0} else {9.0})
         let domestic=(meals+research+defence_use+improvement)*c[k+32]
         let cash=max(0.0,c[k+48+i]-c[k+14])
         c[k+15]=min(domestic,cash*2.0)
@@ -681,4 +687,19 @@ test "policy, accounting and peace" {
         for j in 0..24u64 { funds+=c[j*96+48+i] }
         assert abs(funds-c[i*96+31])<0.0001
     }
+}
+
+test "refinement replaces ordinary inputs and the instruction expires" {
+    let t=Vec.filled(64512,0.0f64)
+    let c=Vec.filled(2304,0.0f64)
+    let r=Vec.filled(576,0.0f64)
+    let ev=Vec.filled(2304,0.0f64)
+    let s: Vec<f64>=[48.0,16.0,10.0,18.0,8.0,0.3,0.0,0.0,0.03,0.6,0.0,0.0]
+    init_world(530,mut t,mut c,mut r)
+    c[12]=1.0
+    c[43]=-3.52
+    c[44]=4.0
+    c[45]=0.02
+    advance_world(530,1,0,24,7,s,mut t,mut c,mut r,mut ev)
+    assert c[13]<0.00001 && ev[3]>=12.0 && c[43]>=0.0
 }

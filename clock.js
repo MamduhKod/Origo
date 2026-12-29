@@ -69,12 +69,20 @@ function spendDecision(required = true) {
 }
 function productionStep(changed) {
   for (const g of states) g.productionGoal = g.goal;
+  const unrefined = c.slice();
+  processCraft();
   const before = [t.slice(), c.slice(), r.slice()];
   act(world, 0, M, policy, turn + 1, 1, watch, -1);
   sync();
   const ev = events.slice(me * 96, me * 96 + 96);
   let differences = [0, 0, 0, 0, 0];
   if (!watch) {
+    const batch = craft(me).last;
+    if (batch?.use) {
+      const [reference] = counter([before[0], unrefined, before[2]], 9, policy, turn + 1, ev[12]);
+      const h = [19, 1, 0, 6, 7][batch.n];
+      batch.net = mine(h) - reference[h];
+    }
     let [, altE] = counter(before, 9, changed ? previous : { ...policy, focus: 5 }, turn + 1, ev[12]);
     differences = [
       ev[3] - altE[3],
@@ -91,6 +99,7 @@ function productionStep(changed) {
     policy: { ...policy },
     realm: me,
   };
+  advanceResearch();
   domesticAccounts(ev);
   phase = 2;
 }

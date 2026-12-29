@@ -14,6 +14,7 @@ const monthsSv = [
 ];
 const reportTabs = {
   resources: "Resurser",
+  atelier: "Förädling",
   groups: "Grupper",
   trade: "Handel",
   finance: "Finans",
@@ -33,6 +34,7 @@ const series = {
     [6, "Teknik", 0, 3],
   ],
   state: [
+    ["leader", "Ledningens makt", 1],
     ["trust", "Förtroende", 1],
     [20, "Förvaltning", 1],
     ["staff", "Kapacitet"],
@@ -80,6 +82,8 @@ function resourceSeries(periods) {
     [2, "Trä"],
     [3, "Malm"],
     [18, "Sten"],
+    ...deposits.map((h) => [h, inputs[h][0]]),
+    [refinedKey, "Förädlat"],
     [19, "Verktyg"],
     [14, "Statskassa · " + coins[me]],
     [48 + me, coins[me] + " · totalt"],
@@ -224,6 +228,10 @@ function lastYearComparison(p, d, mode) {
 }
 function renderReports() {
   const tabs = choiceGroup("group", reportTabs, reportState.group);
+  if (reportState.group === "atelier") {
+    $("reports").innerHTML = tabs + workshopRoom();
+    return;
+  }
   if (reportState.group === "groups") {
     $("reports").innerHTML = tabs + groupsRoom();
     return;

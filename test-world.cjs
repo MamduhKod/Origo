@@ -3,7 +3,17 @@ const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
 const read = (name) => fs.readFileSync(__dirname + "/" + name);
-const code = ["game.js", "state.js", "society.js", "accounts.js", "clock.js", "groups.js", "signals.js"]
+const code = [
+  "game.js",
+  "state.js",
+  "society.js",
+  "authority.js",
+  "craft.js",
+  "accounts.js",
+  "clock.js",
+  "groups.js",
+  "signals.js",
+]
   .map((x) => read(x).toString())
   .join("\n")
   .replace("launch();", "");
@@ -30,6 +40,9 @@ function scenario() {
       assert.equal(tiles[i + 1], at(i, 11));
       assert(ids.every((j) => rel(i, j) === rel(j, i)));
       if (!alive(i)) continue;
+      assert(Math.abs(states[i].power.leader + sum(states[i].power.shares) - 1) < 1e-8);
+      assert(craft(i).raw.every((x) => Number.isFinite(x) && x >= -1e-8));
+      assert(craft(i).lots.every((x) => x.qty >= -1e-8 && Number.isFinite(x.qty)));
       assert(at(i, 14) >= -1e-8 && at(i, 14) <= at(i, 48 + i) + 1e-7, "public + private money");
       for (let h of [...materials, 7]) assert(at(i, h) >= 0);
       assert(Math.abs(sum(topics.slice(0, 5).map((j) => at(i, 21 + j))) - 1) < 1e-7);
@@ -92,9 +105,11 @@ function scenario() {
     watch = true;
     for (let step = 0; step < 220; step++) {
       prepareSeason();
+      processCraft();
       const a = c.slice();
       act(world, 0, M, policy, turn + 1, 1, true);
       sync();
+      advanceResearch();
       turn++;
       finishSeason(a);
       check();

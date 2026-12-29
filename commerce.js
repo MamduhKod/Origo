@@ -105,7 +105,7 @@ function tradeRoom() {
  <div>${btn("financeView", modes[policy.coin] + " · Byt betalning", "compact", watch)} ${btn("report:group:finance", "Finans ›", "link")}</div></div>
  ${summary?.stop ? btn("view:politics", esc(summary.stop) + " ›", "alarm wide reportWarning") : ""}
  <div class="roomGrid"><div class="reportLeft">
- ${stockPanel()} ${btn("plans", "Användning och värde ›", "wide")}
+ ${stockPanel()} ${btn("mart", "Specialhandel · produkter och metoder ›", "wide")} ${btn("plans", "Användning och värde ›", "wide")}
  ${row("Mat utan ny skörd", num(seasons(c.slice(me * 96, me * 96 + 96)), 1) + " säsonger")}
  ${row("Statskassa", num(mine(14), 2) + " " + coins[me])}
  ${section("Pågående avtal", agreements || "<p>Inga aktiva varuavtal.</p>")}
@@ -171,8 +171,9 @@ function economyDetails(period) {
     }
   }
   const value = (xs) => sum(xs.map((n, k) => priceOf(k) * n));
-  const x = value(exports),
-    m = value(imports),
+  const special = period.totals.craftTrade || [0, 0];
+  const x = value(exports) + special[0],
+    m = value(imports) + special[1],
     gross = sum([...use.values()]),
     spending = period.totals[14]?.[1] || 0;
   return `<div class="roomGrid localAccounts"><section class="reportLeft">
@@ -183,7 +184,7 @@ function economyDetails(period) {
  ${section("Statens finanser", row("Skattesats vid periodslut", pct(period.last[17])) + row("Skatteintäkter", num(taxes, 2)) + row("Offentliga utgifter", num(spending, 2)) + row("Budgetsaldo före utgivning", sign(taxes - spending, 2)) + row("Nya pengar", num(mint, 2)))}
  </section><section class="reportRight">
  <div class="eyebrow">Utrikes · varukorgar</div><h3>Utrikeshandel</h3>
- ${row("Export", num(x, 2))}${row("Import", num(m, 2))}${row("Handelsbalans", sign(x - m, 2))}
+ ${row("Specialhandel · ut / in", num(special[0], 2) + " / " + num(special[1], 2))} ${row("Export", num(x, 2))}${row("Import", num(m, 2))}${row("Handelsbalans", sign(x - m, 2))}
  <div class="section"><h3>Handlade mängder</h3>
  <div class="fxLine tableLabel"><span>Vara</span><span>Ut</span><span>In</span><span>Netto in</span></div>
  ${materials.map((k) => `<div class="fxLine"><span>${goods[k]}</span><span>${num(exports[k], 2)}</span><span>${num(imports[k], 2)}</span><span>${sign(imports[k] - exports[k], 2)}</span></div>`).join("")}</div>

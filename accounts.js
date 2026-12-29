@@ -1,7 +1,7 @@
 // The simulation settles a season in three ordered accounting months.
 // Record only the selected realm. Forecasts run in a separate buffer.
 let accounts;
-const ledgerKeys = [...materials, 14, ...ids.map((i) => 48 + i)];
+const ledgerKeys = [...materials, ...deposits, refinedKey, 14, ...ids.map((i) => 48 + i)];
 const stockKey = (k) => k === 14 || materials.includes(k) || (k >= 48 && k < 72);
 const observed = [
   0,
@@ -38,6 +38,9 @@ function snapshot() {
   for (const k of observed) v[k] = mine(k);
   // Quotes come only from the contact list at this instant.
   for (const i of known) if (i !== me && at(i, 33) > 0) v["fx" + i] = mine(33) / at(i, 33);
+  for (const h of deposits) v[h] = rawStock(me, h);
+  v[refinedKey] = goodsStock(me);
+  v.leader = g.power.leader;
   v.private = mine(48 + me) - mine(14);
   v.trust = g.confidence;
   v.unrest = g.unrest;

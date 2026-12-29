@@ -8,7 +8,15 @@ Du leder ett av sexton riken på en slumpgenererad planet. Grupper i samhället 
 
 Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/main/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
 
-### Nytt i 0.6.0
+### Experiment i 0.7.0
+
+Öppna **Politik** eller **Statsapparat**. Du börjar med hela styrningen. Ge ett organ egna befogenheter, ändra dess anslag eller självständighet och se hur din andel förändras. Ge en annan institution granskningsrätt och rikta tillsynen mot det första organet. Kartan visar samarbete, rivalitet och tillsyn. Datarummet följer ledningens makt över tid.
+
+**Förädling** visar vad riket kan framställa av lokala och importerade råvaror. Forskning utvecklar nya kombinationer med olika produktivitet för mat, bostäder, teknik och försvar. Köp en färdig vara eller lär dig en metod. Efter erövringar finns chans att överta både produkter och kunnande. Ett index på 100 motsvarar grundmetoden. Kontrollera även nettot jämfört med en säsong i samma väder.
+
+Versionen har en egen sparplats och läser äldre sparningar om de finns tillgängliga i samma lokala lagring.
+
+### Rikets mål
 
 Öppna **Rikets mål** på beslutsbordet. Jämför vad samma lager kan ge i mat, bostäder, teknik och försvar. Ett byte kostar 3 i din valuta och ett beslut. Välj **Bygg reserver** om du vill spara överskottet. Nästa produktionsmånad visar kortet vad som faktiskt tillkom och vilken vara som eventuellt saknades.
 
@@ -30,7 +38,7 @@ Under **Ekonomi** ser du statens inkomster och utgifter i din valuta, inhemsk om
 
 - På **Mitt beslutsbord** får du motioner och förslag från grannarna. Öppna en motion för att se vem som driver den, kostnaden och vilka som kan förlora på den. Du kan avvakta tills tidsfristen löper ut.
 - I **Statsapparat** kan du själv skapa organ med egna mandat. En grupp som får utredningsrätt kan bedöma motioner. Med beslutanderätt kan den också avgöra egna ärenden. Grupper kan föreslå en ny prioritering av material. Du avgör själv om målet ska ändras.
-- Välj politiskt fokus och hur mycket av arbetsfördelningen du vill styra centralt. Prova **Led vidare** ett år i taget. Beslutstiden återhämtas varje säsong. **Krönika** visar utfallet och **Beslut och följder** bevarar de senaste politiska händelserna.
+- Välj politiskt fokus och utforma mandat som avgör hur mycket makt du behåller. Prova **Led vidare** ett år i taget. Beslutstiden återhämtas varje säsong. **Krönika** visar utfallet och **Beslut och följder** bevarar de senaste politiska händelserna.
 - I **Omvärld** kan du förhandla, skicka spanare, erbjuda skydd mot tribut eller anfalla över en gemensam gräns. Gröna linjer på kartan visar avtal och korallfärgade visar tribut. Under **Ekonomi** finns egna valutor, reserver och uttag av råvaror.
 - **Rikets tillstånd** visar förtroende, överbelastning och risken för sönderfall. Du kan dela ut nödhjälp, demonstrera styrka eller låta en provins gå sin egen väg. Utropstecken visar hotade områden.
 - **Observera** låter alla riken fatta egna beslut. Se hur samma frö utvecklas under andra ledare eller välj en annan civilisation. **Ny värld** skapar en ny karta eller återskapar ett utgångsläge.
@@ -51,6 +59,8 @@ Bygget använder en lokal ad hoc-signatur. Det är inte notariserat av Apple. We
 ## Utveckling
 
 - [main.blood](main.blood) kör ekonomi, kompetens, kultur, befolkning och territoriell konkurrens via WebAssembly. Se [MODEL.md](MODEL.md) för spelregler och gränssnitt.
+- [craft.js](craft.js) och [workshop.js](workshop.js) sköter förädling, upptäckter och specialhandel.
+- [authority.js](authority.js) beräknar maktfördelningen och visar maktkartan.
 - [society.js](society.js) kopplar materialflöden till mål, intressen och gemensamma mandat.
 - [state.js](state.js) hanterar organ, inre och yttre tryck, avtal, utbrytningar och sönderfall.
 - [leadership.js](leadership.js) innehåller beslutsrummet och de politiska verktygen.
@@ -76,4 +86,4 @@ node test-world.cjs
 node test-accounts.cjs
 ```
 
-För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.6.0 har sju verksamhetsområden. Grupper kan växa fram kring ett eller två av dessa områden. Mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
+För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.7.0 har sju verksamhetsområden. Grupper kan växa fram kring ett eller två av dessa områden. Mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.

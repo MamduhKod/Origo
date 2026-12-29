@@ -51,9 +51,10 @@ function viewNotice() {
 function organList() {
   let g = current();
   return (
-    '<section class="organs"><div class="row"><div class="eyebrow m0">Organ och mandat</div>' +
+    '<section class="organs"><div class="row"><div class="eyebrow m0">Maktkarta</div>' +
     btn("laws", "Grundlagar", "compact") +
     "</div>" +
+    powerMap() +
     politicalRows()
       .map((j) => {
         let b = g.bodies[j],
@@ -72,7 +73,7 @@ function organList() {
           '</small></span><span class="' +
           (b ? "accent" : "") +
           '">' +
-          (b ? pct(b.skill) + " kompetens" : "Inrätta +") +
+          (b ? shareText(g.power.shares[j]) + " makt" : "Inrätta +") +
           "</span></button>"
         );
       })

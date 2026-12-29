@@ -83,6 +83,7 @@ function polity(i) {
     leagues: [],
     momentum: topics.map(() => 0),
     ties: topics.map(() => topics.map(() => 0)),
+    preference: at(i, 39),
     bodies: topics.map(() => null),
     loyal: topics.map(() => 0.52),
     strength: topics.map((j) => 0.08 + 0.14 * roll(i, j, 0)),
@@ -135,6 +136,7 @@ function setupPolities() {
     refreshBudget(i);
     compose(i);
   }
+  setupCraft();
   for (const i of ids.filter(alive)) approach(i);
 }
 function power(i) {
@@ -211,6 +213,8 @@ function assess(i) {
         Math.abs(rel(i, j)) > 0.08 ||
         g.scouts[j] > turn),
   );
+  g.power = balanceOfPower(i);
+  field(i, 39, 1 - g.power.leader);
   const count = g.bodies.filter(Boolean).length;
   g.drain = sum(g.bodies.map((b, j) => (b ? price(i, j, b.mask, b.fund) : 0)));
   g.staff =
@@ -273,7 +277,15 @@ function assess(i) {
     let mandate = b
       ? quality(i, a) * (0.1 + 0.35 * active(i, a, 2) + 0.68 * active(i, a, 3)) * b.free
       : 0;
-    field(i, 90 + j, unit(mandate + (g.programs[j] > turn ? 0.48 : 0)));
+    field(
+      i,
+      90 + j,
+      unit(
+        mandate * (1 - 0.7 * g.power.review[a]) +
+          g.power.shares[a] * 0.6 +
+          (g.programs[j] > turn ? 0.48 : 0),
+      ),
+    );
   }
 }
 function needs(i) {
@@ -295,31 +307,29 @@ function needs(i) {
     unit(1 - g.confidence + g.breach * 0.1 + at(i, 72) * 0.44),
   ];
 }
-function appoint(i, j, mask, fund, free) {
-  let g = states[i],
+function appoint(i, j, mask, fund, free, review = states[i].bodies[j]?.review ?? -1) {
+  const g = states[i],
     old = g.bodies[j],
-    practice = j < 5 ? at(i, 80 + j) : j === 5 ? g.trade : at(i, 20);
+    prior = g.power.leader;
   if (mask) charter(i, j);
   const previousName = orgName(i, j);
   if (!mask) {
     g.bodies[j] = null;
     g.loyal[j] = unit(g.loyal[j] - 0.15);
-  } else
-    g.bodies[j] = {
-      mask,
-      fund,
-      free,
-      skill: old?.skill ?? unit(0.19 + practice * 0.45 + at(i, 8) * 0.21),
-      trust: old?.trust ?? 0.56,
-      capture: old?.capture ?? 0.1,
-    };
+    for (const body of g.bodies) if (body?.review === j) body.review = -1;
+  } else g.bodies[j] = draftOffice(i, j, mask, fund, free, review);
   if (old) g.confidence = unit(g.confidence - Math.abs(old.free - free) * g.tradition * 0.14);
+  assess(i);
   note(
     i,
     (!mask ? previousName : orgName(i, j)) +
-      (!mask ? " upplöstes." : old ? " fick nytt mandat." : " inrättades."),
+      (!mask ? " upplöstes." : old ? " fick nytt mandat." : " inrättades.") +
+      " Ledningens makt " +
+      shareText(prior) +
+      " → " +
+      shareText(g.power.leader) +
+      ".",
   );
-  assess(i);
 }
 function tendency(i, j) {
   const g = states[i],
@@ -547,7 +557,7 @@ function administer(i) {
       g.bodies.filter(Boolean).length < 1 + at(i, 11) / 23 + at(i, 20) * 2
     ) {
       add(i, 14, -3, "Inrättande av organ");
-      appoint(i, j, proposedRights(i, j), 1, 0.25 + at(i, 39) * 0.65);
+      appoint(i, j, proposedRights(i, j), 1, 0.25 + g.preference * 0.65);
     }
     if (g.debts > 2) {
       let b = g.bodies.findIndex(Boolean);
@@ -797,6 +807,7 @@ function split(i, peace) {
       add(i, h, -n);
       if (ally != null) add(ally, h, n);
     }
+    shareCraft(i, ally, share);
     if (ally != null) {
       add(ally, 11, land.length);
       note(ally, "En provins från " + names[i] + " anslöt sig till oss.", true);
@@ -842,6 +853,8 @@ function split(i, peace) {
   field(j, 9, unit(at(i, 9) + roll(j, 900) * 0.3 - 0.15));
   for (let k = 80; k < 90; k++) field(j, k, at(i, k));
   states[j] = polity(j);
+  shareCraft(i, j, share);
+  states[j].preference = g.preference;
   states[j].parent = i;
   states[j].leagues = g.leagues
     .filter((l) => g.bodies[l.members[0]])
@@ -871,8 +884,9 @@ function disband(i) {
     j = g.patron;
   let annex = j >= 0 && alive(j) && estimate(i, j) > power(i) * 2;
   for (let p of possessions(i)) t[p * 8 + 5] = annex ? j + 1 : 0;
+  shareCraft(i, annex ? j : null, 1);
   if (annex) {
-    for (let h of [0, 1, 2, 3, 11]) add(j, h, at(i, h), "Införlivande");
+    for (let h of [0, ...materials, 11]) add(j, h, at(i, h), "Införlivande");
     note(j, names[i] + " införlivades i vårt rike.", true);
   }
   for (let h of [0, ...materials, 7, 11]) add(i, h, -at(i, h), "Sammanbrott");
@@ -915,7 +929,10 @@ function aftermath(i, prior) {
         0.022 * (0.14 + 0.15 * b.fund + at(i, 8) * 0.21 + base * 0.45 - b.skill) -
         0.024 * (1 - g.paid),
     );
-    b.capture = unit(b.capture + 0.02 * (g.strength[j] * b.free * 1.6 - 0.42 * g.court - b.capture));
+    b.capture = unit(
+      b.capture +
+        0.02 * (g.strength[j] * b.free * 1.6 - 0.42 * g.court - 0.75 * g.power.review[j] - b.capture),
+    );
     b.trust = unit(b.trust + 0.03 * (g.paid * (1 - b.capture) * 0.8 - b.trust));
     if (active(i, j, 5) && b.free > 0.6 && roll(i, 250 + j) < 0.04 * b.skill) {
       let law = j === 5 ? 1 : j === 6 ? 3 : j === 3 ? 2 : 0;
@@ -977,7 +994,7 @@ function aftermath(i, prior) {
     g.confidence = 0.43;
     g.rebellion = 0;
     g.tradition *= 0.75;
-    field(i, 39, roll(i, 301));
+    g.preference = roll(i, 301);
     g.focus = 3;
     g.until = turn + 10;
     note(i, "Ledningen avsattes i ett uppror. Riket lever vidare.", true);
@@ -1028,6 +1045,8 @@ function prepareSeason() {
   }
 }
 function finishSeason(prior) {
+  for (const i of ids) if (events[i * 96] === 3) captureCraft(i, events[i * 96 + 1]);
+  foreignCraft();
   deliveries();
   for (const i of ids) if (prior[i * 96] >= 2) aftermath(i, prior);
   for (const g of states) g.offers = g.offers.filter((o) => alive(o.a));

@@ -61,7 +61,7 @@ const { pathToFileURL } = require("node:url");
     assert.equal(before, await state());
     await click("policy");
     await click("focus:0");
-    await click("rule:2");
+    assert.equal(await page.locator('[data-a^="rule:"]').count(), 0);
     assert.equal(await page.evaluate(() => turn), 0);
     await click("go");
     assert.equal(await page.evaluate(() => turn), 4);
@@ -206,7 +206,7 @@ const { pathToFileURL } = require("node:url");
       c[1] = 0;
       c[21] = 0;
       c[22] = 0.52;
-      policy.rule = 0;
+
       policy.focus = 4;
     });
     await page.selectOption("#duration", "12");
@@ -274,7 +274,7 @@ const { pathToFileURL } = require("node:url");
     assert.equal(await page.evaluate(() => policy.issue), 0);
     await click("council");
     await click("office:6");
-    await page.selectOption("#free", "2");
+    await page.selectOption("#free", "20");
     await click("appoint:6");
     await page.evaluate(() => {
       current().bodies[6].skill = 0.95;
@@ -387,12 +387,14 @@ const { pathToFileURL } = require("node:url");
     assert(await page.evaluate(() => summary.stop.length > 0));
     await page.evaluate(() => newWorld(144));
     await click("view:both");
-    await click("rule:0");
-    await click("rule:1");
-    await click("rule:0");
+    for (const n of [0, 1, 2]) {
+      await click("policy");
+      await click("focus:" + n);
+    }
     assert.equal(await page.evaluate(() => current().attention), 0);
-    await click("rule:2");
-    assert.equal(await page.evaluate(() => policy.rule), 0);
+    await click("policy");
+    await click("focus:4");
+    assert.equal(await page.evaluate(() => policy.focus), 2);
     await click("close");
     await page.selectOption("#duration", "1");
     await click("go");
@@ -437,6 +439,71 @@ const { pathToFileURL } = require("node:url");
     await click("files");
     await click("restore");
     assert.equal(coalitionSave === (await fullState()), true, "coalition and goal reload");
+
+    await page.evaluate(() => newWorld(144));
+    await click("council");
+    assert.match(await page.innerText(".leader"), /100 %/);
+    await click("office:0");
+    await page.check("#right2");
+    await page.check("#right3");
+    await page.selectOption("#free", "20");
+    const predicted = await page.innerText("#effects .line:first-child b");
+    await click("appoint:0");
+    assert(predicted.endsWith(await page.evaluate(() => shareText(current().power.leader))));
+    const power = await page.evaluate(() => current().power.shares[0]);
+    assert(power > 0 && power < 1);
+    await click("council");
+    await click("office:6");
+    await page.selectOption("#review", "0");
+    await page.selectOption("#free", "20");
+    await click("appoint:6");
+    assert(
+      await page.evaluate(
+        (prior) => current().power.shares[0] < prior && current().power.review[0] > 0,
+        power,
+      ),
+    );
+    await click("council");
+    await click("office:0");
+    assert.match(await page.innerText("#body"), /Granskas av/);
+    await click("close");
+    await page.evaluate(() => newWorld(144));
+    await click("desk:atelier");
+    await click("mart");
+    await page.locator(".quote").first().click();
+    await page.locator('[data-a^="exchangeLot:"]').click();
+    assert(await page.evaluate(() => goodsStock(me) > 0 && !craft(me).lots[0].learned));
+    await click("mart");
+    await page.locator(".quote").filter({ hasText: "Metod" }).first().click();
+    await page.locator('[data-a^="exchangeLot:"]').click();
+    assert(await page.evaluate(() => craft(me).lots.some((p) => p.learned)));
+    await click("plans");
+    await click("plan:2");
+    await click("go");
+    assert(await page.evaluate(() => craft(me).last.eff > 0 && Number.isFinite(craft(me).last.net)));
+    await click("feed:3");
+    assert.equal(await page.evaluate(() => layer), 9);
+    await click("view:both");
+    await page.evaluate(() => newWorld(144));
+    await click("plans");
+    await click("plan:1");
+    await click("desk:atelier");
+    await click("sponsor");
+    await page.evaluate(() => {
+      for (let n = 0; n < 16; n++) simulate();
+    });
+    assert(await page.evaluate(() => craft(me).lots.some((p) => p.learned) && craft(me).last.eff > 0));
+    await page.locator(".lotRow").first().click();
+    await click("close");
+    await click("files");
+    await click("save");
+    await click("close");
+    const newData = await fullState();
+    await click("go");
+    await click("files");
+    await click("restore");
+    assert.equal(newData === (await fullState()), true, "production chain replay");
+
     assert.deepEqual(errors, []);
     console.log("Offline UI OK");
   } finally {

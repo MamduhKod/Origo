@@ -2,7 +2,17 @@ const fs = require("node:fs"),
   vm = require("node:vm"),
   assert = require("node:assert/strict");
 const read = (name) => fs.readFileSync(__dirname + "/" + name);
-const code = ["game.js", "state.js", "society.js", "accounts.js", "clock.js", "groups.js", "signals.js"]
+const code = [
+  "game.js",
+  "state.js",
+  "society.js",
+  "authority.js",
+  "craft.js",
+  "accounts.js",
+  "clock.js",
+  "groups.js",
+  "signals.js",
+]
   .map((x) => read(x).toString())
   .join("\n")
   .replace("launch();", "");
@@ -96,6 +106,46 @@ function scenario() {
   accept(a, true);
   deliveries();
   reconcile(reportPeriods(1)[0]);
+
+  newWorld(144);
+  assert.equal(current().power.leader, 1);
+  appoint(me, 0, 15, 2, 1);
+  appoint(me, 6, 17, 1, 1);
+  const oldWeight = current().power.shares[0];
+  appoint(me, 6, 17, 1, 1, 0);
+  assert(current().power.shares[0] < oldWeight && active(me, 0, 3));
+  assert.equal(mine(39), 1 - current().power.leader);
+  simulate();
+  assert(close(mine(36), 1 - accounts.months[0].v.leader));
+  newWorld(144);
+  const o = deals(me, 1).find((o) => o.type === 1);
+  assert(o);
+  const initial = o.p.qty;
+  assert(purchase(o));
+  assert(close(o.p.qty + goodsStock(me), initial));
+  assert(!getLot(me, o.id).learned);
+  assert(purchase(deals(me, 1).find((d) => d.id === o.id && d.type === 2)));
+  assert(getLot(me, o.id).learned);
+  const totals = goodsStock(me) + goodsStock(1);
+  captureCraft(me, 1);
+  assert(close(goodsStock(me) + goodsStock(1), totals));
+  reconcile(reportPeriods(1)[0]);
+  const home = goodsStock(me);
+  assert(split(me, true));
+  assert(close(goodsStock(me) + goodsStock(16), home));
+  reconcile(reportPeriods(1)[0]);
+  newWorld(144);
+  setGoal(me, 1);
+  for (let n = 0; n < 22; n++) simulate();
+  assert(craft(me).lots.some((p) => p.learned && p.level > 1));
+  assert(
+    craft(me)
+      .lots.filter((p) => p.type === 2)
+      .every((p) => p.qty === 0),
+  );
+  assert(craft(me).last.eff > 0 && Number.isFinite(craft(me).last.net));
+  reportPeriods(1).forEach(reconcile);
+
   // Explicit conflict so the accounting test also covers loot on peaceful seeds.
   for (let seed = 143; seed <= 150 && !causes.has("Krigsbyte"); seed++) {
     newWorld(seed);

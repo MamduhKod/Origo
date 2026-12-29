@@ -131,9 +131,12 @@ function organize(i) {
     link[a][b] += n;
     link[b][a] += n;
   };
-  const work = unit(at(i, 13) / (0.014 * pop)),
+  const work = unit((at(i, 13) + refinedBatches(i)) / (0.014 * pop)),
     course = g.productionGoal ?? g.goal,
     lead = plans[course][2];
+  const last = craft(i).last,
+    lot = last?.id ? getLot(i, last.id) : null;
+  if (lot && last.use) join(2, lead, unit(last.use / (0.014 * pop)) * (lot.type === 2 ? 1 : 0.5));
   join(1, lead, work);
   join(0, 3, unit(v[0] + g.unrest));
   join(3, 6, unit(g.unrest * 2 + g.breach * 0.4 + at(i, 72)));
@@ -205,9 +208,9 @@ function proposedRights(i, j) {
     1 |
     (g.strength[j] > 0.2 || team.length > 1 ? 2 : 0) |
     (g.momentum[j] > 0.33 || team.length > 1 ? 4 : 0) |
-    (at(i, 39) + g.loyal[j] + g.strength[j] > 1.45 ? 8 : 0) |
+    (g.preference + g.loyal[j] + g.strength[j] > 1.45 ? 8 : 0) |
     (team.includes(6) ? 16 : 0) |
-    (g.confidence > 0.56 && at(i, 39) > 0.62 && g.loyal[j] > 0.5 ? 32 : 0)
+    (g.confidence > 0.56 && g.preference > 0.62 && g.loyal[j] > 0.5 ? 32 : 0)
   );
 }
 
@@ -246,7 +249,7 @@ function recordWork(e) {
     before = production.before,
     k = me * 96;
   let value = 0,
-    limit = before[k] * 0.014,
+    limit = Math.max(0, before[k] * 0.014 - refinedBatches(me)),
     short = 0;
   for (const [h, qty] of Object.entries(p[1])) {
     const id = +h;
@@ -260,8 +263,15 @@ function recordWork(e) {
     }
   }
   post("use", value * e[45], p[0]);
-  const actual = workGain(n, work, e, before.slice(k, k + 96), mine(7));
-  g.work = { n, turn, short, actual, work, share: work / (0.014 * before[k]) };
+  const extra = craft(me).last;
+  if (extra?.use)
+    post(
+      "use",
+      sum(Object.entries(p[1]).map(([h, q]) => q * priceOf(h))) * extra.eff * e[45],
+      productName(getLot(me, extra.id)),
+    );
+  const actual = workGain(n, work + (extra?.eff || 0), e, before.slice(k, k + 96), mine(7));
+  g.work = { n, turn, short, actual, work, share: (work + refinedBatches(me)) / (0.014 * before[k]) };
 }
 function outcomeText(g) {
   const w = g.work;
@@ -342,7 +352,7 @@ function planView() {
  ${
    work?.n === n
      ? `<div class="block"><b>${date(work.turn)} · ${outcomeText(g)}</b>${
-         n
+         n && work.work > 0.0001
            ? tiny(
                Object.entries(p[1])
                  .map(([k, q]) => "−" + num(q * work.work, 2) + " " + goods[k])
@@ -352,7 +362,7 @@ function planView() {
        }</div>`
      : ""
  }
- <div class="row"><h3>Material</h3>${btn("desk:trade", "Handla ›", "link")}</div>
+ ${craftSummary()}<div class="row"><h3>Material</h3>${btn("desk:trade", "Handla ›", "link")}</div>
  <div class="matRow matHead"><span>Vara · användning</span><span>Lager</span><span>Behov¹</span><span>Värde²</span></div>
  ${materials
    .map((k) => {
@@ -360,7 +370,7 @@ function planView() {
      return `<div class="matRow ${need ? "used" : ""}"><span><b>${material[k][0]}</b><small>${material[k][3]}</small></span><span>${num(mine(k), 1)}</span><span class="${need > mine(k) ? "red" : ""}">${need ? num(need, 1) : "–"}</span><span>${num(priceOf(k), 1)}</span></div>`;
    })
    .join("")}
- ${tiny("¹ Vid full satsning nästa säsong. ² Varukorgar per enhet.")}
+ ${tiny("¹ Grundmetod utan förädling. ² Varukorgar per enhet.")} ${btn("atelier", "Förädling, forskning och import ›", "wide")}
  <div class="planList"><div class="row"><h3>Prognos · normalt väder</h3><span>Byte · 1 beslut + 3 ${coins[me]}</span></div>
  ${plans.map(([name], j) => btn("plan:" + j, `<span><b>${name}</b><small>${forecast[j].formula}</small></span><strong>${forecast[j].text}</strong>`, "planChoice " + (j === n ? "current" : ""), watch || j === n || mine(14) < 3)).join("")}
  ${tiny("Kassa " + num(mine(14), 1) + " " + coins[me] + " · Prognosen utgår från dagens lager.")}</div>`,
@@ -435,13 +445,23 @@ function planForecast() {
     const copy = c.slice();
     copy[me * 96 + 12] = n;
     if (n !== current().goal) copy[me * 96 + 14] = Math.max(0, mine(14) - 3);
+    const batch = allocateCraft(me, copy.slice());
     const [next, e] = counter([t, copy, r], 7, policy, turn + 1);
     const work = next[13],
-      out = workGain(n, work, e, copy.subarray(me * 96, me * 96 + 96), next[7]);
+      out = workGain(n, work + batch.eff, e, copy.subarray(me * 96, me * 96 + 96), next[7]);
     const text = `+${num(out, n === 3 ? 4 : 2)} ${["smidda verktyg", "föda", "invånare", "teknik", "soldater"][n]}`;
-    const formula = Object.entries(input)
+    let formula = Object.entries(input)
       .map(([k, q]) => `${num(work * q, 2)} ${goods[k]}`)
       .join(" + ");
-    return { text, formula: n ? (work > 0 ? formula : "Material saknas") : "Spara överskottet" };
+    if (batch.use)
+      formula =
+        (work > 1e-8 ? formula + " + " : "") +
+        num(batch.use, 2) +
+        " " +
+        productName(getLot(me, batch.id));
+    return {
+      text,
+      formula: n ? (work + batch.use > 0 ? formula : "Material saknas") : "Spara överskottet",
+    };
   });
 }

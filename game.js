@@ -109,8 +109,7 @@ const policies = [
 const jobs = ["odling", "utvinning", "forskning", "välfärd", "försvar"],
   goods = { 1: "föda", 2: "trä", 3: "malm", 18: "sten", 19: "verktyg" },
   modes = ["Egen valuta", "Motpartens valuta", "Byteshandel", "Använd valutareserver först"];
-const forms = ["Centralstyrt", "Delat", "Delegerat"],
-  issues = ["Inga nya pengar", "Försiktig utgivning", "Snabb utgivning"],
+const issues = ["Inga nya pengar", "Försiktig utgivning", "Snabb utgivning"],
   reserves = ["100 % av uttaget", "73 % av uttaget", "32 % av uttaget"];
 const orders = [
   "Rådet väljer",
@@ -193,7 +192,7 @@ function act(buffer, cmd, dest, cfg, season, weather = 1, observe = false, stage
       ...policies[cfg.focus][2],
       0.32,
       cmd === 9 ? weather : +cfg.open,
-      [0, 0.48, 1][cfg.rule],
+      at(me, 39),
       [0, 0.006, 0.035][cfg.issue],
       [0, 0.27, 0.68][cfg.protect],
       cfg.coin,
@@ -205,6 +204,7 @@ function act(buffer, cmd, dest, cfg, season, weather = 1, observe = false, stage
 function counter(src, cmd, cfg, season, climate) {
   let view = shadow.read();
   src.forEach((v, j) => view[j].set(v));
+  if (cmd !== 9 && alive(me)) allocateCraft(me, view[1]);
   let a = act(shadow, cmd, M, cfg, season, climate);
   return [a[1].slice(me * 96, me * 96 + 96), a[3].slice(me * 96, me * 96 + 96)];
 }
@@ -226,7 +226,7 @@ function newWorld(s, i = 0) {
   aim = M;
   layer = 0;
   $("layer").selectedIndex = 0;
-  policy = { focus: 5, rule: 1, issue: 0, protect: 1, coin: 0, open: false };
+  policy = { focus: 5, issue: 0, protect: 1, coin: 0, open: false };
   previous = { ...policy };
   engine.init_world(seed, ...world.args.slice(0, 6));
   sync();
@@ -396,7 +396,7 @@ function simulate() {
     exported = 0,
     newCash = 0,
     invested = 0;
-  const changed = ["focus", "rule", "issue", "protect"].some((k) => policy[k] !== previous[k]);
+  const changed = ["focus", "issue", "protect"].some((k) => policy[k] !== previous[k]);
   const historySet = new Set(known),
     oldTrust = current().confidence,
     oldStress = mine(72);
@@ -454,7 +454,9 @@ function simulate() {
     if (!watch && n === 0 && order > 0 && order < 5) tracePolicy("Order · " + firstOrder);
     harvest += ev[3];
     used += ev[29] + ev[5] + ev[6] * 0.5;
-    weather += (ev[3] - (production.goal === 1 ? mine(13) * 3 : 0)) * (1 - 1 / (ev[12] || 1));
+    weather +=
+      (ev[3] - (production.goal === 1 ? (mine(13) + (craft(me).last?.eff || 0)) * 3 : 0)) *
+      (1 - 1 / (ev[12] || 1));
     net += mine(1) - ev[9];
     exported += mine(35) - b[35];
     newCash += ev[20];
@@ -601,7 +603,9 @@ function simulate() {
     list,
     ledger,
     stop,
-    mandate: watch ? "Självstyre" : focus[0] + " · " + forms[policy.rule] + " · " + firstOrder,
+    mandate: watch
+      ? "Självstyre"
+      : focus[0] + " · " + "Egen makt " + shareText(current().power.leader) + " · " + firstOrder,
     delta: [d(0), d(1), d(4), d(11)],
   };
   book.unshift(summary);
@@ -720,8 +724,14 @@ function inspect(p) {
               ? "Tillgängligt för bosättning."
               : "Utanför din gräns.") +
           "</p>" +
-          ["Föda", "Skog", "Malm", "Vilt", "Sten"]
-            .map((name, j) => row(name, num((j === 4 ? rockAt(p) : t[p * 8 + j + 1]) * 100) + " / 100"))
+          ["Föda", "Skog", "Malm", "Vilt", "Sten", ...deposits.map(feedLabel)]
+            .map((name, j) =>
+              row(
+                name,
+                num((j > 4 ? localDeposit(p)[j - 5] : j === 4 ? rockAt(p) : t[p * 8 + j + 1]) * 100) +
+                  " / 100",
+              ),
+            )
             .join("") +
           (free
             ? btn("settle:" + p, "Grunda här · 13 " + coins[me], "wide gold", watch || mine(14) < 13) +
@@ -945,7 +955,7 @@ function render() {
   draw();
 }
 
-const storageKey = "origo-4";
+const storageKey = "origo-7";
 function save() {
   try {
     localStorage.setItem(
@@ -983,7 +993,6 @@ function restore() {
     let int = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
     let valid = (p) =>
       int(p.focus, 6) &&
-      int(p.rule, 3) &&
       int(p.protect, 3) &&
       int(p.issue, 3) &&
       int(p.coin, 4) &&
@@ -1024,6 +1033,19 @@ function restore() {
     if (phase === 2) events.set(s.monthEvents);
     signals = s.signals ?? [];
     survey();
+    if (!current().craft) {
+      for (const i of ids) {
+        states[i].preference ??= at(i, 39);
+        if (alive(i)) assess(i);
+      }
+      setupCraft();
+      if (s.accounts)
+        for (const v of [s.accounts.base, ...s.accounts.months.map((m) => m.v)]) {
+          for (const h of deposits) v[h] = rawStock(me, h);
+          v[refinedKey] = goodsStock(me);
+          v.leader = current().power.leader;
+        }
+    }
     startAccounts(s.accounts);
     home();
     closeDialog();
@@ -1044,7 +1066,7 @@ function control(i, observe) {
   dispatch = [];
   flash = lastReport = "";
   if (!observe) {
-    policy = { focus: 5, rule: 1, issue: 0, protect: 1, coin: 0, open: false };
+    policy = { focus: 5, issue: 0, protect: 1, coin: 0, open: false };
     previous = { ...policy };
   }
   summary = null;
@@ -1075,9 +1097,8 @@ document.addEventListener("click", (x) => {
     pause();
     render();
   }
-  if (!isHuman(me) && ["order", "focus", "finance", "rule", "settle", "peace", "auto"].includes(op))
-    return;
-  if (handlePlan(op, i) || handlePolitics(op, i, +u)) return;
+  if (!isHuman(me) && ["order", "focus", "finance", "settle", "peace", "auto"].includes(op)) return;
+  if (handleWorkshop(op, i, +u) || handlePlan(op, i) || handlePolitics(op, i, +u)) return;
   switch (op) {
     case "go":
       go();
@@ -1133,13 +1154,6 @@ document.addEventListener("click", (x) => {
       if (policy.focus !== i) tracePolicy(flash);
       policy.focus = i;
       closeDialog();
-      break;
-    case "rule":
-      if (!spendDecision(policy.rule !== i)) return;
-      flash = "Arbetsfördelning · " + forms[i].toLowerCase();
-      if (policy.rule !== i) tracePolicy(flash);
-      policy.rule = i;
-      render();
       break;
     case "budget":
       reportState.group = "market";

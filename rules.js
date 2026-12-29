@@ -53,12 +53,20 @@ const chapters = [
         "Fokus anger hur arbetskraften ska fördelas och gäller tills du ändrar det. Mer arbete på ett område lämnar mindre till de andra. Utbildning, rättvisa och samhörighet hjälper förvaltningen. Teknisk utveckling kräver utbildning, trä och malm.",
       ],
       [
-        "Centralstyrt",
-        "Dina mål väger tyngst. Ett litet rike ställer om snabbt. Stora avstånd och många ärenden kan bromsa en central ledning.",
+        "Maktkartan",
+        "Under Politik eller Statsapparat syns din andel av styrningen i mitten. Du styr betyder att ett område ligger direkt under dig. Grupp har ännu inget mandat. Välj ett område för att se medlemmar, relationer och befogenheter.",
       ],
       [
-        "Delat och delegerat",
-        "Delat styre väger dina mål mot lokala behov. Vid delegering får grupper med inflytande större genomslag. Det kan underlätta samordning i stora riken.",
+        "Centralisering",
+        "Din andel anger hur tungt din inriktning väger i arbetsfördelningen. Resten styrs av lokala behov och institutionernas inflytande. Den faktiska omställningen tar tid. Rätt att fatta beslut, stoppa lagbrott och rösta om lagar följer respektive mandat.",
+      ],
+      [
+        "Förskjutning av makt",
+        "Mandat, självständighet, anslag och kompetens ger ett organ tyngd. Betalningsproblem försvagar det. Samarbete förstärker parternas inflytande och rivalitet försvagar det. Grundlagar kan förhindra att makt återtas ensidigt. En kraftig omsvängning kan kosta förtroende.",
+      ],
+      [
+        "Riktad tillsyn",
+        "Ge ett organ rätt att granska och välj vem det ska ha tillsyn över. Granskarens förmåga och självständighet minskar den andras inflytande och risken för särintressen. Tillsynen flyttar inga formella mandat. Öppna ett organ för att se vem som granskar vem.",
       ],
       [
         "Kultur",
@@ -75,7 +83,7 @@ const chapters = [
     [
       [
         "Beslutstid",
-        "Ett eget besked, ett nytt organ eller en lagändring tar ett beslut. En ny ram på 1–8 beslut sätts var tredje månad. Byte av inriktning, styrform, ekonomisk politik och nya order tar också ett beslut. Oanvända beslut förs inte vidare. Pågående politik kräver inga nya besked.",
+        "Ett eget besked, ett nytt organ eller en lagändring tar ett beslut. En ny ram på 1–8 beslut sätts var tredje månad. Byte av inriktning, mandat, ekonomisk politik och nya order tar också ett beslut. Oanvända beslut förs inte vidare. Pågående politik kräver inga nya besked.",
       ],
       [
         "Motioner",
@@ -100,6 +108,31 @@ const chapters = [
       [
         "Granska och stifta lag",
         "Granskare kan stoppa grundlagsbrott. Kompetens, anslag och självständighet påverkar deras styrka. Lagstiftande organ röstar om ändringar och kan driva egna lagförslag. Utan sådana organ stiftar ledaren själv lag.",
+      ],
+    ],
+  ],
+  [
+    "Förädling och upptäckter",
+    [
+      [
+        "Råvaror",
+        "Jordmån, fukt och växtlighet styr utbudet av lin, lera, salt och örter. Varje rike kan undersöka kombinationer med råvaror det har i lager. Andra riken börjar med en egen specialitet när de har förutsättningar för det.",
+      ],
+      [
+        "Forskning",
+        "Utbildning, faktisk forskning, övning och institutionell kompetens driver upptäckter. Vid 100 procent provas lokala kombinationer. Tidigare metoder med gemensamma insatsvaror kan förbättra resultatet. Ett extra anslag gäller i fyra säsonger.",
+      ],
+      [
+        "Produktivitetsindex",
+        "100 motsvarar grundmetodens direkta utfall för en sats. Index 150 ger 50 procent mer per sats före kostnader och begränsningar. Automatiken väljer ett användbart alternativ efter lager, arbetstid och utbyte. För övriga satser används grundmetoden. Jämförelsen i Förädling visar nettoskillnaden i målindikatorn vid samma väder.",
+      ],
+      [
+        "Varor, redskap och tjänster",
+        "En tillverkad vara eller ett redskap kan sparas och förbrukas per sats. Tjänster utförs på plats. De kräver mer arbete och påverkas av utbildning och förvaltning. Under Bygg reserver kan du välja en vara för lagerproduktion.",
+      ],
+      [
+        "Handel och erövring",
+        "En köpt vara kan användas direkt. En metod låter dig tillverka den om du får tag på insatsvarorna. Specialhandel sker direkt i köparens valuta. Köparen betalar ur statskassan och säljaren får valutareserver. Efter ett lyckat anfall kan ett rike ta en del av ett lager och ibland lära sig en metod. Utbildning förbättrar chansen.",
       ],
     ],
   ],

@@ -102,6 +102,7 @@ function leadership(focus, look, orderTxt) {
     "</div></div>" +
     (warning() ? btn("stability", "⚠ " + warning() + "  ›", "alarm wide") : "") +
     goalCard() +
+    workshopShortcut() +
     '<div class="cases">' +
     (cases.map((x) => x[1]).join("") || "<p>Inga öppna ärenden.</p>") +
     "</div></section>" +
@@ -110,9 +111,7 @@ function leadership(focus, look, orderTxt) {
     "</div><h2>" +
     focus[0] +
     "</h2>" +
-    '<div class="seg">' +
-    forms.map((s, i) => btn("rule:" + i, s, policy.rule === i ? "active" : "")).join("") +
-    "</div>" +
+    powerStrip() +
     "<p>" +
     look +
     "</p>" +
@@ -268,6 +267,7 @@ function councilView() {
     '<div class="eyebrow">' +
       regime(me) +
       "</div>" +
+      powerMap() +
       row("Ärenden · kapacitet / belastning", num(g.staff, 1) + " / " + num(g.load, 1)) +
       bar(g.load / g.staff, g.load > g.staff) +
       row("Drift per säsong", num(g.drain, 2) + " " + coins[me]) +
@@ -279,7 +279,7 @@ function councilView() {
             let b = g.bodies[j];
             return item(
               "office:" + j,
-              b ? orgName(me, j) : factionName(me, j),
+              b ? orgName(me, j) + " · " + shareText(g.power.shares[j]) : factionName(me, j),
               b
                 ? rights.filter((v, k) => did(b, k)).join(" · ")
                 : league(me, j)
@@ -303,6 +303,8 @@ function officeView(j) {
     '<div class="eyebrow">' +
       (league(me, j) ? factionName(me, j) : "Direktstyre · " + domains[j]) +
       "</div>" +
+      relationsOf(j) +
+      '<details class="officeDetails"><summary>Bakgrund, stöd och resultat</summary>' +
       formationDetail(j) +
       (league(me, j)?.members ?? [j]).map((k) => groupCard(k)).join("") +
       row("Fraktionens styrka", pct(g.strength[j])) +
@@ -312,6 +314,7 @@ function officeView(j) {
           row("Risk för särintressen", pct(b.capture)) +
           row("Legitimitet", pct(legitimacy(me, j)))
         : "") +
+      "</details>" +
       section(
         "Mandat",
         '<div class="mandates">' +
@@ -329,14 +332,18 @@ function officeView(j) {
             .join("") +
           "</div>",
       ) +
+      reviewChoice(j) +
       choice("fund", "Anslag", ["50 %", "100 %", "150 %"], b?.fund ?? 1) +
       choice(
         "free",
         "Självständighet",
-        ["0 % · Under ledaren", "50 % · Delad makt", "100 % · Oberoende"],
-        b ? Math.round(b.free * 2) : 1,
+        Array.from(
+          { length: 21 },
+          (_, x) => x * 5 + " %" + (x === 0 ? " · Under ledaren" : x === 20 ? " · Oberoende" : ""),
+        ),
+        b ? Math.round(b.free * 20) : 10,
       ) +
-      '<p id="expense"></p>' +
+      '<div id="effects" class="block"></div><p id="expense"></p>' +
       btn(
         "appoint:" + j,
         b ? "Ändra mandat · ett beslut" : "Inrätta · 3 " + coins[me] + " och ett beslut",
@@ -347,6 +354,7 @@ function officeView(j) {
       btn("council", "‹ Statsapparaten", "link"),
   );
   const expense = () => {
+    updateAuthorityPreview(j);
     $("expense").textContent =
       "Drift per säsong · " +
       num(price(me, j, readMask(), +$("fund").value), 2) +
@@ -726,7 +734,7 @@ function handlePolitics(op, i, u) {
     case "remove": {
       let b = g.bodies[i],
         mask = op === "remove" ? 0 : readMask(),
-        free = op === "remove" ? 0 : +$("free").value * 0.5;
+        free = op === "remove" ? 0 : +$("free").value / 20;
       if (op === "appoint" && !mask) {
         $("expense").textContent = "Markera minst ett mandat.";
         return true;
@@ -737,7 +745,7 @@ function handlePolitics(op, i, u) {
       }
       if (!b && mine(14) < 3) return true;
       if (!b) add(me, 14, -3, "Inrättande av organ");
-      appoint(me, i, mask, op === "remove" ? 0 : +$("fund").value, free);
+      appoint(me, i, mask, op === "remove" ? 0 : +$("fund").value, free, +$("review").value);
       spent();
       break;
     }
@@ -847,7 +855,7 @@ function handlePolitics(op, i, u) {
   return true;
 }
 function loadSnapshot() {
-  const s = JSON.parse(localStorage.getItem(storageKey));
+  const s = JSON.parse(localStorage.getItem(storageKey) || localStorage.getItem("origo-4"));
   if (!s) {
     const old = JSON.parse(localStorage.getItem("origo-3"));
     if (old && old.world[1].length === 1024 && old.world[2].length === 256 && old.me < 16) {
