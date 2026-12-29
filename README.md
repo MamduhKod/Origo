@@ -1,14 +1,28 @@
 # ORIGO
 
-Ett turbaserat civilisationsspel av **[Mamduh Halawa](https://github.com/MamduhKod)** · [MIT](LICENSE)
+Ett lokalt civilisationsspel i realtid av **[Mamduh Halawa](https://github.com/MamduhKod)** · [MIT](LICENSE)
 
-Du leder ett av sexton riken på en slumpgenererad planet. Grupper i samhället vill påverka hur du styr och andra riken söker avtal eller kräver tribut. Det går att överleva genom att lämna ifrån sig mark och makt. Det går också att förlora styret medan civilisationen överlever.
+Du leder ett av 2–16 samhällen på en slumpgenererad planet. Grupper i samhället vill påverka hur du styr och andra riken söker avtal eller kräver tribut. Det går att överleva genom att lämna ifrån sig mark och makt. Det går också att förlora styret medan civilisationen överlever.
 
 ## Spela utan installation
 
 Ladda ner [ORIGO.html](https://github.com/MamduhKod/Origo/raw/refs/heads/experiment/foradling/ORIGO.html) och öppna filen i en modern webbläsare. Hela spelet finns i filen och går att spela offline.
 
-### Statsapparaten i 0.8.0
+### Från by till stormakt i 0.9.0
+
+Din första värld börjar i Velora med 38 invånare. Klockan går även under samtal. Tryck på pausknappen om du behöver tänka. Under **Meny → Ny värld** kan du välja frö, antal samhällen, ditt folk, folkmängd, storleksskillnader, väder och naturresurser. Byar kan växa till riken och ett rike kan krympa till en by. Nya vyer blir tillgängliga med befolkning, handel och organisering.
+
+I **Inrikespolitik** kan du bli kallad till lägesmöte, mandatförhandling, överläggning eller medling. Öppna kallelsen och läs dagordningen. Ställ en fråga, pröva förslaget eller gå därifrån. En avslutad diskussion lämnar en obesvarad motion på bordet. Pröva att fråga ”Minns ni beslutet?” efter ett avslag.
+
+Öppna **Utrikespolitik** och välj en granne. Fråga ”Vill ni handla?” för att få ett konkret förslag om ni har något att byta. Resväg, erfarenhet och diplomati styr hur många månader det tar. Ett avtal du själv föreslår prövas när budet kommer fram. Det kan vara för sent då.
+
+### Valfri lokal språkmodell
+
+Spelet fungerar från början med lokala regler. Vill du pröva en modell, installera och starta [Ollama](https://ollama.com/download/mac). I Mac-paketet kan du öppna **ORIGO-LLM.command** bredvid appen. Den erbjuder att hämta `qwen3:0.6b` och öppnar spelet på `http://127.0.0.1:47839/`. Låt terminalfönstret vara öppet medan du spelar. Du kan också själv köra `ollama pull qwen3:0.6b`. Andra lokala modeller med stöd för strukturerade svar kan väljas.
+
+Gå till **Meny → Lokal språkmodell → Hitta lokala modeller** och välj modellen. Valet gäller sessionen. Modellen får ett kort läge och upp till fyra tidigare utbyten med just den motparten. Den väljer en avsikt och formulerar en kort replik. Spelmotorn bestämmer villkoren, räknar och genomför åtgärder. Vid fel används de lokala reglerna. Startfilen kräver Perl och delar endast ut spelets HTML på datorns lokala adress. Appen, en nedladdad fil och webbläsarens lokala adress har separata sparplatser.
+
+### Statsapparaten
 
 Öppna **Statsapparat → Försörjning**. Pröva Utreda och Lägga motioner. På varje mandat syns organets kapacitet. Hela rikets marginal visar också vad samordning och minskad direktstyrning kostar. Jämför med en egen inspektion som under två säsonger ger dig lokala uppgifter och extra kapacitet. Inspektionen kostar ett beslut och en valutaenhet.
 
@@ -32,15 +46,15 @@ Prova **Säkra maten** i Aster med frö 144. Spela några säsonger och öppna *
 
 ### Vyer
 
-Välj **Karta** (1), **Översikt** (2), **Politik** (3) eller **Datarum** (4). Hörnknappen växlar mellan en enskild vy och översikten. Esc stänger en dialog eller återgår till översikten. R öppnar den sökbara **regelboken**. Kameran och kartlagret följer med vid byten.
+Välj **Karta** (1), **Utrikespolitik** (2), **Inrikespolitik** (3) eller **Datarum** (4). Esc stänger en dialog eller panel. **Meny → Klassisk vy** visar det tidigare gränssnittet. R öppnar den sökbara **regelboken**. Kameran och kartlagret följer med vid byten.
 
 **Datarum** visar inkomster och utgifter per vara och valuta samt trender för samhälle, styre, ekonomi och arbete. Välj en rad och klicka på en punkt för att granska en period. Historiken följer med vid sparning. Äldre världar börjar föra bok vid inläsning.
 
 Under **Ekonomi** ser du statens inkomster och utgifter i din valuta, inhemsk omsättning, export, import och handelsbalans. **Handel** visar lager och utlovade leveranser. **Finans** jämför kända valutakurser. **Grupper** visar utfall per insats och hur organ bidrar till beslutsramen.
 
-**▶** startar klockan. En månad tar 20, 10 eller 5 sekunder. Byt hastighet under körning. Det separata manuella steget gäller **Led vidare**.
+**Ⅱ** pausar klockan. **▶** startar den igen. En månad tar 20, 10 eller 5 sekunder. Byt hastighet under körning. Det separata manuella steget gäller **Led vidare**.
 
-### Din första mandatperiod
+### Verktyg i klassisk vy
 
 - På **Mitt beslutsbord** får du motioner och förslag från grannarna. Öppna en motion för att se vem som driver den, kostnaden och vilka som kan förlora på den. Du kan avvakta tills tidsfristen löper ut.
 - I **Statsapparat** kan du själv skapa organ med egna mandat. En grupp som får utredningsrätt kan bedöma motioner. Med beslutanderätt kan den också avgöra egna ärenden. Grupper kan föreslå en ny prioritering av material. Du avgör själv om målet ska ändras.
@@ -65,6 +79,7 @@ Bygget använder en lokal ad hoc-signatur. Det är inte notariserat av Apple. We
 ## Utveckling
 
 - [main.blood](main.blood) kör ekonomi, kompetens, kultur, befolkning och territoriell konkurrens via WebAssembly. Se [MODEL.md](MODEL.md) för spelregler och gränssnitt.
+- [planet.js](planet.js) bygger startvärlden. [envoys.js](envoys.js) hanterar kallelser, minne och samtal. [atlas.js](atlas.js) visar kartans paneler.
 - [craft.js](craft.js) och [workshop.js](workshop.js) sköter förädling, upptäckter och specialhandel.
 - [authority.js](authority.js) beräknar maktfördelningen och visar maktkartan.
 - [society.js](society.js) kopplar materialflöden till mål, intressen och gemensamma mandat.
@@ -88,9 +103,10 @@ blood lint
 ./build.sh
 node smoke.cjs
 node test-ui.cjs
+node test-atlas.cjs
 node test-world.cjs
 node test-accounts.cjs
 node test-cabinet.cjs
 ```
 
-För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.8.0 har sju verksamhetsområden. Grupper kan växa fram kring ett eller två av dessa områden. Mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.
+För ändringar enbart i webbklienten använder du `./build.sh --ui` med befintlig motor. Version 0.9.0 har sju verksamhetsområden. Grupper kan växa fram kring ett eller två av dessa områden. Mandat, kompetens, inflytande och beslut utvecklas under spelet. Upp till åtta nya riken kan bildas per värld. Invånare och arméer modelleras som kontinuerliga storheter.

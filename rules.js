@@ -4,11 +4,27 @@ const chapters = [
     [
       [
         "Spelvyer",
-        "Växla mellan karta, översikt, politik och datarum med 1, 2, 3 och 4. Hörnknappen förstorar en panel. Esc stänger en dialog eller återgår till översikten. R öppnar regelboken.",
+        "Växla mellan karta, utrikespolitik, inrikespolitik och datarum med 1, 2, 3 och 4. Esc stänger en dialog eller panel. Meny → Klassisk vy visar alla reglage. R öppnar regelboken.",
       ],
       [
         "Tid",
-        "Ett år har fyra säsonger. Led vidare går fram den valda tiden. Mellanslag fungerar från spelplanen. Med ▶ går klockan en månad i taget. Långsam tar 20 sekunder, Medium 10 och Snabb 5. Byt hastighet under spelets gång. Spelet pausar vid varningar, öppna dialoger och när du lämnar fliken.",
+        "Ett år har fyra säsonger. Led vidare går fram den valda tiden. Mellanslag fungerar från spelplanen. Med ▶ går klockan en månad i taget. Långsam tar 20 sekunder, Medium 10 och Snabb 5. Byt hastighet under spelets gång. Klockan fortsätter under möten och beslut. Pausa med Ⅱ eller mellanslag på kartan.",
+      ],
+      [
+        "Från by till rike",
+        "Under Meny → Ny värld väljer du 2–16 samhällen, ditt folk, storlekar, väder och resurser. Folkmängd, mark, verksamhet och organ avgör om ditt samhälle räknas som by, bygd, rike eller stormakt. Det kan också krympa. Fler verktyg syns när samhället växer.",
+      ],
+      [
+        "Kallelser och möten",
+        "Inrikespolitik visar kallelser från grupper. Behov kan leda till lägesmöten, motioner till överläggningar eller mandatförhandlingar och rivalitet till medling. En fråga kostar ett beslut och en valutaenhet. En motion ligger kvar om du lämnar mötet utan beslut. Fråga vad gruppen minns för att följa upp ett besked.",
+      ],
+      [
+        "Bud och förhandling",
+        "Välj en kontakt i Utrikespolitik. Avstånd, diplomati, avtal och relationer påverkar svarstiden. Du kan ha ett bud på väg till varje granne. Hot kan stänga samtalet i 18 månader. Kontakter ökar erfarenheten. Ett formellt bytesförslag prövas mot aktuella lager när budet når fram.",
+      ],
+      [
+        "Samtalsmotor",
+        "Lokala regler används från början. Meny → Lokal språkmodell låter dig välja en installerad Ollama-modell för samtalet. Den tolkar frågan och kan ge en egen replik. Spelet avgör om en motion läggs fram eller en affär blir av.",
       ],
       [
         "Kartan",
@@ -20,7 +36,7 @@ const chapters = [
       ],
       [
         "Sparplats",
-        "Spelet sparas lokalt i samma app eller webbläsare. Beslut, avtal och politisk historik följer med. Krönikans säsongsrapporter gäller sessionen. En tom sparplats kan läsa en tidigare lokal 0.3-värld.",
+        "Spelet sparas lokalt i samma app eller webbläsare. Beslut, avtal och politisk historik följer med. Krönikans säsongsrapporter gäller sessionen. Även samtal sparas. Äldre världar kan läsas från samma sparplats.",
       ],
     ],
   ],

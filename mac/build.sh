@@ -21,4 +21,5 @@ for framework in AppKit Foundation WebKit; do
         exit 1
     fi
 done
-ditto -c -k --keepParent dist/ORIGO.app dist/ORIGO-Mac.zip
+cp mac/ORIGO-LLM.command dist/
+(cd dist && /usr/bin/zip -qr ORIGO-Mac.zip ORIGO.app ORIGO-LLM.command)

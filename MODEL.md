@@ -1,4 +1,18 @@
-# ORIGO 0.7 · spelmodell
+# ORIGO 0.9 · spelmodell
+
+## Värld och tid
+
+Blood skapar terrängen. Världsbyggaren fördelar folkmängder i ett geometriskt intervall och låter varje samhälle i turordning lägga mark till sin huvudstad. Vädervalet styr en gemensam faktor för säsongens skörd. Startresurserna skalar med miljövalet. Gränserna mellan by, bygd, rike och stormakt är 52, 145 och 500 i ett mått som summerar invånare, mark, verksamhet och organ. Status räknas om även vid tillbakagång.
+
+En säsong består av förvaltning, produktion och omvärld. Varje månad tar 5, 10 eller 20 sekunder när klockan går. En fråga till ett ombud kostar ett beslut och en enhet av rikets valuta. Ett formellt varubyte prövas separat vid leveransen av budet. Bara ett bud per motpart kan vara på väg.
+
+## Kallelser och samtal
+
+Grupper väger aktuella behov och mobilisering mot utestående motioner och konflikter. Högst två kallelser kan ligga öppna samtidigt. Samma grupp väntar minst åtta säsonger innan nästa kallelse. En motion avgör om mötet gäller mandat eller andra förslag. Annars ger en rivalitet anledning till medling och övrigt tryck till ett lägesmöte. Medling kostar två valutaenheter och ett beslut och stärker samarbetet med upp till 20 indexpunkter. Nästa säsong påverkar faktisk verksamhet banden på nytt.
+
+Samtal sparas per styre och motpart, högst 16 utbyten per tråd och 500 totalt. Skrån minns det senaste avgörandet. Hot försämrar relationen och kan blockera informationsutbyte i 18 månader. Upprepade fredsbud ger ingen ytterligare förbättring under 12 månader. Utrikes erfarenhet, utbildning, förvaltning, handel och mandat påverkar information och svarstider.
+
+Ollama är valfritt och körs separat på 127.0.0.1. Modellen väljer en av åtta avsikter och ger en replik. Endast spelkoden kan gå igenom motpartens lager, föreslå villkor, ändra relationer och skapa motioner. En gissning om hot kräver stöd av den lokala texttolkningen. Modellens fritext är rollspel och kan vara felaktig. Beslutsunderlaget kommer från simuleringen.
 
 ## En säsong
 

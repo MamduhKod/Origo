@@ -4,7 +4,7 @@ const map = $("map"),
 const xy = (p) => [(p % W) + 0.5, Math.floor(p / W) + 0.5];
 function home() {
   [cx, cy] = xy(capital(me));
-  zoom = 1600 / 47;
+  zoom = planet ? (community(me).tier === 0 ? 43 : 32) : 1600 / 47;
   terrain = paint();
   draw();
 }
@@ -172,7 +172,8 @@ function draw() {
       ctx.fillRect(Math.floor(x - q), Math.floor(y - q), Math.ceil(zoom), Math.ceil(zoom));
     }
     if (layer && vis === 2 && t[p * 8]) {
-      let value = layer >= 6 ? localDeposit(p)[layer - 6] : layer === 5 ? rockAt(p) : t[p * 8 + layer];
+      let value =
+        layer >= 6 ? localDeposit(p)[layer - 6] : layer === 5 ? rockAt(p) : t[p * 8 + layer];
       ctx.fillStyle =
         "rgba(" + Math.floor(70 + 175 * value) + "," + Math.floor(78 + 141 * value) + ",95,.88)";
       ctx.fillRect(x - q, y - q, zoom + 0.4, zoom + 0.4);
@@ -220,7 +221,8 @@ function draw() {
   }
   for (const o of accords) route(o.a, o.b, false);
   for (const i of ids) if (states[i].patron >= 0) route(i, states[i].patron, true);
-  if (current().fracture > 0 && !layer && !watch) for (let p of province(me)) mark(p, "#e99774c0", "!");
+  if (current().fracture > 0 && !layer && !watch)
+    for (let p of province(me)) mark(p, "#e99774c0", "!");
   for (const change of changes)
     mark(change.p, change.gain ? "#adf0bc" : "#ff9880", change.gain ? "+" : "−");
   if (order === 4 && aim < N) mark(aim, "#fff0b2", "◎");
@@ -246,7 +248,20 @@ function draw() {
     ctx.fillStyle = colors[i];
     ctx.textAlign = "center";
     ctx.font = i === me ? "30px Georgia" : "20px Georgia";
-    ctx.fillText(i === me ? "♛" : "◆", x, y + (i === me ? 10 : 7));
+    if (planet && !community(i).tier) {
+      ctx.beginPath();
+      ctx.moveTo(x - size * 0.65, y + 1);
+      ctx.lineTo(x, y - size * 0.56);
+      ctx.lineTo(x + size * 0.65, y + 1);
+      ctx.lineTo(x + size * 0.42, y + 1);
+      ctx.lineTo(x + size * 0.42, y + size * 0.43);
+      ctx.lineTo(x - size * 0.42, y + size * 0.43);
+      ctx.lineTo(x - size * 0.42, y + 1);
+      ctx.fill();
+      ctx.fillStyle = "#142629";
+      ctx.fillRect(x - 2, y + 2, 4, size * 0.4);
+    } else
+      ctx.fillText(i === me || community(i).tier === 3 ? "♛" : "◆", x, y + (i === me ? 10 : 7));
     ctx.font = (i === me ? "bold 36" : "bold 28") + "px Georgia";
     let ly = y < 80 ? y + size + 32 : y - size - 16,
       lx = clamp(x, 74, width - 74);
@@ -294,11 +309,13 @@ function seen(p) {
 }
 let drag = null;
 map.onpointerdown = (x) => {
+  if (!t || !Number.isFinite(visibleX) || !map.clientWidth || !map.clientHeight) return;
   drag = { x: x.clientX, y: x.clientY, cx: visibleX, cy: visibleY, move: false };
   map.setPointerCapture(x.pointerId);
   $("tip").hidden = true;
 };
 map.onpointermove = (x) => {
+  if (!t || !Number.isFinite(visibleX) || !map.clientWidth || !map.clientHeight) return;
   let rect = map.getBoundingClientRect(),
     p = locate(x);
   if (drag) {
@@ -325,6 +342,10 @@ map.onpointermove = (x) => {
     (sight[p] === 2 && owner(p) < 0 && t[p * 8] && adjacent(p) ? " · Bosätt här" : "");
 };
 map.onpointerup = (x) => {
+  if (!map.clientWidth || !map.clientHeight) {
+    drag = null;
+    return;
+  }
   if (!drag) return;
   let move = drag.move;
   drag = null;
@@ -333,13 +354,17 @@ map.onpointerup = (x) => {
     i = seen(p);
   picked = p;
   draw();
-  if (i >= 0 && i !== me) nation(i);
-  else inspect(p);
+  if (atlas && i === me && p === capital(me)) navigateAtlas("home");
+  else if (i >= 0 && i !== me) {
+    if (atlas && !watch) navigateAtlas("chat", i);
+    else nation(i);
+  } else inspect(p);
 };
 map.onpointercancel = () => (drag = null);
 map.onpointerleave = () => ($("tip").hidden = true);
 map.onwheel = (x) => {
-  if (x.ctrlKey || x.metaKey) {
+  if (!t || !Number.isFinite(visibleX)) return;
+  if (atlas || x.ctrlKey || x.metaKey) {
     x.preventDefault();
     zoomMap(Math.exp(-x.deltaY * 0.01));
   }

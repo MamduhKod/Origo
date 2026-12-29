@@ -135,10 +135,11 @@ function setupPolities() {
     if (isHuman(i)) setGoal(i, 0);
     else chooseCourse(i, true);
     refreshBudget(i);
+    villageGrowth(i);
     compose(i);
   }
   setupCraft();
-  for (const i of ids.filter(alive)) approach(i);
+  for (const i of ids.filter(alive)) if (!planet || community(i).tier) approach(i);
 }
 function power(i) {
   return at(i, 7) * (0.52 + at(i, 4)) * (0.7 + at(i, 20) * 0.4) * (1 + at(i, 6) * 0.12);
@@ -337,6 +338,7 @@ const titles = [
   "Ge lagen en egen väktare",
 ];
 function compose(i) {
+  if (planet && !community(i).tier && !states[i].leagues.length) return;
   const g = states[i],
     v = needs(i);
   const scores = topics
@@ -412,6 +414,7 @@ function resolve(i, m, mode) {
   if (!g.motions.includes(m)) return false;
   if (m.course != null) {
     if (mode && (at(i, 14) < 3 || mode !== 1)) return false;
+    verdict(i, m, mode);
     g.motions.splice(g.motions.indexOf(m), 1);
     g.cooldown[j] = turn + 8;
     for (const h of league(i, j)?.members ?? [j])
@@ -437,6 +440,7 @@ function resolve(i, m, mode) {
   const half = mode === 2,
     cost = m.petition ? 3 : Math.ceil(projectCost(i, j) * (half ? 0.5 : 1));
   if (mode && at(i, k) < cost) return false;
+  verdict(i, m, mode);
   g.motions.splice(g.motions.indexOf(m), 1);
   g.cooldown[j] = turn + 8;
   if (!mode) {
@@ -528,6 +532,7 @@ function administer(i) {
       .sort((a, b) => v[b] + g.strength[b] - v[a] - g.strength[a])[0];
     if (
       j != null &&
+      (!planet || community(i).tier > 0) &&
       at(i, 14) > 12 + bill * 4 &&
       g.strength[j] + v[j] > 0.58 &&
       g.bodies.filter(Boolean).length < 1 + at(i, 11) / 23 + at(i, 20) * 2
@@ -1012,7 +1017,9 @@ function aftermath(i, prior) {
   }
   g.follow = g.follow.filter((f) => f.end > turn);
   organize(i);
+  villageGrowth(i);
   if (turn % 4 === 0) compose(i);
+  convene(i);
   if (turn % 4 === 0 || at(i, 76) > 0.55) approach(i);
 }
 function prepareSeason() {

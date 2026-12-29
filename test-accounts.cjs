@@ -4,6 +4,8 @@ const fs = require("node:fs"),
 const read = (name) => fs.readFileSync(__dirname + "/" + name);
 const code = [
   "game.js",
+  "planet.js",
+  "envoys.js",
   "state.js",
   "society.js",
   "authority.js",

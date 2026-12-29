@@ -218,7 +218,9 @@ function counter(src, cmd, cfg, season, climate) {
   let a = act(shadow, cmd, M, cfg, season, climate);
   return [a[1].slice(me * 96, me * 96 + 96), a[3].slice(me * 96, me * 96 + 96)];
 }
-function newWorld(s, i = 0) {
+function newWorld(s, i = 0, configuration = null) {
+  planet = configuration ? worldConfig(configuration) : null;
+  resetLetters();
   pause();
   seed = s >>> 0;
   turn = 0;
@@ -240,6 +242,7 @@ function newWorld(s, i = 0) {
   previous = { ...policy };
   engine.init_world(seed, ...world.args.slice(0, 6));
   sync();
+  preparePlanet();
   setupPolities();
   survey();
   startAccounts();
@@ -267,14 +270,25 @@ function survey(omniscient = watch) {
   sight = new Uint8Array(N);
   for (let i of ids) {
     if (!alive(i)) continue;
-    const near = diff(origin, capital(i)) < (28 + Math.min(14, mine(6) * 2)) ** 2;
+    const near =
+      diff(origin, capital(i)) <
+      (planet ? 18 + 22 * diplomat(me) : 28 + Math.min(14, mine(6) * 2)) ** 2;
     const status = relation(i);
-    if (omniscient || i === me || near || current().scouts[i] > turn || Math.abs(status) > 0.08) {
+    if (
+      omniscient ||
+      i === me ||
+      near ||
+      current().scouts[i] > turn ||
+      Math.abs(status) > 0.08 ||
+      linked(me, i) ||
+      current().offers.some((o) => o.a === i) ||
+      thread(i).length
+    ) {
       known.push(i);
       sources[i] =
         omniscient || i === me
           ? 3
-          : status >= 0.55
+          : status >= 0.55 && (!planet || contactQuality(me, i) >= 0.5)
             ? 2
             : status <= -0.42 || current().scouts[i] > turn
               ? 1
@@ -434,6 +448,7 @@ function simulate() {
       if (watch) survey(false);
       closeMonth(snapshot());
       phase = 1;
+      advanceLetters();
       if (single)
         return monthReport(
           "Förvaltning · " +
@@ -445,6 +460,7 @@ function simulate() {
     }
     if (phase === 1) {
       productionStep(changed);
+      advanceLetters();
       if (single) {
         const e = me * 96;
         if (events[e + 8] > 0.001 && !watch) alertText = "Matbrist · skörden räckte inte.";
@@ -488,6 +504,7 @@ function simulate() {
     phase = 0;
 
     finishSeason(prior);
+    advanceLetters();
     for (const i of ids.filter(alive)) refreshBudget(i);
     trackOutside(ev, prior);
     recordSignals(tBefore, prior, ev);
@@ -640,7 +657,7 @@ function simulate() {
   if (order !== 0) order = 5;
   aim = M;
   picked = null;
-  if (stop || !alive(me)) pause();
+  if (!alive(me) || (!watch && current().ousted)) pause();
   render();
 }
 function go() {
@@ -653,10 +670,8 @@ function go() {
 }
 
 function modal(title, content) {
-  if (running) {
-    pause();
-    render();
-  }
+  rememberDialog();
+  refreshClock();
   $("tip").hidden = true;
   $("modalTitle").textContent = title;
   $("body").innerHTML = content;
@@ -754,6 +769,7 @@ function inspect(p) {
               : "Utanför din gräns.") +
           "</p>" +
           ["Föda", "Skog", "Malm", "Vilt", "Sten", ...deposits.map(feedLabel)]
+            .slice(0, atlas && !community(me).tier ? 3 : 9)
             .map((name, j) =>
               row(
                 name,
@@ -812,6 +828,33 @@ function nation(i) {
       touch = true;
       break;
     }
+  if (atlas && planet && !watch && !community(me).tier && level < 2) {
+    modal(
+      names[i],
+      (contactQuality(me, i) >= 0.26
+        ? row("Lägesbild", areaReport(me, i))
+        : row("Områden inom synhåll", seenBorder)) +
+        row("Relation", sign(relation(i) * 100, 0)) +
+        (level === 1
+          ? row(
+              "Uppskattad armé",
+              armyReport(at(i, 7) * (current().scouts[i] <= turn ? 1 + at(i, 79) : 1), i),
+            )
+          : "") +
+        btn("talk:" + i, "Skriv till " + names[i], "wide gold") +
+        foreignActions(i) +
+        (touch
+          ? btn(
+              "order:2:" + i,
+              "Angrip · 8 " + coins[me] + " och minst 4 soldater",
+              "wide",
+              mine(14) < 8 || mine(7) < 4,
+            )
+          : "") +
+        btn("center:" + i, "Visa på kartan", "wide"),
+    );
+    return;
+  }
   let army = at(i, 7) * (level === 1 && current().scouts[i] <= turn ? 1 + at(i, 79) : 1),
     pop = at(i, 0);
   let seenBorder = 0;
@@ -821,6 +864,7 @@ function nation(i) {
     "<p>" +
       intel(i) +
       "</p>" +
+      (atlas ? btn("talk:" + i, "Skriv till " + names[i], "wide gold") : "") +
       row("Relation (−100 till +100)", sign(relation(i) * 100, 0)) +
       row("Gemensam gräns", touch ? "Ja" : "Nej") +
       foreignClues(i, level) +
@@ -990,16 +1034,27 @@ function render() {
     );
   if (document.body.dataset.view === "data") renderReports();
   viewNotice();
+  updateAtlas();
+  if ($("modal").open && dialogSnapshot && monthTick() !== dialogSnapshot.stamp) {
+    if ($("effects") && $("right0")) {
+      const button = $("body").querySelector('[data-a^="appoint:"]');
+      if (button) updateAuthorityPreview(+button.dataset.a.split(":")[1]);
+    }
+    const orderButton = $("body").querySelector('[data-a^="send:"]');
+    if ($("amount") && orderButton) preview(+orderButton.dataset.a.split(":")[1]);
+  }
   draw();
 }
 
-const storageKey = "origo-8";
+const storageKey = "origo-9";
 function save() {
   try {
     localStorage.setItem(
       storageKey,
       JSON.stringify({
         seed,
+        planet,
+        letters,
         turn,
         me,
         policy,
@@ -1011,7 +1066,7 @@ function save() {
         lastReport,
         accounts,
         phase,
-        fraction,
+        fraction: timeProgress(),
         production,
         monthEvents: phase === 2 ? Array.from(events) : null,
         signals,
@@ -1058,9 +1113,13 @@ function restore() {
     for (let p = 0; p < N; p++)
       if (!int(s.world[0][p * 8], 5) || !int(s.world[0][p * 8 + 5], M + 1)) throw Error();
     for (let i of ids) if (!int(s.world[1][i * 96 + 10], N)) throw Error();
+    drawer = "";
+    conversation = -1;
     newWorld(s.seed, s.me);
     [t, c, r].forEach((a, i) => a.set(s.world[i]));
     ({ turn, policy, previous, order, aim } = s);
+    planet = s.planet ? worldConfig(s.planet) : null;
+    restoreLetters(s.letters);
     if (s.legacy) {
       setupPolities();
       flash = "Ditt rike från 0.3 är inläst. Nya organ och fraktioner utvecklas från och med nu.";
@@ -1105,7 +1164,9 @@ function restore() {
   }
 }
 function control(i, observe) {
-  pause();
+  drawer = "";
+  conversation = -1;
+  inference = null;
   if (observe && !alive(i)) i = ids.find(alive) ?? i;
   if (i !== me) {
     me = i;
@@ -1134,6 +1195,8 @@ document.addEventListener("click", (x) => {
   if (!key) return;
   let [op, v, u] = key.split(":"),
     i = +v;
+  if (x.target.closest("#modal") && staleDialog(op, i, u)) return;
+  if (openAtlas(op, v, i)) return;
   if (op === "view" || op === "fold") {
     setView(op === "fold" && document.body.dataset.view === v ? "both" : v);
     if (op === "fold")
@@ -1144,10 +1207,7 @@ document.addEventListener("click", (x) => {
     changeReport(v, u);
     return;
   }
-  if (running && !["loop", "go", "home", "in", "out"].includes(op)) {
-    pause();
-    render();
-  }
+
   if (!isHuman(me) && ["order", "focus", "finance", "settle", "peace", "auto"].includes(op)) return;
   if (handleWorkshop(op, i, +u) || handlePlan(op, i) || handlePolitics(op, i, +u)) return;
   switch (op) {
@@ -1312,7 +1372,14 @@ document.addEventListener("click", (x) => {
       save();
       break;
     case "restore":
-      restore();
+      {
+        const resume = !!running;
+        restore();
+        if (resume && !running && alive(me)) {
+          armClock();
+          render();
+        }
+      }
       break;
     case "world":
       modal(
@@ -1360,6 +1427,10 @@ document.onkeydown = (x) => {
     !x.shiftKey &&
     !["SELECT", "INPUT", "TEXTAREA"].includes(x.target.tagName)
   ) {
+    if (atlas && ["Escape", "1", "2", "3", "4"].includes(x.key)) {
+      navigateAtlas({ 2: "foreign", 3: "home", 4: "data" }[x.key] || "");
+      return;
+    }
     if (x.key === "Escape" && document.body.dataset.view !== "both") {
       setView("both");
       return;
@@ -1376,10 +1447,13 @@ document.onkeydown = (x) => {
   if (
     x.code === "Space" &&
     !$("modal").open &&
-    (!["SELECT", "INPUT", "BUTTON"].includes(x.target.tagName) || x.target.id === "go" || running)
+    (!["SELECT", "INPUT", "TEXTAREA", "BUTTON"].includes(x.target.tagName) || x.target.id === "go")
   ) {
     x.preventDefault();
-    if (!x.repeat) go();
+    if (!x.repeat) {
+      if (atlas) $("play").click();
+      else go();
+    }
   }
 };
 $("speed").onchange = () => {
@@ -1393,10 +1467,7 @@ try {
   if (["20000", "10000", "5000"].includes(pace)) $("speed").value = pace;
 } catch {}
 document.onvisibilitychange = () => {
-  if (document.hidden && running) {
-    pause();
-    render();
-  }
+  if (!document.hidden && running) refreshClock();
 };
 async function launch() {
   try {
@@ -1408,7 +1479,11 @@ async function launch() {
     engine.__wasm_call_ctors?.();
     world = memory();
     shadow = memory();
-    newWorld(144);
+    atlasSetup();
+    setView("map");
+    newWorld(93, 1, originOptions);
+    armClock();
+    render();
   } catch (e) {
     console.error(e);
     $("story").textContent =

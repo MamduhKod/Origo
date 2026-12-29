@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Mamduh Halawa">
 <title>Origo · Makt och ansvar</title><style>__STYLE__</style></head>
-<body data-view="both">
+<body class="atlas" data-view="map">
+<button id="realm" aria-label="Mitt folk"></button>
+<div id="dock"></div><aside id="casebook" hidden></aside>
+<button id="returnMap" data-a="dock:map" hidden>✕ Stäng datarum</button>
 <header>
 <strong class="logo"><i>☀</i> ORIGO</strong>
 <div class="views" role="group" aria-label="Spelvy">
@@ -10,8 +13,8 @@
 <button data-a="view:politics" aria-keyshortcuts="3" title="Politik (3)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7l8-5 8 5H2zm3 3v5m5-5v5m5-5v5M2 18h16"/></svg>Politik</button>
 <button data-a="view:data" aria-keyshortcuts="4" title="Datarum (4)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3v14h16M5 13l4-5 3 2 6-7"/></svg>Datarum</button>
 </div>
-<nav aria-label="Spel"><button data-a="journal">Krönika</button><button data-a="help" aria-keyshortcuts="R">Regelbok</button><button data-a="files">Spara</button><button data-a="world">Ny värld</button></nav>
-<div class="time"><div class="calendar"><span id="date"></span><small id="countdown"></small><i id="clockBar"></i></div><button id="decisionCount" data-a="attention" title="Beslutsutrymme"></button><div class="autoplay"><button id="play" data-a="loop" aria-label="Starta automatisk körning" title="Starta automatisk körning">▶</button><select id="speed" aria-label="Spelhastighet" title="Hastighet vid automatisk körning"><option value="20000">Långsam · 20 s</option><option value="10000" selected>Medium · 10 s</option><option value="5000">Snabb · 5 s</option></select></div><div class="manual"><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="month" selected>En månad</option><option value="1">En säsong</option><option value="4">Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></div></header>
+<nav aria-label="Spel"><button data-a="atlas">Kartläge</button><button data-a="journal">Krönika</button><button data-a="help" aria-keyshortcuts="R">Regelbok</button><button data-a="files">Spara</button><button data-a="world">Ny värld</button></nav>
+<div class="time"><div class="calendar"><span id="date"></span><small id="countdown"></small><i id="clockBar"></i></div><button id="decisionCount" data-a="attention" title="Beslutsutrymme"></button><div class="autoplay"><button id="play" data-a="loop" aria-label="Starta automatisk körning" title="Starta automatisk körning">▶</button><select id="speed" aria-label="Spelhastighet" title="Hastighet vid automatisk körning"><option value="20000" selected>Långsam · 20 s</option><option value="10000">Medium · 10 s</option><option value="5000">Snabb · 5 s</option></select></div><div class="manual"><select id="duration" aria-label="Hur långt ska tiden gå?"><option value="month" selected>En månad</option><option value="1">En säsong</option><option value="4">Ett år</option><option value="12">Tre år</option></select><button class="gold" id="go" data-a="go" disabled>Led vidare →</button></div></div></header>
 <main>
 <section id="reports" aria-label="Datarum"></section>
 <section class="overview" id="overview"></section>
@@ -26,9 +29,9 @@
 </div>
 <aside id="panel"></aside>
 </div>
-<footer>ORIGO 0.8.0 · Mamduh Halawa <span id="seedInfo"></span></footer>
+<footer>ORIGO 0.9.0 · Mamduh Halawa <span id="seedInfo"></span></footer>
 </main>
-<dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button id="timeMirror" class="compact" hidden></button><button data-a="close" aria-label="Stäng">✕</button></div><div id="body"></div></dialog>
 <script>const binary="__WASM_BASE64__";
 __CLIENT__
 </script>

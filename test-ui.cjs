@@ -15,7 +15,11 @@ const { pathToFileURL } = require("node:url");
         .locator('[data-a="' + key + '"]:visible')
         .first()
         .click();
-    await page.waitForSelector("#go:enabled");
+    await page.waitForSelector("#go:enabled", { state: "attached" });
+    await page.evaluate(() => {
+      useAtlas(false);
+      newWorld(144);
+    });
     const state = () =>
       page.evaluate(() =>
         JSON.stringify([turn, Array.from(t), Array.from(c), Array.from(r), policy, order, aim]),
@@ -385,9 +389,9 @@ const { pathToFileURL } = require("node:url");
     await page.selectOption("#speed", "5000");
     await click("loop");
     await page.evaluate(() => {
-      for (let n = 0; n < 12 && running; n++) simulate();
+      for (let n = 0; n < 12 && running && !summary?.stop; n++) simulate();
     });
-    assert(await page.evaluate(() => summary.stop.length > 0));
+    assert(await page.evaluate(() => !!running && summary.stop.length > 0));
     await page.evaluate(() => newWorld(144));
     await click("view:both");
     for (const n of [0, 1, 2]) {

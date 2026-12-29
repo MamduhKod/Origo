@@ -70,7 +70,7 @@ function setupCraft() {
       practice: 0,
       focus: 0,
     };
-    if (!alive(i) || isHuman(i)) continue;
+    if (!alive(i) || isHuman(i) || (planet && !community(i).tier)) continue;
     // Established neighbours arrive with one regional specialty to offer.
     const p = invent(i, true);
     if (p && p.type !== 2) p.qty = Math.max(1, at(i, 0) * 0.014);
@@ -112,7 +112,8 @@ function invent(i, initial = false) {
       Math.min(1, rawStock(i, h) / (0.02 * pop)) * 0.55 +
       inputs[h][desired] * 0.55 +
       random(z * 40 + d) * 0.9;
-    const select = (xs, d) => xs.map((h, j) => [h, rank(h, d + j)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const select = (xs, d) =>
+      xs.map((h, j) => [h, rank(h, d + j)]).sort((a, b) => b[1] - a[1])[0]?.[0];
     const x = select(
       deposits.filter((h) => rawStock(i, h) > 0.0001),
       0,
@@ -127,7 +128,9 @@ function invent(i, initial = false) {
     const ancestors = a.lots.filter((p) => p.learned && p.h.some((k) => h.includes(k)));
     const parent = ancestors.sort((p, q) => q.score[desired] - p.score[desired])[0];
     const level = parent ? Math.min(4, parent.level + 1) : 1;
-    if (a.lots.some((p) => p.type === type && p.h.includes(x) && p.h.includes(y) && p.level >= level))
+    if (
+      a.lots.some((p) => p.type === type && p.h.includes(x) && p.h.includes(y) && p.level >= level)
+    )
       continue;
     const ratio = 0.35 + 0.3 * random(21 + z * 40);
     const q = [ratio, 1 - ratio].map(
@@ -268,7 +271,14 @@ function allocateCraft(i, buffer, settle = false) {
         : made;
       if ((made || use) && (a.selection || merit > weight)) {
         weight = merit;
-        result = { id: p.id, made, use, eff: use * efficiency, labour: (made / scale) * labourRate, n };
+        result = {
+          id: p.id,
+          made,
+          use,
+          eff: use * efficiency,
+          labour: (made / scale) * labourRate,
+          n,
+        };
       }
     }
   if (settle) {

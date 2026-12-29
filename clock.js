@@ -28,6 +28,7 @@ function timeProgress() {
 }
 function refreshClock() {
   const amount = timeProgress();
+  if ($("timeMirror")) $("timeMirror").textContent = (running ? "Ⅱ " : "▶ ") + monthName();
   $("clockBar").style.width = amount * 100 + "%";
   $("countdown").textContent = running
     ? Math.ceil(((1 - amount) * tickLength) / 1000) + " s"
@@ -72,7 +73,7 @@ function productionStep(changed) {
   const unrefined = c.slice();
   processCraft();
   const before = [t.slice(), c.slice(), r.slice()];
-  act(world, 0, M, policy, turn + 1, 1, watch, -1);
+  act(world, planet ? 9 : 0, M, policy, turn + 1, planet ? climateAt(turn + 1) : 1, watch, -1);
   sync();
   const ev = events.slice(me * 96, me * 96 + 96);
   let differences = [0, 0, 0, 0, 0];
@@ -83,7 +84,13 @@ function productionStep(changed) {
       const h = [19, 1, 0, 6, 7][batch.n];
       batch.net = mine(h) - reference[h];
     }
-    let [, altE] = counter(before, 9, changed ? previous : { ...policy, focus: 5 }, turn + 1, ev[12]);
+    let [, altE] = counter(
+      before,
+      9,
+      changed ? previous : { ...policy, focus: 5 },
+      turn + 1,
+      ev[12],
+    );
     differences = [
       ev[3] - altE[3],
       ev[10] - altE[10],
@@ -108,7 +115,6 @@ function monthReport(text) {
   flash = text;
   summary = null;
   if (alertText) {
-    pause();
     flash = alertText;
   }
   render();

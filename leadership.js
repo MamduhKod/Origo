@@ -589,7 +589,7 @@ function foreignActions(i) {
       "negotiate:" + i,
       "Föreslå avtal · 4 säsonger",
       "wide",
-      linked(me, i) || g.attention < 1 || !isHuman(me),
+      linked(me, i) || thread(i).some((x) => x.when < 0) || g.attention < 1 || !isHuman(me),
     ) +
       btn(
         "spy:" + i,
@@ -659,7 +659,11 @@ function preview(i) {
             goods[o.y],
         ) +
         (warning ? '<p class="red">' + warning + "</p>" : "") +
-        tiny("Första leverans i nästa omvärldsfas.");
+        tiny(
+          planet
+            ? "Svar om " + delay(me, i) + " mån. Första leverans efter godkännande."
+            : "Första leverans i nästa omvärldsfas.",
+        );
   $("body").querySelector('[data-a^="send:"]').disabled = same || !valid || mine(o.x) < o.qty;
   return o;
 }
@@ -821,7 +825,7 @@ function handlePolitics(op, i, u) {
       break;
     case "resolve": {
       const m = g.motions[i];
-      if (resolve(me, m, u)) {
+      if (m && resolve(me, m, u)) {
         if (u === 3) {
           g.attention--;
           motionView(i);
@@ -865,8 +869,32 @@ function handlePolitics(op, i, u) {
         lawBlock(2);
         return true;
       }
-      accept(o, wants(o, i));
-      spent();
+      if (planet) {
+        if (
+          !enqueue(
+            i,
+            "Vi erbjuder " +
+              num(o.qty, 1) +
+              " " +
+              goods[o.x] +
+              " mot " +
+              num(o.back, 1) +
+              " " +
+              goods[o.y] +
+              ".",
+            { tool: "handel", line: "" },
+            o,
+          )
+        ) {
+          modal("Budet kunde inte skickas", "<p>Kontrollera om ett annat bud redan är på väg.</p>");
+          return true;
+        }
+        spent("Förslaget är på väg till " + names[i] + ".", 0);
+        if (atlas) navigateAtlas("chat", i);
+      } else {
+        accept(o, wants(o, i));
+        spent();
+      }
       break;
     }
     case "answer": {
@@ -887,8 +915,20 @@ function handlePolitics(op, i, u) {
     }
     case "demand": {
       const o = { a: me, b: i, kind: 1 };
-      accept(o, wants(o, i));
-      spent();
+      if (planet) {
+        if (!enqueue(i, "Vi kräver tribut i utbyte mot beskydd.", { tool: "hot", line: "" }, o)) {
+          modal(
+            "Kravet kunde inte skickas",
+            "<p>Kontrollera om ett annat bud redan är på väg.</p>",
+          );
+          return true;
+        }
+        spent("Kravet är på väg till " + names[i] + ".", 0);
+        if (atlas) navigateAtlas("chat", i);
+      } else {
+        accept(o, wants(o, i));
+        spent();
+      }
       break;
     }
     case "cancel": {
@@ -905,6 +945,7 @@ function handlePolitics(op, i, u) {
 function loadSnapshot() {
   const s = JSON.parse(
     localStorage.getItem(storageKey) ||
+      localStorage.getItem("origo-8") ||
       localStorage.getItem("origo-7") ||
       localStorage.getItem("origo-4"),
   );

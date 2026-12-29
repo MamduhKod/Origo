@@ -96,4 +96,4 @@ let savedView;
 try {
   savedView = sessionStorage.getItem("origo-view");
 } catch {}
-setView(layouts.includes(savedView) ? savedView : "both");
+setView("map");
